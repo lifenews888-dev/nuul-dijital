@@ -13,7 +13,10 @@
     "check:browser": "node scripts/browser-check.mjs",
     "check:studio": "python -I scripts/studio-check.py",
     "check:load": "node scripts/load-test.mjs",
-    "db:backup": "node scripts/backup-db.mjs"
+    "db:backup": "node scripts/backup-db.mjs",
+    "db:check:prod": "node scripts/db-prod.mjs check",
+    "db:push:prod": "node scripts/db-prod.mjs push",
+    "db:seed:prod": "node scripts/db-prod.mjs seed"
   },
   "dependencies": {
     "@nuul/db-news": "workspace:*",
