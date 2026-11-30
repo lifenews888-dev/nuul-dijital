@@ -69,6 +69,47 @@ describe("мөрийн доторх тэмдэглэгээ", () => {
     if (!("spans" in b)) throw new Error("span-тай блок биш");
     expect(b.spans.some((s) => s.href)).toBe(false);
   });
+
+  /*
+   * Доорх хослолуудыг ХҮН гараараа бичих нь ховор. Харин WYSIWYG
+   * редактор нь тэдгээрийг амархан гаргадаг: сэтгүүлч үгийг тодруулаад
+   * дээр нь налуу дарахад л болно. Задлагч нь уншиж чадахгүй бол
+   * хадгалаад дахин нээхэд тэмдэглэгээ нь ТЕКСТ болж харагдана —
+   * хүн өөрийн бичсэн зүйлээ эвдэрсэн гэж үзнэ.
+   */
+  it("***тод налуу*** нь хоёуланг нь үүрнэ", () => {
+    const b = first("Энэ ***хоёулаа*** юм");
+    if (!("spans" in b)) throw new Error("span-тай блок биш");
+    const s = b.spans.find((x) => x.text === "хоёулаа");
+    expect(s?.bold).toBe(true);
+    expect(s?.italic).toBe(true);
+  });
+
+  it("холбоосын ДОТОР тод байж болно", () => {
+    const b = first("[**УИХ**](https://parliament.mn) мэдээлэв");
+    if (!("spans" in b)) throw new Error("span-тай блок биш");
+    const s = b.spans.find((x) => x.href);
+    expect(s?.text).toBe("УИХ");
+    expect(s?.bold).toBe(true);
+    expect(s?.href).toBe("https://parliament.mn");
+  });
+
+  it("холбоосын доторх энгийн текст онцлолгүй хэвээр", () => {
+    const b = first("[УИХ](https://parliament.mn)");
+    if (!("spans" in b)) throw new Error("span-тай блок биш");
+    const s = b.spans.find((x) => x.href);
+    expect(s?.bold).toBeFalsy();
+    expect(s?.italic).toBeFalsy();
+  });
+
+  it("холбоосын дотор хэсэгчлэн тод байж болно", () => {
+    const b = first("[**УИХ** мэдээлэв](https://parliament.mn)");
+    if (!("spans" in b)) throw new Error("span-тай блок биш");
+    const linked = b.spans.filter((x) => x.href === "https://parliament.mn");
+    expect(linked.map((x) => x.text).join("")).toBe("УИХ мэдээлэв");
+    expect(linked.find((x) => x.text === "УИХ")?.bold).toBe(true);
+    expect(linked.find((x) => x.text.includes("мэдээлэв"))?.bold).toBeFalsy();
+  });
 });
 
 /**

@@ -1,6 +1,7 @@
 "use client";
 
 import { Field, Section, inputClass } from "./field";
+import { RichEditor } from "./rich-editor";
 import { autoFix } from "../../../lib/autofix";
 import { LIMITS } from "../../../lib/studio-post-input";
 import type { EditorState, EditorAction } from "../../../lib/editor-state";
@@ -119,15 +120,17 @@ export function SectionBasic({
         />
       </Field>
 
+      {/*
+        Биет нь WYSIWYG — сэтгүүлч тэмдэглэгээ ХАРАХГҮЙ. Хадгалахдаа
+        `lib/rich-markup.ts` нь сайтын тэмдэглэгээ рүү буцаан хөрвүүлнэ
+        тул өгөгдлийн сан, нийтийн талын дүрслэгч хоёулаа хэвээрээ.
+      */}
       <Field label="Дэлгэрэнгүй текст" value={state.body} max={LIMITS.body}>
-        <textarea
-          className={`${inputClass} min-h-[320px] font-body text-[15px] leading-relaxed`}
-          rows={14}
+        <RichEditor
           value={state.body}
-          maxLength={LIMITS.body}
-          onChange={(e) => set("body", e.target.value)}
-          onBlur={(e) => autoFormat && set("body", autoFix(e.target.value))}
-          placeholder="Мэдээний бүтэн текст. Догол мөрийг хоосон мөрөөр тусгаарлана."
+          autoFormat={autoFormat}
+          onChange={(markup) => set("body", markup)}
+          placeholder="Мэдээний бүтэн текст. Enter нь шинэ догол мөр."
         />
       </Field>
 

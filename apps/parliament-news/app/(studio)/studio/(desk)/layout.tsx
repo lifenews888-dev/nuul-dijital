@@ -23,7 +23,14 @@ export default async function DeskLayout({ children }: { children: React.ReactNo
         role={ROLE_LABELS[actor.role].name}
       />
 
-      <main className="w-full max-w-[1320px] flex-1 px-4 pb-16 pt-5 md:px-[clamp(16px,3vw,40px)] md:pt-6">
+      {/*
+        Өргөн дэлгэцэд САВ нь ургана, гол багана нь БИЧИГДЭХ өргөнөө
+        хадгална. 3405px-ийн дэлгэцэд 1320px-ийн хязгаар нь ажлын
+        талбарыг зүүн буланд наалдуулж, баруун талд хоосон хагасыг
+        үлдээж байв. `mx-auto` нь навигацийн хажуугийн ҮЛДСЭН зайд
+        голлуулна — зүүн зах руу наалдахаас дээр.
+      */}
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-5 md:px-[clamp(16px,3vw,40px)] md:pt-6 2xl:max-w-[1680px] wide:max-w-[2240px]">
         {children}
       </main>
     </div>

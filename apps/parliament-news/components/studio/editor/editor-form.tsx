@@ -176,7 +176,7 @@ export function EditorForm({
         наалддаг тул гүйлгэх үед ч харагдана — редактор бичих бүртээ
         үр дүнг нь хардаг.
       */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_240px] 2xl:gap-6 2xl:grid-cols-[minmax(0,1fr)_320px] wide:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
           {allowed.has("basic") ? (
             <SectionBasic

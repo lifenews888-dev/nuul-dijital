@@ -67,7 +67,12 @@ export function SectionMedia({
       await trpc.studioNews.attachMedia.mutate({ postId: id, url: blob.url, kind });
       router.refresh();
     } catch (e) {
-      setError(trpcMessage(e));
+      /*
+       * Серверийн бичгийг ДАМЖУУЛНА. `trpcMessage` нь бүх зүйлийг
+       * «Холболтын алдаа» болгодог — тохиргооны дутууг сүлжээний
+       * асуудал мэт үзүүлэх нь хүнийг буруу зүг рүү явуулна.
+       */
+      setError(e instanceof Error && e.message ? e.message : trpcMessage(e));
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";

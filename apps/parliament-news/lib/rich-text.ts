@@ -16,7 +16,8 @@ import { safeImageSrc } from "./images";
  *   `- мөр`                → list
  *   `[[img:URL|тайлбар]]`  → img
  *   `[[embed:URL]]`        → embed  (НЭМЭЛТ: сошиал шигтгээ)
- *   `**тод**  *налуу*  [текст](https://…)`
+ *   `**тод**  *налуу*  ***хоёулаа***  [текст](https://…)`
+ *   Холбоосын ДОТОР онцлол байж болно: `[**УИХ**](https://…)`
  */
 
 export type Span = {
@@ -37,8 +38,43 @@ export type Block =
  * халдлагад нээлттэй, `javascript:` нь гүйцэтгэгдэх код. Тохирохгүй бол
  * мөр нь бүтнээрээ ТЕКСТ болж үлдэнэ — уншигч юу бичсэнийг харна.
  */
+/**
+ * ОНЦЛОЛ: `***хоёулаа***`, `**тод**`, `*налуу*`.
+ *
+ * Гурвалсан нь ЭХЭНД байх ёстой: `**` нь `***`-ийн эхний хоёрыг идэх тул
+ * дараалал буруу бол `***үг***` нь «тод `*үг`» болж задарна.
+ */
+const EMPHASIS = /\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+
 const INLINE =
-  /\[([^\]]{1,120})\]\((https:\/\/[^\s)"'<>]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+  /\[([^\]]{1,120})\]\((https:\/\/[^\s)"'<>]+)\)|\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+
+/**
+ * Зөвхөн онцлол — холбоосгүй. Холбоосын ДОТОР дуудагдана.
+ *
+ * Яагаад тусад нь: WYSIWYG редактор нь тодруулсан үгэнд холбоос тавихыг
+ * саадгүй зөвшөөрдөг ба `[**УИХ**](https://…)` гэж хадгална. Үүнийг
+ * задлахгүй бол хадгалаад дахин нээхэд сэтгүүлч өөрийн бичсэн текстийн
+ * дунд од харна.
+ */
+function parseEmphasis(text: string): Span[] {
+  const out: Span[] = [];
+  let at = 0;
+
+  for (const m of text.matchAll(EMPHASIS)) {
+    const start = m.index ?? 0;
+    if (start > at) out.push({ text: text.slice(at, start) });
+
+    if (m[1]) out.push({ text: m[1], bold: true, italic: true });
+    else if (m[2]) out.push({ text: m[2], bold: true });
+    else if (m[3]) out.push({ text: m[3], italic: true });
+
+    at = start + m[0].length;
+  }
+  if (at < text.length) out.push({ text: text.slice(at) });
+
+  return out.length > 0 ? out : [{ text }];
+}
 
 const IMG = /^\[\[img:(\S+?)(?:\|([^\]]*))?\]\]$/;
 const EMBED = /^\[\[embed:(\S+?)\]\]$/;
@@ -52,9 +88,10 @@ export function parseSpans(line: string): Span[] {
     const start = m.index ?? 0;
     if (start > at) out.push({ text: line.slice(at, start) });
 
-    if (m[2]) out.push({ text: m[1], href: m[2] });
-    else if (m[3]) out.push({ text: m[3], bold: true });
-    else if (m[4]) out.push({ text: m[4], italic: true });
+    if (m[2]) for (const part of parseEmphasis(m[1])) out.push({ ...part, href: m[2] });
+    else if (m[3]) out.push({ text: m[3], bold: true, italic: true });
+    else if (m[4]) out.push({ text: m[4], bold: true });
+    else if (m[5]) out.push({ text: m[5], italic: true });
 
     at = start + m[0].length;
   }

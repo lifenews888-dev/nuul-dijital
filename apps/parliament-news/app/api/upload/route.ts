@@ -1,7 +1,12 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { studioSession } from "@/lib/studio-session";
-import { allowedTypes, maxBytes, type UploadKind } from "@/lib/upload";
+import {
+  allowedTypes,
+  blobConfigProblem,
+  maxBytes,
+  type UploadKind,
+} from "@/lib/upload";
 import { SECTIONS } from "@/lib/permissions";
 
 /**
@@ -21,6 +26,16 @@ export async function POST(request: Request): Promise<NextResponse> {
   const studio = await studioSession();
   if (!studio) {
     return NextResponse.json({ error: "Редакцын эрх алга" }, { status: 403 });
+  }
+
+  /*
+   * Тохиргоог ХАМГИЙН ТҮРҮҮНД. Эс бөгөөс `handleUpload` нь ердийн алдаа
+   * шидэж, хөтөч дээр «Холболтын алдаа» гэж гарна — сэтгүүлч интернэтээ
+   * шалгаж, хэзээ ч тус болохгүй зүйлийг дахин дахин оролдоно.
+   */
+  const config = blobConfigProblem(process.env.BLOB_READ_WRITE_TOKEN);
+  if (config) {
+    return NextResponse.json({ error: config }, { status: 503 });
   }
 
   const body = (await request.json()) as HandleUploadBody;

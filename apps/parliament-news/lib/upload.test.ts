@@ -7,6 +7,7 @@ import {
   VIDEO_MAX,
   allowedTypes,
   maxBytes,
+  blobConfigProblem,
 } from "./upload";
 
 /**
@@ -105,5 +106,32 @@ describe("blob-ийн тохиргоонд дамжуулах утгууд", () 
   /** SVG нь жагсаалтад БАЙХ ЁСГҮЙ — blob өөрөө ч татгалзана */
   it("зөвшөөрөгдсөн жагсаалтад SVG алга", () => {
     expect(IMAGE_TYPES).not.toContain("image/svg+xml");
+  });
+});
+
+/**
+ * Тохиргооны дутуу зүйлийг СҮЛЖЭЭНИЙ алдаа мэт үзүүлэх нь хүнийг буруу
+ * зүг рүү явуулна: интернэтээ шалгаж, дахин оролдоод, эцэст нь «систем
+ * ажиллахгүй байна» гэж хэлнэ. Бичиг нь юу хийхийг хэлэх ёстой.
+ */
+describe("blobConfigProblem", () => {
+  it("токен байвал гомдолгүй", () => {
+    expect(blobConfigProblem("vercel_blob_rw_abc123")).toBeNull();
+  });
+
+  it("токен огт байхгүй бол гомдоллоно", () => {
+    expect(blobConfigProblem(undefined)).toBeTruthy();
+    expect(blobConfigProblem(null)).toBeTruthy();
+  });
+
+  it("хоосон мөр нь токен биш", () => {
+    expect(blobConfigProblem("")).toBeTruthy();
+    expect(blobConfigProblem("   ")).toBeTruthy();
+  });
+
+  it("бичиг нь ЮУ ХИЙХИЙГ хэлнэ, «дахин оролдоно уу» гэж хэлэхгүй", () => {
+    const msg = blobConfigProblem(undefined) ?? "";
+    expect(msg).toContain("Blob Store");
+    expect(msg).toContain("BLOB_READ_WRITE_TOKEN");
   });
 });

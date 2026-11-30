@@ -137,3 +137,148 @@
   border-radius: 0 3px 3px 0;
   background: #e86522;
 }
+
+/* ───────────────────────────────────────────────────────────────────
+ * WYSIWYG редактор (ProseMirror).
+ *
+ * Зорилго: бичих талбар нь НИЙТИЙН талд харагдахтай аль болох ойр
+ * байх. Сэтгүүлч «энэ ишлэл хэтэрхий урт байна» гэдгээ редактор дээрээ
+ * хармаар байна — нийтлээд буцаж ирэх биш.
+ * ─────────────────────────────────────────────────────────────── */
+
+.pm {
+  min-height: 420px;
+  padding: 18px 20px 28px;
+  font-family: var(--font-body), Georgia, serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink);
+  outline: none;
+}
+
+.pm > * + * {
+  margin-top: 1em;
+}
+
+.pm h3 {
+  margin-top: 1.4em;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pm blockquote {
+  padding-left: 16px;
+  border-left: 3px solid var(--cob);
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* `>>` — онцлох ишлэл. Нийтийн талд томоор, баганын дундуур гардаг. */
+.pm aside[data-pull="1"] {
+  padding: 14px 18px;
+  border-top: 2px solid var(--cob);
+  border-bottom: 2px solid var(--cob);
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.pm ul {
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.pm a {
+  color: var(--cob);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/*
+ * Хоосон редакторын сануулга. ProseMirror нь ЗӨВХӨН эхний хоосон
+ * догол мөрөнд `data-placeholder` тавина.
+ */
+.pm p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ─── зураг ─── */
+
+.pm-img {
+  margin: 1.2em 0;
+}
+
+.pm-img img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+}
+
+.pm-cap {
+  width: 100%;
+  margin-top: 6px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  background: transparent;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  outline: none;
+}
+
+.pm-cap:focus {
+  border-bottom-color: var(--cob);
+}
+
+/* ─── шигтгээ ─── */
+
+.pm-emb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 1.2em 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--pan);
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.pm-emb-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cob);
+  color: #fff;
+  font-weight: 700;
+}
+
+.pm-emb-url {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-emb-warn {
+  flex-basis: 100%;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Сонгогдсон блок — ямар зүйл дээр курсор байгаа нь харагдах ёстой. */
+.pm-sel {
+  outline: 2px solid var(--cob);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
