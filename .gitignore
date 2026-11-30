@@ -3,7 +3,10 @@ node_modules/
 dist/
 .env
 .env.local
-.env.parlamentnews.prod
+# Windows нь .txt залгадаг; .env.parlamentnews.prod.txt нь өмнөх
+# дүрмээр таарахгүй бөгөөд commit болохоор байсан.
+.env.parlamentnews.prod*
+!.env.parlamentnews.prod.example
 .turbo/
 *.tsbuildinfo
 

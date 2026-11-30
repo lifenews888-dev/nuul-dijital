@@ -128,9 +128,25 @@ if (!confirmed) {
 
 const env = { ...process.env, NEWS_DATABASE_URL: url, NEWS_DIRECT_URL: direct };
 
+/*
+ * `--skip-generate`: `db push` нь дараа нь Prisma Client-ийг ДАХИН
+ * үүсгэхийг оролддог. Энэ нь үйлдвэрлэлийн санд ямар ч хамаагүй —
+ * схем нь ижил тул клиент аль хэдийн зөв — харин Windows дээр
+ * `next dev` ажиллаж байвал query engine-ийн DLL түгжээтэй байдаг тул
+ * EPERM өгч, амжилттай push-ыг бүтэлгүй мэт харагдуулна.
+ */
 const argv =
   action === "push"
-    ? ["--filter", "@nuul/db-news", "exec", "prisma", "db", "push", "--schema=prisma/schema.prisma"]
+    ? [
+        "--filter",
+        "@nuul/db-news",
+        "exec",
+        "prisma",
+        "db",
+        "push",
+        "--schema=prisma/schema.prisma",
+        "--skip-generate",
+      ]
     : ["--filter", "@nuul/db-news", "exec", "tsx", "prisma/seed.ts"];
 
 console.log(`\npnpm ${argv.join(" ")}\n`);
