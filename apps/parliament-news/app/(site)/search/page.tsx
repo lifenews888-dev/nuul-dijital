@@ -77,7 +77,7 @@ export default async function SearchPage({ searchParams }: Props) {
               </p>
             </div>
           ) : (
-            <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
               {posts.map((post) => (
                 <PostCard key={post.slug} post={post} />
               ))}

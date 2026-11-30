@@ -85,7 +85,7 @@ export default async function LivePage() {
       {videos.length > 0 ? (
         <section className="mt-12">
           <h2 className="font-head text-xl font-bold">Видео мэдээ</h2>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
             {videos.map((post) => (
               <PostCard key={post.slug} post={post} />
             ))}

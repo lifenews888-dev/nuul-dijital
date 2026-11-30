@@ -874,6 +874,83 @@ try {
   // Нийтийн нүүрэнд буцаж ирэх — доорх утасны шалгуур түүнээс хамаарна
   await page.goto("/");
 
+  // ---- Өргөн дэлгэц ------------------------------------------------------
+  /*
+   * Artifact нь ~1440px-ийн НЭГ макет: түүний доторх өргөн дэлгэцийн дүрэм
+   * БАЙХГҮЙ. Тэдгээр нь зөвхөн `app/globals.css`-д амьдардаг тул artifact
+   * шинэчлэгдэж CSS дахин задлагдахад чимээгүйхэн алга болж чадна —
+   * 3400px дэлгэц дахин агуулгыг гуравны нэгд шахна.
+   *
+   * Тиймээс НАРИЙН ба ӨРГӨН хоёрыг ХАРЬЦУУЛНА. Дүрэм алга болбол хоёр
+   * хэмжилт тэнцэж, шалгуур улаан болно. Ганц өргөнийг шалгавал (жишээ нь
+   * «сав 1200-аас их») дүрэмгүй ч ногоон болох эрсдэлтэй.
+   */
+  const tracks = (css) =>
+    String(css)
+      .split(" ")
+      .filter((t) => t.endsWith("px")).length;
+
+  const MEASURE = `({
+    fw: document.querySelector(".fw")?.getBoundingClientRect().width ?? 0,
+    list: document.getElementById("fList")
+      ? getComputedStyle(document.getElementById("fList")).gridTemplateColumns
+      : "none",
+    ad: document.querySelector(".adw")?.getBoundingClientRect().width ?? 0,
+  })`;
+
+  await page.goto("/", { width: 1280, height: 900 });
+  const narrow = await page.evaluate(MEASURE);
+
+  await page.goto("/", { width: 2400, height: 1000 });
+  const wide = await page.evaluate(MEASURE);
+
+  check(
+    "Ө1 өргөн дэлгэцэд сав өргөснө",
+    wide.fw > narrow.fw + 400,
+    `${Math.round(narrow.fw)}px → ${Math.round(wide.fw)}px`,
+  );
+
+  check(
+    "Ө2 шинэ мэдээ хоёр баганад",
+    tracks(wide.list) === 2 && tracks(narrow.list) < 2,
+    `нарийн ${tracks(narrow.list)} багана, өргөн ${tracks(wide.list)} багана`,
+  );
+
+  /*
+   * Зар нь саванд ХАМТ сунах ёсгүй: захиалагчийн бүтээл 1200×300. Савтай
+   * тэнцүү болсон бол таг алга болсон гэсэн үг — тийм учраас савнаас
+   * ЖИЖИГ гэдгийг нь давхар шалгана.
+   */
+  if (wide.ad === 0) {
+    pass.push("Ө3 зар байхгүй — алгасав");
+  } else {
+    check(
+      "Ө3 зар өргөн дэлгэцэд сунахгүй",
+      wide.ad <= 1210 && wide.ad < wide.fw - 100,
+      `зар ${Math.round(wide.ad)}px, сав ${Math.round(wide.fw)}px`,
+    );
+  }
+
+  const CARDS = `(() => {
+    const g = document.querySelector(".max-w-page > .grid");
+    return g ? getComputedStyle(g).gridTemplateColumns : "none";
+  })()`;
+
+  await page.goto("/c/chuulgan", { width: 1280, height: 900 });
+  const catNarrow = await page.evaluate(CARDS);
+
+  await page.goto("/c/chuulgan", { width: 2400, height: 1000 });
+  const catWide = await page.evaluate(CARDS);
+
+  check(
+    "Ө4 ангилалд дөрөв дэх багана нэмэгдэнэ",
+    tracks(catWide) === 4 && tracks(catNarrow) === 3,
+    `нарийн ${tracks(catNarrow)} багана, өргөн ${tracks(catWide)} багана`,
+  );
+
+  // Нийтийн нүүрэнд буцаж ирэх
+  await page.goto("/");
+
   // ---- Утас --------------------------------------------------------------
   await page.goto("/", { width: 390, height: 844 });
   const phone = await page.evaluate(
