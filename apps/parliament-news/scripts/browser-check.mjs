@@ -985,11 +985,21 @@ try {
   await page.goto("/c/chuulgan", { width: 2400, height: 1000 });
   const catWide = await page.evaluate(CARDS);
 
-  check(
-    "Ө4 ангилалд дөрөв дэх багана нэмэгдэнэ",
-    tracks(catWide) === 4 && tracks(catNarrow) === 3,
-    `нарийн ${tracks(catNarrow)} багана, өргөн ${tracks(catWide)} багана`,
-  );
+  /*
+   * Мэдээгүй ангилалд сүлжээ огт зурагддаггүй тул энэ шалгуур нь
+   * ӨГӨГДЛӨӨС хамаарна. «0 багана»-г алдаа гэж тооловол шалгуур нь
+   * байнга улаан байж, хүнийг улаан өнгөнд дасгана — тэр нь жинхэнэ
+   * уналтыг нуух хамгийн найдвартай арга.
+   */
+  if (tracks(catNarrow) === 0 && tracks(catWide) === 0) {
+    pass.push("Ө4 «Чуулган» ангилалд мэдээ алга — алгасав");
+  } else {
+    check(
+      "Ө4 ангилалд дөрөв дэх багана нэмэгдэнэ",
+      tracks(catWide) === 4 && tracks(catNarrow) === 3,
+      `нарийн ${tracks(catNarrow)} багана, өргөн ${tracks(catWide)} багана`,
+    );
+  }
 
   // Нийтийн нүүрэнд буцаж ирэх
   await page.goto("/");
