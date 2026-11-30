@@ -20,6 +20,34 @@ const nextConfig = {
   transpilePackages: ["@nuul/ui", "@nuul/db-news"],
 
   /**
+   * Prisma-ийн query engine-ийг serverless функцийн багцад ОРУУЛНА.
+   *
+   * Бодитоор тохиолдсон (2026-11-30, анхны үйлдвэрлэлийн deploy):
+   * нүүр ба /live ажиллаж, /search ба /c/<slug> нь 500 буцаав. Ялгаа нь
+   * эхний хоёр нь build үед урьдчилан бүтсэн, сүүлийн хоёр нь хүсэлт
+   * бүрт санд ханддагт байв. Лог:
+   *
+   *   PrismaClientInitializationError: Prisma Client could not locate
+   *   the Query Engine for runtime "rhel-openssl-3.0.x".
+   *
+   * Шалтгаан: клиент нь `packages/db-news/generated/client` дотор
+   * үүсдэг ба `transpilePackages` түүнийг Next-ийн chunk дотор багцалдаг.
+   * Багцлахад `.so.node` хоёулангийнх нь хамаарал тасардаг — Next нь
+   * зөвхөн import-оор дагасан файлыг функц рүү хуулдаг, бинар файл
+   * import-оор дагагддаггүй.
+   *
+   * Яагаад яг ЭНЭ зам вэ: Prisma унахдаа хайсан хавтсуудаа жагсаадаг ба
+   * тэдгээрийн ЭХНИЙХ нь `<аппын хавтас>/generated/client`. `vercel.json`
+   * -ийн build нь engine-ийг тийш хуулна, доорх мөр нь Next-ээр түүнийг
+   * дагуулна. Хоёулангаас нь аль нэг нь дутвал дахин 500 эхэлнэ.
+   */
+  experimental: {
+    outputFileTracingIncludes: {
+      "/**/*": ["./generated/client/**/*"],
+    },
+  },
+
+  /**
    * Хэмжсэн өрсөлдөгчид WebP үйлчилдэггүй (ikon.mn 296 KB, gogo.mn 335 KB,
    * news.mn 466 KB — бүгд JPEG, `Vary: Accept` ч байхгүй). Next нь content
    * negotiation ба responsive srcset-ийг эндээс автоматаар хийнэ.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "cd ../../packages/db-news && pnpm exec prisma generate --schema=prisma/schema.prisma && cd ../../apps/parliament-news && pnpm exec next build",
+  "buildCommand": "cd ../../packages/db-news && pnpm exec prisma generate --schema=prisma/schema.prisma && cd ../../apps/parliament-news && mkdir -p generated/client && cp -f ../../packages/db-news/generated/client/*.node generated/client/ && cp -f ../../packages/db-news/generated/client/schema.prisma generated/client/ && pnpm exec next build",
   "regions": [
     "sin1"
   ],

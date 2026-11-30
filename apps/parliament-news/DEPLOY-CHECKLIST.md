@@ -293,3 +293,34 @@ deploy хийсэн бол бүх хуудас 500 буцаах байсан. О
 
 Одоо `db-prod.mjs` нь холбогдохоос ӨМНӨ хэлбэрийг барина
 (`lib/db-guard.mjs` → `adminEmailProblem`).
+
+### 7.5 Deploy-ийн дараа ДИНАМИК хуудсыг заавал шалга
+
+Нүүр хуудас 200 буцаасан нь апп ажиллаж байна гэсэн үг БИШ. Build үед
+урьдчилан бүтсэн хуудас нь санд огт хандахгүйгээр үйлчилдэг. 2026-11-30-нд
+нүүр ба `/live` 200 байхад `/search`, `/c/<slug>` нь 500 байв — Prisma-ийн
+query engine функцийн багцад ороогүй байсан (7.6).
+
+```bash
+B=https://parlamentnews.mn
+for p in / /live /search /c/chuulgan /studio/signin; do
+  printf '%-18s ' "$p"; curl -s -o /dev/null -w '%{http_code}
+' "$B$p"
+done
+```
+
+- [ ] Тав дахин 200 (эсвэл `/studio/signin` 200, бусад 200). 500 байвал
+      `vercel logs <deployment>` -оор ЖИНХЭНЭ алдааг хар.
+
+### 7.6 Prisma-ийн engine нь функцийн багцад ОРОХГҮЙ байв
+
+`packages/db-news/generated/client` доторх `libquery_engine-*.so.node`
+нь `transpilePackages`-аар багцлагдахдаа тасардаг. Засвар нь ХОЁР хэсэгтэй
+ба аль нэг нь дутвал дахин 500 эхэлнэ:
+
+1. `vercel.json`-ийн build нь engine-ийг `apps/parliament-news/generated/client`
+   руу хуулна — энэ нь Prisma-ийн хайдаг ЭХНИЙ зам.
+2. `next.config.js`-ийн `experimental.outputFileTracingIncludes` нь Next-ээр
+   тэр хавтсыг функц рүү дагуулна.
+
+- [ ] Эдгээрийг хасах бол 7.5-ын шалгалтыг ДАРАА нь ажиллуул.
