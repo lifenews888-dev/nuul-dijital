@@ -3,6 +3,8 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
 import { parseEmbed } from "../../../lib/embeds";
+import { parseChartData } from "../../../lib/chart-block";
+import { ArticleChart } from "../../charts/article-chart";
 
 /**
  * Сайтын тэмдэглэгээнд БАЙГАА, харин StarterKit-д байхгүй зангилаанууд.
@@ -198,5 +200,97 @@ export const NewsScene = Node.create({
 
   addNodeView() {
     return ReactNodeViewRenderer(SceneView);
+  },
+});
+
+/* ───────────────────────────── инфографик ──────────────────────────── */
+
+/**
+ * ГРАФИКИЙН ЗАНГИЛАА — бичиж байхдаа ҮР ДҮНГ нь хардаг.
+ *
+ * Өгөгдлөө бичих явцдаа график нь тэр дор нь дахин зурагдана. Үгүй бол
+ * сэтгүүлч «МАН=68, АН=42» гэсэн мөрийг хараад хадгалж, нийтийн хуудсаа
+ * нээж, буцаж ирж засах болно — тэр гурван алхам нь практикт «график
+ * хийхгүй» гэсэн шийдвэр болдог.
+ */
+function ChartView({ node, updateAttributes, selected }: NodeViewProps) {
+  const kind = String(node.attrs.kind ?? "bar");
+  const title = String(node.attrs.title ?? "");
+  const data = String(node.attrs.data ?? "");
+  const points = parseChartData(data);
+
+  return (
+    <NodeViewWrapper
+      className={`pm-chart${selected ? " pm-sel" : ""}`}
+      data-drag-handle
+      contentEditable={false}
+    >
+      <span className="pm-chart-tag">ГРАФИК</span>
+
+      <div className="pm-chart-row">
+        <select
+          className="pm-chart-kind"
+          value={kind}
+          onChange={(e) => updateAttributes({ kind: e.target.value })}
+        >
+          <option value="bar">Багана — аль нь их вэ</option>
+          <option value="line">Шугам — юу өөрчлөгдөж байна вэ</option>
+        </select>
+
+        <input
+          className="pm-chart-title"
+          value={title}
+          placeholder="Графикийн гарчиг (сонголттой)"
+          onChange={(e) => updateAttributes({ title: e.target.value })}
+        />
+      </div>
+
+      <textarea
+        className="pm-chart-data"
+        rows={2}
+        value={data}
+        placeholder="МАН=68, АН=42, ХҮН=8"
+        onChange={(e) => updateAttributes({ data: e.target.value })}
+      />
+
+      {points.length > 0 ? (
+        <ArticleChart
+          chart={kind === "line" ? "line" : "bar"}
+          title={title.trim() || null}
+          data={points}
+        />
+      ) : (
+        <span className="pm-chart-note">
+          «Нэр=тоо» хэлбэрээр, таслалаар тусгаарлан бичнэ. Жишээ: Эмэгтэй=23, Эрэгтэй=103
+        </span>
+      )}
+    </NodeViewWrapper>
+  );
+}
+
+export const NewsChart = Node.create({
+  name: "newsChart",
+  group: "block",
+  atom: true,
+  draggable: true,
+
+  addAttributes() {
+    return {
+      kind: { default: "bar" },
+      title: { default: "" },
+      data: { default: "" },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: "figure[data-news-chart]" }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["figure", mergeAttributes(HTMLAttributes, { "data-news-chart": "1" })];
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(ChartView);
   },
 });

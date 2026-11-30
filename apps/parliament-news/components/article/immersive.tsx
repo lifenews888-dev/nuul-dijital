@@ -2,9 +2,11 @@ import Link from "next/link";
 import { parseRich, type Block, type Span } from "../../lib/rich-text";
 import { chaptersOf, type Chapter } from "../../lib/scenes";
 import { optimizedSrc, optimizedSrcSet } from "../../lib/optimized-src";
+import { ArticleChart } from "../charts/article-chart";
 import { parseEmbed } from "../../lib/embeds";
 import { mnNumericDate, readMinutes } from "../../lib/format";
 import { coverUrl } from "../../lib/cover-input";
+import { isVideoUrl } from "../../lib/video-url";
 import type { PostFull } from "../../lib/posts";
 
 /**
@@ -89,6 +91,8 @@ function One({ block }: { block: Block }) {
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       );
+    case "chart":
+      return <ArticleChart chart={block.chart} title={block.title} data={block.data} />;
     case "embed": {
       const e = parseEmbed(block.url);
       if (!e) {
@@ -136,6 +140,22 @@ function One({ block }: { block: Block }) {
  * нэмэгдэнэ; 1920 нь зөв наймаа (`lib/optimized-src.ts`).
  */
 function Backdrop({ url, caption }: { url: string; caption: string | null }) {
+  /*
+   * ВИДЕО ДЭВСГЭР. Чимээгүй, давтагдах, автоматаар эхэлнэ — зураг шиг
+   * ажиллана, тоглуулагчийн товчгүй. `playsInline` байхгүй бол iOS нь
+   * видеог бүтэн дэлгэц рүү өөрөө шиднэ.
+   *
+   * `preload="metadata"`: эхний хүрээг татахад хангалттай. Бүтнээр нь
+   * урьдчилж татвал гурван дэвсгэртэй нийтлэл нь утасны багцыг иднэ.
+   */
+  if (isVideoUrl(url)) {
+    return (
+      <div className="imx-bg" aria-hidden="true">
+        <video src={url} autoPlay muted loop playsInline preload="metadata" />
+      </div>
+    );
+  }
+
   return (
     <div className="imx-bg" aria-hidden={caption ? undefined : "true"}>
       <img

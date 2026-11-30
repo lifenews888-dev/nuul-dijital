@@ -22,13 +22,13 @@ import { Immersive } from "../../../../components/article/immersive";
 import { AdSlot } from "../../../../components/ads/ad-slot";
 import { banners } from "../../../../lib/banner-data";
 import { getSiteSetting } from "../../../../lib/settings";
+import { isVideoUrl } from "../../../../lib/video-url";
 
 export const revalidate = 300;
 
 type Params = { params: { slug: string } };
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001";
-const VIDEO = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const post = await postBySlug(params.slug);
@@ -84,7 +84,7 @@ function slidesOf(post: PostFull): { slides: Slide[]; ratio: string } {
   const media: Slide[] = [];
   for (const m of post.media) {
     const src = safeImageSrc(m.url);
-    if (src) media.push({ url: src, caption: m.caption, video: VIDEO.test(src), blur: true });
+    if (src) media.push({ url: src, caption: m.caption, video: isVideoUrl(src), blur: true });
   }
   if (media.length > 0) return { slides: media, ratio: "wide" };
   return {

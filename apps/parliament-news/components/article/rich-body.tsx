@@ -1,6 +1,7 @@
 import { parseRich, type Block, type Span } from "../../lib/rich-text";
 import { parseEmbed } from "../../lib/embeds";
 import { optimizedSrc, optimizedSrcSet } from "../../lib/optimized-src";
+import { ArticleChart } from "../charts/article-chart";
 
 /**
  * Мэдээний биет — БҮТЭЦЛЭГДСЭН блокуудаар.
@@ -127,6 +128,8 @@ function One({ block }: { block: Block }) {
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       );
+    case "chart":
+      return <ArticleChart chart={block.chart} title={block.title} data={block.data} />;
     case "embed":
       return <Embedded url={block.url} />;
     default:

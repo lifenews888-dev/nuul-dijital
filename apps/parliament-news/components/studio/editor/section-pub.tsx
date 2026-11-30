@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { Section, inputClass, Field } from "./field";
 import { checkUpload } from "../../../lib/upload";
+import { isVideoUrl } from "../../../lib/video-url";
 import { trpcMessage } from "../../../lib/trpc-client";
 import { STATUS_LABELS, STATUS_ORDER } from "../../../lib/studio-status";
 import { canSetStatusManually, type Actor } from "../../../lib/permissions";
@@ -209,7 +210,7 @@ function StoryMedia({
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const video = /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(state.storyUrl);
+  const video = isVideoUrl(state.storyUrl);
 
   async function pick(file: File | undefined) {
     if (!file) return;

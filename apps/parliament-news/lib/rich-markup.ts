@@ -1,4 +1,5 @@
 import { parseRich, type Block, type Span } from "./rich-text";
+import { isChartKind } from "./chart-block";
 
 /**
  * Тэмдэглэгээ ↔ редакторын баримт (ProseMirror JSON).
@@ -100,6 +101,16 @@ function blockToNode(block: Block): PmNode {
       return {
         type: "newsScene",
         attrs: { url: block.url, caption: block.caption ?? "" },
+      };
+
+    case "chart":
+      return {
+        type: "newsChart",
+        attrs: {
+          kind: block.chart,
+          title: block.title ?? "",
+          data: block.data.map((d) => `${d.label}=${d.value}`).join(", "),
+        },
       };
 
     case "embed":
@@ -207,6 +218,14 @@ function nodeToMarkup(node: PmNode): string {
       const caption = String(node.attrs?.caption ?? "").trim();
       if (!url) return "";
       return caption ? `[[scene:${url}|${caption}]]` : `[[scene:${url}]]`;
+    }
+
+    case "newsChart": {
+      const kind = String(node.attrs?.kind ?? "bar");
+      const data = String(node.attrs?.data ?? "").trim();
+      if (!data || !isChartKind(kind)) return "";
+      /** Тоонуудыг ДАХИН задлахгүй: редакторын бичсэнийг хэвээр нь. */
+      return `[[chart:${kind}|${String(node.attrs?.title ?? "").trim()}|${data}]]`;
     }
 
     case "newsEmbed": {

@@ -6,7 +6,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { upload } from "@vercel/blob/client";
-import { PullQuote, NewsImage, NewsEmbed, NewsScene } from "./rich-nodes";
+import { PullQuote, NewsImage, NewsEmbed, NewsScene, NewsChart } from "./rich-nodes";
 import { markupToDoc, docToMarkup, type PmNode } from "../../../lib/rich-markup";
 import { checkUpload } from "../../../lib/upload";
 import { autoFixWithin } from "../../../lib/autofix-within";
@@ -78,9 +78,15 @@ export function RichEditor({
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   /*
-   * Сонгосон файл ЯМАР зангилаа болох вэ. Хоёр тусдаа `<input>`
-   * хийвэл хоёр тусдаа урсгал, хоёр тусдаа алдааны мөр болно.
+   * ДЭВСГЭРТ ТУСДАА ОРОЛТ.
+   *
+   * Эхлээд нэг оролтыг хуваалцаж, зангилааны төрлийг ref-д хадгалсан.
+   * Гэвч дэвсгэр нь ВИДЕО ч байж болох тул `accept` нь өөр байх ёстой —
+   * нэг оролтын `accept`-ийг товч дарах мөчид солих гэвэл React дахин
+   * зурахаас өмнө `click()` явчихдаг тул хуучин утга нь үйлчилнэ.
+   * Хоёр оролт нь энэ уралдааныг бүрмөсөн арилгана.
    */
+  const sceneRef = useRef<HTMLInputElement>(null);
   const kindRef = useRef<"newsImage" | "newsScene">("newsImage");
 
   /**
@@ -116,6 +122,7 @@ export function RichEditor({
       NewsImage,
       NewsScene,
       NewsEmbed,
+      NewsChart,
     ],
     content: markupToDoc(value),
     editorProps: {
@@ -147,7 +154,13 @@ export function RichEditor({
 
   const insertImage = useCallback(
     async (file: File) => {
-      const check = checkUpload(file, "image");
+      /*
+       * Дэвсгэр нь видео байж болно. Төрлийг ФАЙЛААС нь тодорхойлно:
+       * сэтгүүлч аль товч дарснаас үл хамааран сонгосон файлынх нь
+       * жинхэнэ төрөл шалгагдана.
+       */
+      const kind = file.type.startsWith("video/") ? "video" : "image";
+      const check = checkUpload(file, kind);
       if (!check.ok) {
         setError(check.reason);
         return;
@@ -158,7 +171,7 @@ export function RichEditor({
         const blob = await upload(file.name, file, {
           access: "public",
           handleUploadUrl: "/api/upload",
-          clientPayload: "image",
+          clientPayload: kind,
         });
         editor
           ?.chain()
@@ -168,7 +181,7 @@ export function RichEditor({
       } catch (e) {
         /** Серверийн бичгийг дамжуулна — тохиргооны дутууг нуухгүй. */
         setError(
-          e instanceof Error && e.message ? e.message : "Зураг байршуулж чадсангүй.",
+          e instanceof Error && e.message ? e.message : "Файл байршуулж чадсангүй.",
         );
       } finally {
         setBusy(false);
@@ -251,17 +264,32 @@ export function RichEditor({
           {busy ? "Байршуулж…" : "Зураг"}
         </Btn>
         <Btn
-          title="Бүтэн дэлгэцийн дэвсгэр — онцгой нийтлэлийн бүлэг эхлүүлнэ"
+          title="Бүтэн дэлгэцийн дэвсгэр — зураг эсвэл видео"
           disabled={busy}
           onClick={() => {
             kindRef.current = "newsScene";
-            fileRef.current?.click();
+            sceneRef.current?.click();
           }}
         >
           Дэвсгэр
         </Btn>
         <Btn title="Видео/сошиал шигтгээ" onClick={() => setPrompt({ kind: "embed", value: "https://" })}>
           Шигтгээ
+        </Btn>
+        <Btn
+          title="Инфографик — багана эсвэл шугаман график"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .insertContent({
+                type: "newsChart",
+                attrs: { kind: "bar", title: "", data: "" },
+              })
+              .run()
+          }
+        >
+          График
         </Btn>
 
         <span className="ml-auto" />
@@ -304,6 +332,18 @@ export function RichEditor({
         ref={fileRef}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) void insertImage(file);
+        }}
+      />
+
+      <input
+        ref={sceneRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];

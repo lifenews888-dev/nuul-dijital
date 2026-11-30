@@ -1,4 +1,6 @@
 import { safeImageSrc } from "./images";
+import { parseChartData, isChartKind, type ChartKind } from "./chart-block";
+import type { Datum } from "./chart";
 
 /**
  * Хадгалсан мэдээний биетийг БҮТЭЦЛЭГДСЭН блок болгоно.
@@ -17,6 +19,7 @@ import { safeImageSrc } from "./images";
  *   `[[img:URL|тайлбар]]`  → img
  *   `[[scene:URL|тайлбар]]` → scene (НЭМЭЛТ: бүтэн дэлгэцийн дэвсгэр)
  *   `[[embed:URL]]`        → embed  (НЭМЭЛТ: сошиал шигтгээ)
+ *   `[[chart:bar|Гарчиг|А=1, Б=2]]` → chart (НЭМЭЛТ: инфографик)
  *   `**тод**  *налуу*  ***хоёулаа***  [текст](https://…)`
  *   Холбоосын ДОТОР онцлол байж болно: `[**УИХ**](https://…)`
  */
@@ -32,6 +35,7 @@ export type Block =
   | { kind: "p" | "h3" | "quote" | "pull"; spans: Span[] }
   | { kind: "img"; url: string; caption: string | null }
   | { kind: "scene"; url: string; caption: string | null }
+  | { kind: "chart"; chart: ChartKind; title: string | null; data: Datum[] }
   | { kind: "embed"; url: string }
   | { kind: "list"; items: Span[][] };
 
@@ -89,6 +93,14 @@ const IMG = /^\[\[img:(\S+?)(?:\|([^\]]*))?\]\]$/;
  */
 const SCENE = /^\[\[scene:(\S+?)(?:\|([^\]]*))?\]\]$/;
 const EMBED = /^\[\[embed:(\S+?)\]\]$/;
+/**
+ * ГРАФИК: төрөл | гарчиг | өгөгдөл. Гарчиг хоосон байж болно.
+ *
+ * Өгөгдлийн хэсэгт `]]`-аас бусад юу ч байж болно — `lib/chart-block.ts`
+ * түүнийг цэвэрлэнэ. Энд хатуу шалгавал нэг алдаатай нүд бүхэл мөрийг
+ * текст болгон үлдээх байв.
+ */
+const CHART = /^\[\[chart:([a-z]+)\|([^|\]]*)\|([^\]]*)\]\]$/;
 
 /** Нэг догол мөрийн текстийг span болгоно. */
 export function parseSpans(line: string): Span[] {
@@ -137,6 +149,17 @@ export function parseRich(body: string | null): Block[] {
     if (scene) {
       const url = safeImageSrc(scene[1]);
       if (url) blocks.push({ kind: "scene", url, caption: scene[2] ?? null });
+      continue;
+    }
+
+    const chart = CHART.exec(chunk);
+    if (chart) {
+      const kind = chart[1];
+      const data = parseChartData(chart[3]);
+      /** Танихгүй төрөл, хоосон өгөгдөл нь блок үүсгэхгүй. */
+      if (isChartKind(kind) && data.length > 0) {
+        blocks.push({ kind: "chart", chart: kind, title: chart[2].trim() || null, data });
+      }
       continue;
     }
 

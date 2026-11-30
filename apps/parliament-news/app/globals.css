@@ -1557,3 +1557,136 @@ body:has(.imx) .top .logo.w {
   font-family: var(--font-head), system-ui, sans-serif;
   color: var(--muted);
 }
+
+/*
+ * НИЙТЛЭЛ ДОТОРХ ГРАФИК.
+ *
+ * Хэмжээ нь баганын өргөнд захирагдана — SVG нь өөрөө сунадаг тул
+ * зөвхөн зай, гарчгийн хэв нь энд.
+ */
+.achart {
+  margin: 1.8em 0;
+  padding: 18px 16px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+
+/*
+ * ОНЦЛОГ НЬ ХОЁР АНГИ: artifact нь зургийн тайлбарыг `.dbody figcaption`
+ * гэж налуу, бүдэг болгодог. Нэг ангитай `.achart-t` түүнээс сул тул
+ * графикийн гарчиг зургийн тайлбар шиг харагдаж байв.
+ */
+.achart figcaption.achart-t {
+  margin: 0 0 14px;
+  /* `figcaption` нь artifact-д налуу — графикийн гарчиг налуу байх ёсгүй. */
+  font-style: normal;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+/*
+ * ОНЦГОЙ НИЙТЛЭЛД график нь хар дэвсгэр дээр суух тул хүрээ, өнгийг
+ * нь эргүүлнэ. Хэмжээсийн шугам, тоонууд нь `--ink`-ээс гардаг бөгөөд
+ * тэнд `--ink` нь цаасан өнгө хэвээр байдаг — иймд тусад нь зарлана.
+ */
+.imx .achart {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(10, 12, 20, 0.55);
+}
+
+.imx .achart figcaption.achart-t,
+.imx .chart-value {
+  color: #fff;
+  fill: #fff;
+}
+
+.imx .chart-grid {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+.imx .chart-axis {
+  stroke: rgba(255, 255, 255, 0.45);
+}
+
+.imx .chart-tick,
+.imx .chart-label {
+  fill: rgba(255, 255, 255, 0.75);
+}
+
+.imx .chart-bar rect {
+  fill: #7f99ff;
+}
+
+.imx .chart-dot circle {
+  fill: #0a0c14;
+  stroke: #7f99ff;
+}
+
+/*
+ * ДЭВСГЭРИЙН ВИДЕО ба ХӨДӨЛГӨӨН.
+ *
+ * Видео нь зурагтай яг ижил байрлана — зөвхөн эх сурвалж нь өөр.
+ */
+.imx-bg video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.92) brightness(0.86);
+}
+
+/*
+ * ХУЛГАНА ТУЛГАХАД ЗУРАГ АМИЛНА.
+ *
+ * Удаан, бараг мэдэгдэхгүй ойртолт. Хурдан эсвэл том бол уншиж буй
+ * текст нь хөдөлж байх шиг санагдаж, нүд ядрана — longform-д уншилт
+ * нь гол зүйл. 1.2 секунд нь «амьсгаа авлаа» гэж мэдрэгдэх ба анхаарал
+ * сарниулахгүй.
+ *
+ * Хүрэлцэх дэлгэцэд hover байхгүй тул юу ч болохгүй — тэнд видео
+ * дэвсгэр нь хөдөлгөөнийг өөрөө авчирна.
+ */
+.imx-bg img,
+.imx-bg video {
+  transform: scale(1);
+  transition: transform 1.2s var(--ease), filter 1.2s var(--ease);
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .imx-ch:hover .imx-bg img,
+  .imx-ch:hover .imx-bg video,
+  .imx-hero:hover .imx-bg img,
+  .imx-hero:hover .imx-bg video {
+    transform: scale(1.055);
+    filter: saturate(1) brightness(0.9);
+  }
+
+  .imx-hero:hover .imx-bg img,
+  .imx-hero:hover .imx-bg video {
+    filter: saturate(0.95) brightness(0.66);
+  }
+}
+
+/*
+ * ХӨДӨЛГӨӨН БАГАСГАХ сонголт нь ХҮНДЭТГЭГДЭНЭ. Вестибуляр эмгэгтэй
+ * уншигчид том гадаргуугийн хөдөлгөөн нь бие махбодийн таагүй байдал
+ * үүсгэдэг — бүтэн дэлгэцийн зураг бол яг тийм гадаргуу.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .imx-bg img,
+  .imx-bg video {
+    transition: none;
+  }
+
+  .imx-ch:hover .imx-bg img,
+  .imx-ch:hover .imx-bg video,
+  .imx-hero:hover .imx-bg img,
+  .imx-hero:hover .imx-bg video {
+    transform: none;
+  }
+}

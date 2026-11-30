@@ -329,3 +329,92 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+/*
+ * ГРАФИКИЙН ЗАНГИЛАА РЕДАКТОРТ.
+ *
+ * Бичиж байхдаа үр дүнг нь хардаг тул дотор нь жинхэнэ SVG суудаг.
+ * Хүрээ нь түүнийг нийтлэлийн биетээс ялгана: энэ бол бичвэр биш,
+ * тохируулга бүхий блок.
+ */
+.pm-chart {
+  position: relative;
+  margin: 1.6em 0;
+  padding: 14px 12px 8px;
+  border: 1px solid var(--cob);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cob) 6%, transparent);
+}
+
+.pm-chart-tag {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--cob);
+  color: #fff;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.pm-chart-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pm-chart-kind,
+.pm-chart-title,
+.pm-chart-data {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--inp);
+  padding: 6px 9px;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+}
+
+.pm-chart-kind {
+  flex: 0 0 auto;
+}
+
+.pm-chart-title {
+  flex: 1;
+  min-width: 160px;
+}
+
+.pm-chart-data {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-body), Georgia, serif;
+  line-height: 1.5;
+}
+
+.pm-chart-kind:focus,
+.pm-chart-title:focus,
+.pm-chart-data:focus {
+  border-color: var(--cob);
+}
+
+.pm-chart-note {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Редактор доторх график нь нийтлэлийн хүрээгүйгээр — давхар хайрцаг илүүц. */
+.pm-chart .achart {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
