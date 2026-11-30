@@ -41,6 +41,32 @@ function requireSuper(ctx: Parameters<typeof ctxActor>[0]) {
 const rowId = z.string().min(1);
 
 /**
+ * Мэдээллийн талбаруудын хэлбэр.
+ *
+ * Уртууд нь схемийн `@db.VarChar`-тай ЯГ таарна: сервер нь багтахгүй
+ * текстийг эелдэг алдаагаар татгалзах ёстой, өгөгдлийн сан түүхий
+ * алдаагаар унах ёсгүй.
+ *
+ * Хоосон мөр нь «ХАС» гэсэн утгатай (`null`), `undefined` нь «бүү
+ * хөндө». Иймд нэг талбар засахад бусад нь арилахгүй.
+ */
+const profileInput = z.object({
+  title: z.string().max(80).optional(),
+  bio: z.string().max(400).optional(),
+  phone: z.string().max(40).optional(),
+});
+
+/** Хоосон мөрийг `null` болгоно; өгөөгүйг огт оруулахгүй. */
+function profileData(input: { title?: string; bio?: string; phone?: string }) {
+  const out: { title?: string | null; bio?: string | null; phone?: string | null } = {};
+  if (input.title !== undefined) out.title = input.title.trim() || null;
+  if (input.bio !== undefined) out.bio = input.bio.trim() || null;
+  if (input.phone !== undefined) out.phone = input.phone.trim() || null;
+  return out;
+}
+
+
+/**
  * Зургийн хаяг нь МАНАЙ blob байх ёстой.
  *
  * Дурын хаяг зөвшөөрвөл студийн хэрэглэгч бүр гадны сервер рүү заасан
@@ -678,7 +704,7 @@ export const studioAdminRouter = router({
    */
   memberCreate: editorialProcedure
     .input(
-      z.object({
+      profileInput.extend({
         email: z.string().min(1),
         name: z.string().min(1),
         role: z.enum(Object.keys(ROLE_LABELS) as [string, ...string[]]),
@@ -721,7 +747,12 @@ export const studioAdminRouter = router({
          * редакцад эрх нээнэ.
          */
         await ctx.db.tenantMember.create({
-          data: tenantData({ userId: existing.id, role: input.role as never, active: true }),
+          data: tenantData({
+            userId: existing.id,
+            role: input.role as never,
+            active: true,
+            ...profileData(input),
+          }),
         });
 
         await logActivity(ctx.db, {
@@ -745,7 +776,12 @@ export const studioAdminRouter = router({
       });
 
       await ctx.db.tenantMember.create({
-        data: tenantData({ userId: user.id, role: input.role as never, active: true }),
+        data: tenantData({
+          userId: user.id,
+          role: input.role as never,
+          active: true,
+          ...profileData(input),
+        }),
       });
 
       /** Бүртгэлд нууц үг ОРОХГҮЙ — зөвхөн хэн нэмэгдсэн бэ. */
@@ -789,6 +825,40 @@ export const studioAdminRouter = router({
         userId: actor.userId,
         action: "member-avatar",
         note: `${input.userId} — зураг ${image ? "тавьсан" : "хассан"}`,
+      });
+
+      return { ok: true as const };
+    }),
+
+  /**
+   * ӨӨР хүний мэдээлэл. Зөвхөн супер админ.
+   *
+   * Шинэ ажилтны албан тушаалыг ихэвчлэн админ бичдэг; хүн нь өөрөө
+   * «Миний бүртгэл»-ээс засаж болно.
+   */
+  memberProfile: editorialProcedure
+    .input(profileInput.extend({ userId: rowId }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = requireSuper(ctx);
+      const data = profileData(input);
+
+      const member = await ctx.db.tenantMember.findFirst({
+        where: { userId: input.userId },
+        select: { userId: true },
+      });
+      if (!member) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Гишүүн олдсонгүй" });
+      }
+      if (Object.keys(data).length === 0) return { ok: true as const };
+
+      await ctx.db.tenantMember.updateMany({ where: { userId: input.userId }, data });
+
+      await logActivity(ctx.db, {
+        tenantId: ctx.tenantId,
+        postId: null,
+        userId: actor.userId,
+        action: "member-profile",
+        note: `${input.userId} — мэдээлэл шинэчлэв`,
       });
 
       return { ok: true as const };

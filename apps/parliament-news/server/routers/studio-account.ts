@@ -45,6 +45,31 @@ function avatarOrThrow(url: string | null): string | null {
   return safe;
 }
 
+/**
+ * Мэдээллийн талбаруудын хэлбэр.
+ *
+ * Уртууд нь схемийн `@db.VarChar`-тай ЯГ таарна: сервер нь багтахгүй
+ * текстийг эелдэг алдаагаар татгалзах ёстой, өгөгдлийн сан түүхий
+ * алдаагаар унах ёсгүй.
+ *
+ * Хоосон мөр нь «ХАС» гэсэн утгатай (`null`), `undefined` нь «бүү
+ * хөндө». Иймд нэг талбар засахад бусад нь арилахгүй.
+ */
+const profileInput = z.object({
+  title: z.string().max(80).optional(),
+  bio: z.string().max(400).optional(),
+  phone: z.string().max(40).optional(),
+});
+
+/** Хоосон мөрийг `null` болгоно; өгөөгүйг огт оруулахгүй. */
+function profileData(input: { title?: string; bio?: string; phone?: string }) {
+  const out: { title?: string | null; bio?: string | null; phone?: string | null } = {};
+  if (input.title !== undefined) out.title = input.title.trim() || null;
+  if (input.bio !== undefined) out.bio = input.bio.trim() || null;
+  if (input.phone !== undefined) out.phone = input.phone.trim() || null;
+  return out;
+}
+
 export const studioAccountRouter = router({
   password: editorialProcedure
     .input(
@@ -133,4 +158,34 @@ export const studioAccountRouter = router({
 
       return { ok: true as const };
     }),
+
+  /**
+   * ӨӨРИЙН мэдээлэл — албан тушаал, танилцуулга, утас.
+   *
+   * `TenantMember` дээр хадгалагдана: албан тушаал нь РЕДАКЦЫН зүйл,
+   * хүний өөрийнх биш. Нэр, зураг нь `User` дээр үлдэнэ.
+   */
+  profile: editorialProcedure.input(profileInput).mutation(async ({ ctx, input }) => {
+    const actor = ctxActor(ctx);
+    const data = profileData(input);
+    if (Object.keys(data).length === 0) return { ok: true as const };
+
+    const updated = await ctx.db.tenantMember.updateMany({
+      where: { userId: actor.userId },
+      data,
+    });
+    if (updated.count === 0) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Гишүүн олдсонгүй" });
+    }
+
+    await logActivity(ctx.db, {
+      tenantId: ctx.tenantId,
+      postId: null,
+      userId: actor.userId,
+      action: "self-profile",
+      note: "мэдээллээ шинэчилсэн",
+    });
+
+    return { ok: true as const };
+  }),
 });

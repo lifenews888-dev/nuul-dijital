@@ -394,3 +394,87 @@ describe("ажилтны зураг", () => {
     await prisma.user.delete({ where: { id: outsider.id } });
   });
 });
+
+/**
+ * АЖИЛТНЫ МЭДЭЭЛЭЛ — албан тушаал, танилцуулга, утас.
+ *
+ * Эдгээр нь `TenantMember` дээр, `User` дээр БИШ: албан тушаал нь
+ * РЕДАКЦЫН зүйл. Нэг хүн хоёр редакцад өөр албан тушаалтай байж болно,
+ * харин нэр, зураг нь түүний өөрийнх.
+ *
+ * ҮҮРГЭЭС ялгаатай: үүрэг нь юу ЗАСАЖ чадахыг, албан тушаал нь хүн юу
+ * ХИЙДГИЙГ хэлнэ. Супер админ эрхтэй хүн «Гүйцэтгэх захирал» байж болно.
+ */
+describe("ажилтны мэдээлэл", () => {
+  const read = (userId: string) =>
+    prisma.tenantMember.findFirst({
+      where: { tenantId, userId },
+      select: { title: true, bio: true, phone: true },
+    });
+
+  it("өөрийн мэдээллээ засна", async () => {
+    await caller(targetId, "REPORTER").studioAccount.profile({
+      title: "Улс төрийн сурвалжлагч",
+      bio: "УИХ-ын чуулган хариуцдаг.",
+      phone: "+976 9911 2233",
+    });
+    const m = await read(targetId);
+    expect(m?.title).toBe("Улс төрийн сурвалжлагч");
+    expect(m?.bio).toBe("УИХ-ын чуулган хариуцдаг.");
+    expect(m?.phone).toBe("+976 9911 2233");
+  });
+
+  it("хоосон мөр нь ХАСНА гэсэн утгатай", async () => {
+    await caller(targetId, "REPORTER").studioAccount.profile({
+      title: "",
+      bio: "   ",
+      phone: "",
+    });
+    const m = await read(targetId);
+    expect(m?.title).toBeNull();
+    expect(m?.bio).toBeNull();
+    expect(m?.phone).toBeNull();
+  });
+
+  it("хэт урт албан тушаалыг авахгүй", async () => {
+    await expect(
+      caller(targetId, "REPORTER").studioAccount.profile({ title: "а".repeat(81) }),
+    ).rejects.toThrow();
+  });
+
+  it("супер админ ӨӨР хүний мэдээллийг засна", async () => {
+    await caller(superId, "SUPER").studioAdmin.memberProfile({
+      userId: targetId,
+      title: "Гүйцэтгэх захирал",
+    });
+    expect((await read(targetId))?.title).toBe("Гүйцэтгэх захирал");
+  });
+
+  it("супер админ БИШ бол өөр хүнийх рүү хүрэхгүй", async () => {
+    await expect(
+      caller(targetId, "CHIEF").studioAdmin.memberProfile({ userId: superId, title: "Хакер" }),
+    ).rejects.toThrow(/супер/i);
+  });
+
+  it("энэ тенантын гишүүн биш хүнд хүрэхгүй", async () => {
+    const outsider = await prisma.user.create({
+      data: { email: `profile-outsider-${sfx}@parlamentnews.local`, name: "гадны" },
+    });
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberProfile({ userId: outsider.id, title: "X" }),
+    ).rejects.toThrow(/олдсонгүй/i);
+    await prisma.user.delete({ where: { id: outsider.id } });
+  });
+
+  it("өгөөгүй талбарыг ХӨНДӨХГҮЙ", async () => {
+    await caller(targetId, "REPORTER").studioAccount.profile({
+      title: "Сурвалжлагч",
+      phone: "+976 8800 1122",
+    });
+    await caller(targetId, "REPORTER").studioAccount.profile({ title: "Ахлах сурвалжлагч" });
+
+    const m = await read(targetId);
+    expect(m?.title).toBe("Ахлах сурвалжлагч");
+    expect(m?.phone).toBe("+976 8800 1122");
+  });
+});

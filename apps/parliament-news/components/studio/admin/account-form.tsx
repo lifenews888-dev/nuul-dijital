@@ -17,10 +17,12 @@ export function AccountForm({
   email,
   name,
   image,
+  profile,
 }: {
   email: string;
   name: string | null;
   image: string | null;
+  profile: { title: string | null; bio: string | null; phone: string | null };
 }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -28,6 +30,31 @@ export function AccountForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  /** Мэдээллийн хэсэг нь нууц үгнээс ТУСДАА хадгалагдана. */
+  const [info, setInfo] = useState({
+    title: profile.title ?? "",
+    bio: profile.bio ?? "",
+    phone: profile.phone ?? "",
+  });
+  const [infoBusy, setInfoBusy] = useState(false);
+  const [infoDone, setInfoDone] = useState(false);
+  const [infoError, setInfoError] = useState<string | null>(null);
+
+  async function saveInfo(e: React.FormEvent) {
+    e.preventDefault();
+    setInfoBusy(true);
+    setInfoError(null);
+    setInfoDone(false);
+    try {
+      await trpc.studioAccount.profile.mutate(info);
+      setInfoDone(true);
+    } catch (err) {
+      setInfoError(trpcMessage(err));
+    } finally {
+      setInfoBusy(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -72,6 +99,64 @@ export function AccountForm({
             await trpc.studioAccount.avatar.mutate({ url });
           }}
         />
+      </Panel>
+
+      <Panel
+        title="Миний мэдээлэл"
+        hint="Албан тушаал нь ҮҮРГЭЭС өөр: үүрэг нь юу засаж чадахыг, албан тушаал нь юу хийдгийг хэлнэ."
+      >
+        <form className="grid max-w-[620px] gap-2.5 md:grid-cols-2" onSubmit={saveInfo}>
+          <label className="font-head text-[13px] font-semibold text-muted">
+            Албан тушаал
+            <input
+              className={`${adminInput} mt-1`}
+              maxLength={80}
+              placeholder="Улс төрийн сурвалжлагч"
+              value={info.title}
+              onChange={(e) => setInfo({ ...info, title: e.target.value })}
+            />
+          </label>
+
+          <label className="font-head text-[13px] font-semibold text-muted">
+            Утас
+            <input
+              className={`${adminInput} mt-1`}
+              maxLength={40}
+              placeholder="+976 9911 2233"
+              value={info.phone}
+              onChange={(e) => setInfo({ ...info, phone: e.target.value })}
+            />
+          </label>
+
+          <label className="font-head text-[13px] font-semibold text-muted md:col-span-2">
+            Товч танилцуулга
+            <textarea
+              className={`${adminInput} mt-1`}
+              rows={3}
+              maxLength={400}
+              placeholder="УИХ-ын чуулган, байнгын хороодыг хариуцдаг."
+              value={info.bio}
+              onChange={(e) => setInfo({ ...info, bio: e.target.value })}
+            />
+          </label>
+
+          <div className="flex items-center gap-3 md:col-span-2">
+            <button type="submit" className={adminPrimary} disabled={infoBusy}>
+              {infoBusy ? "Хадгалж байна…" : "Хадгалах"}
+            </button>
+            {infoDone ? (
+              <span role="status" className="font-head text-[13px] font-semibold text-warn">
+                Хадгаллаа.
+              </span>
+            ) : null}
+          </div>
+
+          {infoError ? (
+            <p role="alert" className="font-head text-[12.5px] font-semibold text-[#c0392b] md:col-span-2">
+              {infoError}
+            </p>
+          ) : null}
+        </form>
       </Panel>
 
     <Panel

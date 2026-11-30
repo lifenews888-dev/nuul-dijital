@@ -39,7 +39,17 @@ export function TeamTable({
   const [fresh, setFresh] = useState<{ userId: string; password: string } | null>(null);
 
   /** Шинэ ажилтны маягт. */
-  const [form, setForm] = useState({ email: "", name: "", role: "REPORTER" as NewsRole });
+  const [form, setForm] = useState({
+    email: "",
+    name: "",
+    role: "REPORTER" as NewsRole,
+    title: "",
+    phone: "",
+  });
+
+  /** Мэдээллээ задалж засаж буй гишүүн. */
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState({ title: "", bio: "", phone: "" });
   const [added, setAdded] = useState<{ email: string; password: string | null } | null>(null);
 
   async function resetPassword(userId: string) {
@@ -81,6 +91,20 @@ export function TeamTable({
     }
   }
 
+  async function saveProfile(userId: string) {
+    setBusy(userId);
+    setError(null);
+    try {
+      await trpc.studioAdmin.memberProfile.mutate({ userId, ...draft });
+      setEditing(null);
+      router.refresh();
+    } catch (e) {
+      setError(trpcMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function addMember(e: React.FormEvent) {
     e.preventDefault();
     setBusy("нэмэх");
@@ -89,7 +113,7 @@ export function TeamTable({
     try {
       const res = await trpc.studioAdmin.memberCreate.mutate(form);
       setAdded({ email: form.email.trim().toLowerCase(), password: res.password });
-      setForm({ email: "", name: "", role: "REPORTER" });
+      setForm({ email: "", name: "", role: "REPORTER", title: "", phone: "" });
       router.refresh();
     } catch (err) {
       setError(trpcMessage(err));
@@ -148,6 +172,11 @@ export function TeamTable({
                       <span className="ml-2 font-normal text-muted">— та</span>
                     ) : null}
                   </b>
+                  {m.title ? (
+                    <span className="block truncate font-head text-[12.5px] font-semibold text-cob">
+                      {m.title}
+                    </span>
+                  ) : null}
                   <span className="block truncate font-head text-[12.5px] text-muted" dir="ltr">
                     {m.email} · {m.actions} үйлдэл (30 хоног)
                   </span>
@@ -191,6 +220,22 @@ export function TeamTable({
                           type="button"
                           className={adminButton}
                           disabled={busy === m.userId}
+                          onClick={() => {
+                            setEditing(editing === m.userId ? null : m.userId);
+                            setDraft({
+                              title: m.title ?? "",
+                              bio: m.bio ?? "",
+                              phone: m.phone ?? "",
+                            });
+                          }}
+                          title="Албан тушаал, танилцуулга, утас"
+                        >
+                          Мэдээлэл
+                        </button>
+                        <button
+                          type="button"
+                          className={adminButton}
+                          disabled={busy === m.userId}
                           onClick={() => void resetPassword(m.userId)}
                           title="Шинэ нууц үг зохиож тавина — нэг удаа харагдана"
                         >
@@ -213,6 +258,59 @@ export function TeamTable({
                     {m.active ? "Идэвхтэй" : "Хаасан"}
                   </span>
                 )}
+
+                {editing === m.userId ? (
+                  <div className="grid gap-2 md:col-span-3 md:grid-cols-[minmax(0,1fr)_200px_auto]">
+                    <label className="font-head text-[12.5px] font-semibold text-muted">
+                      Албан тушаал
+                      <input
+                        className={`${adminInput} mt-1`}
+                        maxLength={80}
+                        placeholder="Улс төрийн сурвалжлагч"
+                        value={draft.title}
+                        onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                      />
+                    </label>
+                    <label className="font-head text-[12.5px] font-semibold text-muted">
+                      Утас
+                      <input
+                        className={`${adminInput} mt-1`}
+                        maxLength={40}
+                        placeholder="+976 9911 2233"
+                        value={draft.phone}
+                        onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                      />
+                    </label>
+                    <div className="flex items-end gap-1.5">
+                      <button
+                        type="button"
+                        className={adminPrimary}
+                        disabled={busy === m.userId}
+                        onClick={() => void saveProfile(m.userId)}
+                      >
+                        Хадгалах
+                      </button>
+                      <button
+                        type="button"
+                        className={adminButton}
+                        onClick={() => setEditing(null)}
+                      >
+                        Болих
+                      </button>
+                    </div>
+                    <label className="font-head text-[12.5px] font-semibold text-muted md:col-span-3">
+                      Товч танилцуулга
+                      <textarea
+                        className={`${adminInput} mt-1`}
+                        rows={2}
+                        maxLength={400}
+                        placeholder="УИХ-ын чуулган хариуцдаг."
+                        value={draft.bio}
+                        onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                ) : null}
 
                 {fresh?.userId === m.userId ? (
                   <div className="md:col-span-3 rounded-lg border border-warn bg-pan px-3 py-2">
@@ -293,7 +391,29 @@ export function TeamTable({
             </select>
           </label>
 
-          <div className="flex items-end">
+          <label className="font-head text-[12.5px] font-semibold text-muted">
+            Албан тушаал <span className="font-normal">сонголттой</span>
+            <input
+              className={`${adminInput} mt-1`}
+              maxLength={80}
+              placeholder="Улс төрийн сурвалжлагч"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </label>
+
+          <label className="font-head text-[12.5px] font-semibold text-muted">
+            Утас <span className="font-normal">сонголттой</span>
+            <input
+              className={`${adminInput} mt-1`}
+              maxLength={40}
+              placeholder="+976 9911 2233"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+          </label>
+
+          <div className="flex items-end md:col-span-2">
             <button type="submit" className={adminPrimary} disabled={busy === "нэмэх"}>
               {busy === "нэмэх" ? "Нэмж байна…" : "Нэмэх"}
             </button>

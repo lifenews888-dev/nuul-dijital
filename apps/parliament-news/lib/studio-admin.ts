@@ -129,6 +129,9 @@ export type TeamMember = {
   name: string | null;
   email: string;
   image: string | null;
+  title: string | null;
+  bio: string | null;
+  phone: string | null;
   role: NewsRole;
   active: boolean;
   /** Сүүлийн 30 хоногийн үйлдлийн тоо */
@@ -139,7 +142,14 @@ export async function studioTeam(tenantId: string): Promise<TeamMember[]> {
   const db = forTenant(tenantId);
   const members = await db.tenantMember.findMany({
     orderBy: { createdAt: "asc" },
-    select: { userId: true, role: true, active: true },
+    select: {
+      userId: true,
+      role: true,
+      active: true,
+      title: true,
+      bio: true,
+      phone: true,
+    },
   });
   if (members.length === 0) return [];
 
@@ -165,6 +175,9 @@ export async function studioTeam(tenantId: string): Promise<TeamMember[]> {
       name: u?.name ?? null,
       email: u?.email ?? "(устсан)",
       image: u?.image ?? null,
+      title: m.title,
+      bio: m.bio,
+      phone: m.phone,
       role: m.role,
       active: m.active,
       actions: activity.find((a) => a.userId === m.userId)?._count._all ?? 0,
@@ -317,4 +330,16 @@ export async function settingsData(tenantId: string): Promise<SettingsData> {
 export async function userAvatar(userId: string): Promise<string | null> {
   const u = await prisma.user.findFirst({ where: { id: userId }, select: { image: true } });
   return u?.image ?? null;
+}
+
+/** Нэг гишүүний редакц дахь мэдээлэл — «Миний бүртгэл» хуудсанд. */
+export async function memberProfileOf(
+  tenantId: string,
+  userId: string,
+): Promise<{ title: string | null; bio: string | null; phone: string | null }> {
+  const m = await forTenant(tenantId).tenantMember.findFirst({
+    where: { userId },
+    select: { title: true, bio: true, phone: true },
+  });
+  return { title: m?.title ?? null, bio: m?.bio ?? null, phone: m?.phone ?? null };
 }

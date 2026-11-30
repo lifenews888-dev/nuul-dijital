@@ -78,6 +78,16 @@ model TenantMember {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
+  /// Редакц дахь албан тушаал — «Улс төрийн сурвалжлагч», «Ерөнхий
+  /// редактор». ҮҮРГЭЭС ӨӨР: үүрэг нь юу засаж чадахыг, албан тушаал нь
+  /// хүн юу хийдгийг хэлнэ. Нэг хүн SUPER эрхтэй атлаа «Гүйцэтгэх
+  /// захирал» байж болно.
+  title     String?  @db.VarChar(80)
+  /// Товч танилцуулга — хэдэн өгүүлбэр.
+  bio       String?  @db.VarChar(400)
+  /// Редакцын дотоод холбоо барих утас. Нийтийн талд ГАРАХГҮЙ.
+  phone     String?  @db.VarChar(40)
+
   @@unique([tenantId, userId])
   @@index([userId])
   @@map("pn_tenant_members")
