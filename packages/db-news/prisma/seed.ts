@@ -98,6 +98,15 @@ async function main() {
   }
   console.log(`   тохиргоо: ${SETTINGS.length}`);
 
+  /*
+   * Харагдах нэр. `seed-member.ts`-ийн `MEMBER_NAME`-тэй ижил журам.
+   *
+   * Анхдагч нь «Супер админ» хэвээр — энэ нь `permissions.ts` дэх ҮҮРГИЙН
+   * шошготой санамсаргүй давхцаж байв. Хоёр нь өөр зүйл: нэг нь хүний
+   * нэр, нөгөө нь эрхийн зэрэг. Нэрээ өгснөөр тэр хоёр сална.
+   */
+  const adminName = (process.env.ADMIN_NAME || "").trim() || "Супер админ";
+
   let user = await prisma.user.findUnique({ where: { email: adminEmail } });
 
   if (!user) {
@@ -107,7 +116,7 @@ async function main() {
     user = await prisma.user.create({
       data: {
         email: adminEmail,
-        name: "Супер админ",
+        name: adminName,
         password: await bcrypt.hash(password, 10),
       },
     });
@@ -118,7 +127,17 @@ async function main() {
       console.log("   Нэвтэрсний дараа нууц үгээ сольж, хаанаас ч хуулж бүү хадгал.\n");
     }
   } else {
-    console.log(`   хэрэглэгч аль хэдийн байна: ${adminEmail} (нууц үг хөндөөгүй)`);
+    /*
+     * Нууц үгэнд ХҮРЭХГҮЙ, нэрийг нь шинэчилнэ. Эс бөгөөс `ADMIN_NAME`
+     * нь зөвхөн АНХНЫ суулгацад л нөлөөлж, нэрээ солихын тулд
+     * хэрэглэгчийг устгах шаардлагатай болно.
+     */
+    if (user.name !== adminName) {
+      user = await prisma.user.update({ where: { id: user.id }, data: { name: adminName } });
+      console.log(`   хэрэглэгч байна: ${adminEmail} — нэр «${adminName}» болов (нууц үг хөндөөгүй)`);
+    } else {
+      console.log(`   хэрэглэгч аль хэдийн байна: ${adminEmail} (нууц үг хөндөөгүй)`);
+    }
   }
 
   await prisma.tenantMember.upsert({
