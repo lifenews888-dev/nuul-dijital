@@ -15,6 +15,7 @@ import { safeImageSrc } from "./images";
  *   `>> онцлох ишлэл`      → pull   (НЭМЭЛТ: онцлох санааг томоор)
  *   `- мөр`                → list
  *   `[[img:URL|тайлбар]]`  → img
+ *   `[[scene:URL|тайлбар]]` → scene (НЭМЭЛТ: бүтэн дэлгэцийн дэвсгэр)
  *   `[[embed:URL]]`        → embed  (НЭМЭЛТ: сошиал шигтгээ)
  *   `**тод**  *налуу*  ***хоёулаа***  [текст](https://…)`
  *   Холбоосын ДОТОР онцлол байж болно: `[**УИХ**](https://…)`
@@ -30,6 +31,7 @@ export type Span = {
 export type Block =
   | { kind: "p" | "h3" | "quote" | "pull"; spans: Span[] }
   | { kind: "img"; url: string; caption: string | null }
+  | { kind: "scene"; url: string; caption: string | null }
   | { kind: "embed"; url: string }
   | { kind: "list"; items: Span[][] };
 
@@ -77,6 +79,15 @@ function parseEmphasis(text: string): Span[] {
 }
 
 const IMG = /^\[\[img:(\S+?)(?:\|([^\]]*))?\]\]$/;
+/**
+ * ДЭВСГЭР ЗУРАГ — онцгой нийтлэлийн бүлгийг эхлүүлнэ.
+ *
+ * `img`-аас ялгаатай нь багананд БИШ, бүтэн дэлгэцээр гарч дараагийн
+ * догол мөрүүд нь түүн дээр уншигдана (`lib/scenes.ts` бүлэглэнэ).
+ * Энгийн нийтлэлд ердийн зураг шиг харагдана — тэмдэглэгээ нь нэг,
+ * дүрслэл нь хуудаснаасаа хамаарна.
+ */
+const SCENE = /^\[\[scene:(\S+?)(?:\|([^\]]*))?\]\]$/;
 const EMBED = /^\[\[embed:(\S+?)\]\]$/;
 
 /** Нэг догол мөрийн текстийг span болгоно. */
@@ -119,6 +130,13 @@ export function parseRich(body: string | null): Block[] {
       /** Зөвшөөрөгдөөгүй хост нь блок үүсгэхгүй: хоосон нүх үлдээхээс дээр. */
       const url = safeImageSrc(img[1]);
       if (url) blocks.push({ kind: "img", url, caption: img[2] ?? null });
+      continue;
+    }
+
+    const scene = SCENE.exec(chunk);
+    if (scene) {
+      const url = safeImageSrc(scene[1]);
+      if (url) blocks.push({ kind: "scene", url, caption: scene[2] ?? null });
       continue;
     }
 

@@ -96,6 +96,12 @@ function blockToNode(block: Block): PmNode {
         attrs: { url: block.url, caption: block.caption ?? "" },
       };
 
+    case "scene":
+      return {
+        type: "newsScene",
+        attrs: { url: block.url, caption: block.caption ?? "" },
+      };
+
     case "embed":
       return { type: "newsEmbed", attrs: { url: block.url } };
 
@@ -194,6 +200,13 @@ function nodeToMarkup(node: PmNode): string {
       const caption = String(node.attrs?.caption ?? "").trim();
       if (!url) return "";
       return caption ? `[[img:${url}|${caption}]]` : `[[img:${url}]]`;
+    }
+
+    case "newsScene": {
+      const url = String(node.attrs?.url ?? "");
+      const caption = String(node.attrs?.caption ?? "").trim();
+      if (!url) return "";
+      return caption ? `[[scene:${url}|${caption}]]` : `[[scene:${url}]]`;
     }
 
     case "newsEmbed": {
