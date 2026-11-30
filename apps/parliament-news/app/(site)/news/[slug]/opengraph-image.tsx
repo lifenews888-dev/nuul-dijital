@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { postBySlug } from "../../../../lib/posts";
 import { palette } from "../../../../lib/cover";
@@ -11,25 +13,33 @@ export const alt = "Парламентын мэдээ";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001";
 
 /**
- * Фонтыг энэ файлын ХАЖУУГААС уншина, `process.cwd() + "public/..."`-ээс биш.
+ * Фонтыг ФАЙЛЫН СИСТЕМЭЭС уншина.
  *
- * Next-ийн build мөрдөгч `public/`-ийг функцийн багцад хуулдаггүй: өмнөх
- * хувилбарын `.nft.json` нь 73 файл жагсааж байсан ч нэг ч `.ttf` байгаагүй —
- * Vercel дээр ENOENT болж нийтлэл бүрийн OG зураг 500 болох байсан.
- * `new URL(..., import.meta.url)` нь статикаар мөрдөгдөж, файл багцад орно.
+ * `new URL("./x.ttf", import.meta.url)` + `fetch` нь Next-ийн баримтад
+ * байдаг хэв маяг боловч тэр нь EDGE ажиллагаанд зориулагдсан. Энэ зам
+ * нь Prisma хэрэглэдэг тул Node дээр ажиллах ёстой, тэнд webpack нь тэр
+ * URL-ыг `/_next/static/media/inter-tight-800.<hash>.ttf` гэсэн ВЭБ зам
+ * болгодог. Node-ийн `fetch` харьцангуй замыг задалж чаддаггүй:
  *
- * Кирилл дэмждэг хувилбар: @vercel/og-ийн анхдагч фонт нь зөвхөн латин тул
- * монгол гарчиг хоосон дөрвөлжин болно.
+ *   TypeError: Failed to parse URL from /_next/static/media/...ttf
+ *
+ * Үр дүнд нь нийтлэл бүрийн OG зураг 500 болж, хуваалцсан холбоос
+ * зураггүй гарч байв (2026-11-30-нд үйлдвэрлэл дээр батлагдсан).
+ *
+ * Фонт нь `assets/` дотор — `app/(site)/news/[slug]/` дотор БИШ: тэр
+ * замын `[slug]` нь glob-д тэмдэгтийн анги гэж уншигдах тул
+ * `outputFileTracingIncludes` түүнийг барьж чадахгүй.
+ *
+ * Кирилл дэмждэг хувилбар: @vercel/og-ийн анхдагч фонт нь зөвхөн латин
+ * тул монгол гарчиг хоосон дөрвөлжин болно.
  */
-let fontCache: ArrayBuffer | null = null;
+const FONT_PATH = join(process.cwd(), "assets", "inter-tight-800.ttf");
 
-async function headFont(): Promise<ArrayBuffer> {
-  if (fontCache) return fontCache;
+let fontCache: Buffer | null = null;
 
-  const url = new URL("./inter-tight-800.ttf", import.meta.url);
-  const data = await fetch(url).then((r) => r.arrayBuffer());
-  fontCache = data;
-  return data;
+async function headFont(): Promise<Buffer> {
+  if (!fontCache) fontCache = await readFile(FONT_PATH);
+  return fontCache;
 }
 
 /**

@@ -56,7 +56,7 @@ const nextConfig = {
    */
   experimental: {
     outputFileTracingIncludes: {
-      "/**/*": ["./generated/client/**/*"],
+      "/**/*": ["./generated/client/**/*", "./assets/*.ttf"],
     },
   },
 

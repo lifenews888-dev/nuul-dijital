@@ -354,3 +354,27 @@ pnpm admin:local sumkhuu@parlamentnews.mn --yes    # локал Docker
 
 `pnpm check:build` нь `.next-check` хавтсанд барих тул ажиллаж буй
 `next dev`-ийг хөндөхгүй. Deploy хийхийн ӨМНӨ заавал нэг удаа.
+
+### 7.9 OG зургийг ЗӨВ хаягаар шалга
+
+Production-д Next нь OG замд хэш нэмдэг тул
+`/news/<slug>/opengraph-image` нь ҮРГЭЛЖ 404 буцаана. Бодит хаягийг
+нийтлэлийн HTML-ийн `og:image` мета мөрөөс авна:
+
+```bash
+S=<slug>
+OG=$(curl -s https://parlamentnews.mn/news/$S | grep -o 'og:image" content="[^"]*' | cut -d'"' -f3)
+curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}
+' "$OG"
+```
+
+Хүлээгдэх: `200 image/png` ба 0-ээс их.
+
+**Анхаар:** `og:image` нь `NEXT_PUBLIC_SITE_URL`-ээс бүтнэ. Домэйн
+холбогдох хүртэл тэр хаяг `parlamentnews.mn` руу заана — тэр нь амьд
+болоогүй бол хуваалцсан холбоос зураггүй гарна. Шалгахдаа хостыг нь
+одоогийн амьд хаягаар солино.
+
+2026-11-30: энэ зам 500 буцааж байв — фонтыг `fetch(new URL(...,
+import.meta.url))`-ээр уншиж байсан нь Node ажиллагаанд задардаггүй.
+`lib/og-font.test.ts` нь дүрмийг барина.
