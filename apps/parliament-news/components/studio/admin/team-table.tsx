@@ -6,7 +6,7 @@ import type { NewsRole } from "@nuul/db-news";
 import { ROLE_LABELS, SECTIONS } from "../../../lib/permissions";
 import { trpc, trpcMessage } from "../../../lib/trpc-client";
 import type { TeamMember } from "../../../lib/studio-admin";
-import { Panel, adminInput, adminButton } from "./panel";
+import { Panel, adminInput, adminButton, adminPrimary } from "./panel";
 
 const ROLES = Object.keys(ROLE_LABELS) as NewsRole[];
 
@@ -36,6 +36,10 @@ export function TeamTable({
    * үлдэнэ. Хүнд нь дамжуулаад арилгана.
    */
   const [fresh, setFresh] = useState<{ userId: string; password: string } | null>(null);
+
+  /** Шинэ ажилтны маягт. */
+  const [form, setForm] = useState({ email: "", name: "", role: "REPORTER" as NewsRole });
+  const [added, setAdded] = useState<{ email: string; password: string | null } | null>(null);
 
   async function resetPassword(userId: string) {
     setBusy(userId);
@@ -71,6 +75,23 @@ export function TeamTable({
       router.refresh();
     } catch (e) {
       setError(trpcMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function addMember(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy("нэмэх");
+    setError(null);
+    setAdded(null);
+    try {
+      const res = await trpc.studioAdmin.memberCreate.mutate(form);
+      setAdded({ email: form.email.trim().toLowerCase(), password: res.password });
+      setForm({ email: "", name: "", role: "REPORTER" });
+      router.refresh();
+    } catch (err) {
+      setError(trpcMessage(err));
     } finally {
       setBusy(null);
     }
@@ -216,14 +237,82 @@ export function TeamTable({
       {canEdit ? (
       <Panel
         title="Ажилтан нэмэх"
-        hint="Нууц үг нь ТЕРМИНАЛД нэг удаа хэвлэгдэнэ. Вэб формоор үүсгэвэл нууц үг сүлжээгээр, серверийн лог-оор дамжина — тиймээс энд форм БАЙХГҮЙ."
+        hint="Нууц үгийг СЕРВЕР зохионо; хөтчөөс сервер рүү нууц үг явахгүй. Хариуд нь НЭГ УДАА харагдана — хүнд нь дамжуулаад хаа."
       >
-        <pre className="overflow-x-auto rounded-lg border border-line bg-inp p-3 font-mono text-[12.5px] text-ink">
-{`cd packages/db-news
-MEMBER_EMAIL=нэр@parlamentnews.mn MEMBER_NAME="Б. Болд" MEMBER_ROLE=REPORTER pnpm db:seed:member`}
-        </pre>
+        <form className="grid gap-2.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_200px_auto]" onSubmit={addMember}>
+          <label className="font-head text-[12.5px] font-semibold text-muted">
+            Имэйл
+            <input
+              className={`${adminInput} mt-1`}
+              type="email"
+              required
+              autoComplete="off"
+              placeholder="bold@parlamentnews.mn"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </label>
+
+          <label className="font-head text-[12.5px] font-semibold text-muted">
+            Нэр
+            <input
+              className={`${adminInput} mt-1`}
+              required
+              minLength={2}
+              placeholder="Б. Болд"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </label>
+
+          <label className="font-head text-[12.5px] font-semibold text-muted">
+            Үүрэг
+            <select
+              className={`${adminInput} mt-1`}
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value as NewsRole })}
+            >
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABELS[r].name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="flex items-end">
+            <button type="submit" className={adminPrimary} disabled={busy === "нэмэх"}>
+              {busy === "нэмэх" ? "Нэмж байна…" : "Нэмэх"}
+            </button>
+          </div>
+        </form>
+
+        {added ? (
+          <div className="mt-3 rounded-lg border border-warn bg-pan px-3 py-2">
+            {added.password ? (
+              <>
+                <p className="font-head text-[12.5px] font-semibold text-warn">
+                  {added.email} нэмэгдлээ. Нууц үг — ЗӨВХӨН ОДОО харагдана.
+                </p>
+                <code className="mt-1 block select-all break-all font-mono text-[14px] text-ink">
+                  {added.password}
+                </code>
+              </>
+            ) : (
+              <p className="font-head text-[12.5px] font-semibold text-warn">
+                {added.email} нь аль хэдийн бүртгэлтэй байсан тул ЭРХ нь л нээгдлээ.
+                Нууц үг нь хуучнаараа — хүн нь өөрөө мэднэ.
+              </p>
+            )}
+            <button type="button" className={`${adminButton} mt-2`} onClick={() => setAdded(null)}>
+              Нуух
+            </button>
+          </div>
+        ) : null}
+
         <p className="mt-2 font-head text-[12.5px] text-muted">
-          Байгаа хүн дээр дахин ажиллуулбал нууц үг дарагдахгүй — зөвхөн үүрэг, нэр шинэчлэгдэнэ.
+          Нууц үгээ мартсан хүнд дээрх жагсаалтаас «Нууц үг» дарж шинийг тавина.
+          Хүн өөрөө «Миний бүртгэл» хуудаснаас сольж болно.
         </p>
       </Panel>
       ) : null}

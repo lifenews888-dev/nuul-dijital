@@ -224,3 +224,115 @@ describe("studioAdmin.memberRemove — багаас хасах", () => {
     await prisma.newsActivity.deleteMany({ where: { tenantId, userId: { in: [otherId, second] } } });
   });
 });
+
+/**
+ * АЖИЛТАН НЭМЭХ — вэб формоор.
+ *
+ * Урьд нь зөвхөн терминалаар (`pnpm db:seed:member`) нэмдэг байв. Редакцын
+ * ерөнхий эрхлэгч шөнө дунд серверт нэвтэрч чадахгүй; шинэ сурвалжлагч
+ * ажилдаа ороход түүнийг хэн нэгэн инженерээр дамжуулж нэмэх шаардлагатай
+ * болдог байв — бодит редакцад ажилладаггүй журам.
+ *
+ * Нууц үг нь СЕРВЕР дээр зохиогдож, хариуд НЭГ УДАА буцна: хөтчөөс
+ * сервер рүү нууц үг явахгүй тул вэб формын сонгодог эрсдэл үүсэхгүй.
+ */
+describe("studioAdmin.memberCreate — ажилтан нэмэх", () => {
+  const made: string[] = [];
+
+  afterAll(async () => {
+    await prisma.tenantMember.deleteMany({ where: { userId: { in: made } } });
+    await prisma.user.deleteMany({ where: { id: { in: made } } });
+  });
+
+  it("супер админ БИШ бол татгалзана", async () => {
+    await expect(
+      caller(targetId, "CHIEF").studioAdmin.memberCreate({
+        email: `nemelt-1-${sfx}@parlamentnews.local`,
+        name: "Б. Болд",
+        role: "REPORTER",
+      }),
+    ).rejects.toThrow(/супер/i);
+  });
+
+  it("имэйл хэлбэргүй бол татгалзана", async () => {
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberCreate({
+        email: "imeil bish",
+        name: "Б. Болд",
+        role: "REPORTER",
+      }),
+    ).rejects.toThrow(/имэйл|хоосон зай/i);
+  });
+
+  it("нэргүй бол татгалзана", async () => {
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberCreate({
+        email: `nemelt-2-${sfx}@parlamentnews.local`,
+        name: "  ",
+        role: "REPORTER",
+      }),
+    ).rejects.toThrow(/нэр/i);
+  });
+
+  it("шинэ хүнийг үүсгээд нууц үгийг НЭГ УДАА буцаана", async () => {
+    const email = `nemelt-3-${sfx}@parlamentnews.local`;
+    const res = await caller(superId, "SUPER").studioAdmin.memberCreate({
+      email,
+      name: "Б. Болд",
+      role: "REPORTER",
+    });
+
+    expect(res.password).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+
+    const user = await prisma.user.findFirst({ where: { email } });
+    expect(user).toBeTruthy();
+    if (user) made.push(user.id);
+    expect(user?.name).toBe("Б. Болд");
+
+    const member = await prisma.tenantMember.findFirst({
+      where: { tenantId, userId: user?.id ?? "" },
+    });
+    expect(member?.role).toBe("REPORTER");
+    expect(member?.active).toBe(true);
+  });
+
+  it("имэйлийг жижиг үсгээр хадгална", async () => {
+    const email = `NemelT-4-${sfx}@Parlamentnews.Local`;
+    await caller(superId, "SUPER").studioAdmin.memberCreate({
+      email,
+      name: "Г. Сараа",
+      role: "MEDIA",
+    });
+    const user = await prisma.user.findFirst({ where: { email: email.toLowerCase() } });
+    expect(user).toBeTruthy();
+    if (user) made.push(user.id);
+  });
+
+  it("аль хэдийн гишүүн бол татгалзана", async () => {
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberCreate({
+        email: `acct-target-${sfx}@parlamentnews.local`,
+        name: "Давхар",
+        role: "REPORTER",
+      }),
+    ).rejects.toThrow(/гишүүн/i);
+  });
+
+  it("бүртгэлд нууц үг ҮЛДЭХГҮЙ", async () => {
+    const email = `nemelt-5-${sfx}@parlamentnews.local`;
+    const res = await caller(superId, "SUPER").studioAdmin.memberCreate({
+      email,
+      name: "Д. Батаа",
+      role: "ANALYST",
+    });
+    const user = await prisma.user.findFirst({ where: { email } });
+    if (user) made.push(user.id);
+
+    const log = await prisma.newsActivity.findFirst({
+      where: { tenantId, userId: superId, action: "member-add" },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(log).toBeTruthy();
+    expect(log?.note ?? "").not.toContain(res.password);
+  });
+});

@@ -6,6 +6,7 @@ import { router, editorialProcedure, ctxActor } from "@/lib/trpc";
 import { canEditSettings, ROLE_LABELS } from "@/lib/permissions";
 import { logActivity } from "@/lib/activity";
 import { generatePassword, passwordProblem } from "@/lib/admin-password.mjs";
+import { adminEmailProblem } from "@/lib/db-guard.mjs";
 import { tenantData } from "@/lib/tenant-db";
 import { SCHEMAS, SETTING_KEYS, putSetting, type SettingKey } from "@/lib/settings";
 import { SEATS, SESSION_STATUSES, safeLink } from "@/lib/live-input";
@@ -635,5 +636,104 @@ export const studioAdminRouter = router({
       });
 
       return { ok: true as const };
+    }),
+
+  /**
+   * АЖИЛТАН НЭМЭХ. Зөвхөн супер админ.
+   *
+   * Урьд нь зөвхөн терминалаар нэмдэг байв — «нууц үг сүлжээгээр
+   * дамжихгүй» гэсэн зөв зорилготой, гэхдээ бодит редакцад ажилладаггүй:
+   * ерөнхий эрхлэгч шөнө дунд серверт нэвтрэхгүй, шинэ сурвалжлагч бүр
+   * инженерээр дамжина.
+   *
+   * Тэр зорилго нь ХЭВЭЭРЭЭ биелнэ: нууц үг нь СЕРВЕР дээр зохиогдож,
+   * хариуд НЭГ УДАА буцна. Хөтчөөс сервер рүү нууц үг огт явахгүй тул
+   * вэб формын сонгодог эрсдэл (сүлжээ, лог, түүх) үүсэхгүй.
+   *
+   * Байгаа хүнийг хүчээр татахгүй: өөр tenant-д бүртгэлтэй хүний нууц
+   * үгийг дарж бичих нь түүнийг нөгөө системээсээ гаргана.
+   */
+  memberCreate: editorialProcedure
+    .input(
+      z.object({
+        email: z.string().min(1),
+        name: z.string().min(1),
+        role: z.enum(Object.keys(ROLE_LABELS) as [string, ...string[]]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const actor = requireSuper(ctx);
+
+      const emailProblem = adminEmailProblem(input.email);
+      if (emailProblem) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: emailProblem });
+      }
+      const email = input.email.trim().toLowerCase();
+
+      const name = input.name.trim();
+      if (name.length < 2) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Нэр хэт богино байна — жагсаалтад хэн болох нь танигдах ёстой.",
+        });
+      }
+
+      const existing = await ctx.db.user.findFirst({ where: { email }, select: { id: true } });
+
+      if (existing) {
+        const already = await ctx.db.tenantMember.findFirst({
+          where: { userId: existing.id },
+          select: { id: true },
+        });
+        if (already) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Энэ хаягтай хүн аль хэдийн багийн гишүүн байна.",
+          });
+        }
+
+        /*
+         * Бүртгэл нь өөр газар байж болно (нэг санд nuul.mn-ийн
+         * хэрэглэгч ч бий). Нууц үгийг нь ХӨНДӨХГҮЙ — зөвхөн энэ
+         * редакцад эрх нээнэ.
+         */
+        await ctx.db.tenantMember.create({
+          data: tenantData({ userId: existing.id, role: input.role as never, active: true }),
+        });
+
+        await logActivity(ctx.db, {
+          tenantId: ctx.tenantId,
+          postId: null,
+          userId: actor.userId,
+          action: "member-add",
+          note: `${email} — байгаа бүртгэлд эрх нээв (${input.role})`,
+        });
+
+        return { password: null, existed: true as const };
+      }
+
+      const password = generatePassword();
+      const problem = passwordProblem(password);
+      if (problem) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: problem });
+
+      const user = await ctx.db.user.create({
+        data: { email, name, password: await bcrypt.hash(password, 10) },
+        select: { id: true },
+      });
+
+      await ctx.db.tenantMember.create({
+        data: tenantData({ userId: user.id, role: input.role as never, active: true }),
+      });
+
+      /** Бүртгэлд нууц үг ОРОХГҮЙ — зөвхөн хэн нэмэгдсэн бэ. */
+      await logActivity(ctx.db, {
+        tenantId: ctx.tenantId,
+        postId: null,
+        userId: actor.userId,
+        action: "member-add",
+        note: `${email} — шинээр нэмэв (${input.role})`,
+      });
+
+      return { password, existed: false as const };
     }),
 });

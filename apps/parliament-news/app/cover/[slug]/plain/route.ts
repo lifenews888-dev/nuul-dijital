@@ -1,6 +1,7 @@
 import { postBySlug } from "../../../../lib/posts";
 import { coverSvg } from "../../../../lib/cover";
 import { toCoverInput } from "../../../../lib/cover-input";
+import { coverImageDataUri } from "../../../../lib/cover-embed";
 
 /**
  * Текстгүй хавтас — зөвхөн дэвсгэр ба хээ.
@@ -13,8 +14,22 @@ import { toCoverInput } from "../../../../lib/cover-input";
  */
 export const revalidate = 300;
 
+/**
+ * `origin` нь ХҮСЭЛТЭЭС — тохиргооноос БИШ. `NEXT_PUBLIC_SITE_URL` нь
+ * домэйн холбогдохоос өмнө амьд биш хаяг руу заадаг тул түүгээр өөр
+ * рүүгээ хандвал зургийн оновчлогч хүрэхгүй.
+ */
+function originOf(request: Request): string | null {
+  try {
+    return new URL(request.url).origin;
+  } catch {
+    return null;
+  }
+}
+
+
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: { slug: string } },
 ) {
   const post = await postBySlug(params.slug);
@@ -22,7 +37,11 @@ export async function GET(
     return new Response("Мэдээ олдсонгүй", { status: 404 });
   }
 
-  return new Response(coverSvg({ ...toCoverInput(post), plain: true }), {
+  /* Гадаад `<image href>` нь `<img src="…svg">` дотор хоригддог. */
+  const input = toCoverInput(post);
+  const dataUri = await coverImageDataUri(input.imageUrl, originOf(request));
+
+  return new Response(coverSvg({ ...input, imageUrl: dataUri ?? null, plain: true }), {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
