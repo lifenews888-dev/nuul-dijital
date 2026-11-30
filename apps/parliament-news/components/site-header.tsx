@@ -24,6 +24,20 @@ export async function SiteHeader() {
 
   return (
     <header className="top">
+      {/*
+        ЛОГОНЫ ӨМНӨХ ЦЭС. Зөвхөн «хоёр талд» горимд дүүрнэ (`navGroups`).
+        Бусад үед хоосон тул DOM-д ч гарахгүй — артефактын толгой хэвээр.
+      */}
+      {model.navLead.length > 0 ? (
+        <nav className="navl lbl" aria-label="Ангилал">
+          {model.navLead.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
       <Link className="brand lbl" href="/" aria-label="Parliament News нүүр">
         <img className="logo d" src={model.logoLight} alt="Parliament News" />
         <img className="logo w" src={model.logoDark} alt="" />
@@ -36,7 +50,7 @@ export async function SiteHeader() {
 
       <nav className="nav lbl">
         <span className="navc" id="navc">
-          {model.items.map((item) => (
+          {model.navMain.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>

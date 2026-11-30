@@ -5,6 +5,7 @@
  * хувиргалт болохоос дүрслэл биш.
  */
 import type { SettingOf } from "../lib/settings";
+import { navGroups, type NavSide } from "../lib/nav-side";
 
 export type MenuItem = { href: string; label: string };
 
@@ -20,7 +21,12 @@ export type HeaderModel = {
   logoScale: number;
   tagline: string;
   menuMode: "inline" | "below" | "burger";
+  navSide: NavSide;
   items: MenuItem[];
+  /** Логоны ӨМНӨ гарах мөрүүд. Зөвхөн «хоёр талд» үед дүүрнэ. */
+  navLead: MenuItem[];
+  /** Ердийн байрны мөрүүд (`.navc`). */
+  navMain: MenuItem[];
   /** Гэрэл/бараан хоёр лого. Хоосон бол `/artifact/`-ийн анхны файл. */
   logoLight: string;
   logoDark: string;
@@ -65,12 +71,18 @@ export function headerModel(
     ...categories.map((c) => ({ href: `/c/${c.slug}`, label: c.name })),
   ];
 
+  const items = custom.length > 0 ? custom.map((n) => ({ href: n.href, label: n.label })) : auto;
+  const groups = navGroups(items, setting.side);
+
   return {
     align: setting.pos,
     logoScale: setting.size,
     tagline: setting.tagline,
     menuMode: setting.menu,
-    items: custom.length > 0 ? custom.map((n) => ({ href: n.href, label: n.label })) : auto,
+    navSide: setting.side,
+    items,
+    navLead: groups.lead,
+    navMain: groups.main,
     logoLight: setting.logoLight || DEFAULT_LOGO_LIGHT,
     logoDark: setting.logoDark || DEFAULT_LOGO_DARK,
   };
@@ -108,6 +120,7 @@ export function footerModel(setting: SettingOf<"footer">): FooterModel {
 export type ChromeAttrs = {
   "data-logo"?: "center";
   "data-menu"?: "below" | "burger";
+  "data-nav"?: "right" | "split";
   style?: { [key: string]: string };
 };
 
@@ -117,6 +130,9 @@ export function chromeAttrs(model: HeaderModel): ChromeAttrs {
   if (model.align === "center") out["data-logo"] = "center";
   if (model.menuMode === "below" || model.menuMode === "burger") {
     out["data-menu"] = model.menuMode;
+  }
+  if (model.navSide === "right" || model.navSide === "split") {
+    out["data-nav"] = model.navSide;
   }
 
   /*

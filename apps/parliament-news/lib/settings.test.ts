@@ -8,6 +8,8 @@ describe("headerSchema", () => {
       size: 30,
       tagline: "",
       menu: "inline",
+      /** Анхдагч нь artifact-ынх: цэс логоны ард. */
+      side: "left",
       logoLight: "",
       logoDark: "",
       nav: [],
@@ -16,6 +18,7 @@ describe("headerSchema", () => {
     expect(headerSchema.parse({ size: 1 }).size).toBe(20);
     expect(() => headerSchema.parse({ pos: "top" })).toThrow();
     expect(() => headerSchema.parse({ menu: "mega" })).toThrow();
+    expect(() => headerSchema.parse({ side: "middle" })).toThrow();
   });
 });
 

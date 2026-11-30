@@ -648,10 +648,16 @@ export function SettingsForm({ data }: { data: SettingsData }) {
             hd.menu === "below" || hd.menu === "burger"
               ? (hd.menu as "below" | "burger")
               : "inline",
+          side:
+            hd.side === "right" || hd.side === "split"
+              ? (hd.side as "right" | "split")
+              : "left",
           logoLight: String(hd.logoLight ?? ""),
           logoDark: String(hd.logoDark ?? ""),
           nav: Array.isArray(hd.nav) ? (hd.nav as { label: string; href: string; show: boolean }[]) : [],
         }}
+        /** Хаягийн жагсаалт нь ангиллаас бүрдэнэ — гараар бичих зүйл биш. */
+        categories={cats.map((c) => ({ slug: c.slug, name: c.name }))}
       />
 
       {/* 10 — Хөл */}

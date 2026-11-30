@@ -95,6 +95,11 @@ export const headerSchema = z.object({
   size: z.number().optional().transform(clampSize),
   tagline: z.string().max(48).default(""),
   menu: z.enum(["inline", "below", "burger"]).default("inline"),
+  /**
+   * Цэс логоны аль талд сууна. `split` нь хоёр тал — сонин, телевизийн
+   * сайтуудын сонгодог хэлбэр: лого голдоо, цэс хоёр жигүүрт.
+   */
+  side: z.enum(["left", "right", "split"]).default("left"),
   logoLight: z.unknown().transform(blobOnly).default(""),
   logoDark: z.unknown().transform(blobOnly).default(""),
   nav: z.array(navItemSchema).max(12).default([]),

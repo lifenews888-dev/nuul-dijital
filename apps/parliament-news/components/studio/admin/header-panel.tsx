@@ -6,6 +6,7 @@ import { upload } from "@vercel/blob/client";
 import { trpc, trpcMessage } from "../../../lib/trpc-client";
 import { checkUpload } from "../../../lib/upload";
 import { Panel, adminInput, adminButton, adminPrimary } from "./panel";
+import { menuPreset, type NavSide } from "../../../lib/nav-side";
 
 type NavRow = { label: string; href: string; show: boolean };
 
@@ -14,6 +15,7 @@ type HeaderValue = {
   size: number;
   tagline: string;
   menu: "inline" | "below" | "burger";
+  side: NavSide;
   logoLight: string;
   logoDark: string;
   nav: NavRow[];
@@ -30,6 +32,31 @@ const MENU = [
   { value: "burger", label: "Зөвхөн бургер цэсэнд" },
 ];
 
+const SIDE = [
+  { value: "left", label: "Логоны ард (анхдагч)" },
+  { value: "right", label: "Баруун жигүүрт" },
+  { value: "split", label: "Хоёр талд — хагасыг нь логоны өмнө" },
+];
+
+/**
+ * ЦЭС ХААШАА ХОЛБОГДОЖ БОЛОХ ВЭ.
+ *
+ * Чөлөөт текстийн талбар байсан тул редакц «Улс төр» гэсэн мөрийг «/»
+ * рүү чиглүүлж, нүүр хуудас руу хоёр холбоостой болсон байв. Хаяг нь
+ * гараар бичих зүйл БИШ: сайтад ямар хуудас байгааг систем мэднэ.
+ *
+ * Ангиллууд нь энд БИШ, дуудагчаас ирнэ — тэд өгөгдлийн сангаас уншина.
+ */
+const FIXED_DESTS = [
+  { href: "/", label: "Нүүр" },
+  { href: "/video", label: "Видео хуудас" },
+  { href: "/live", label: "Шууд дамжуулалт" },
+  { href: "/search", label: "Хайлт" },
+  { href: "/ads", label: "Зар, үнийн санал" },
+];
+
+const CUSTOM = "__custom__";
+
 /**
  * Толгой, лого, цэс.
  *
@@ -40,7 +67,13 @@ const MENU = [
  * Цэс хоосон бол «ангиллаар автоматаар» гэсэн утгатай — сайт хэзээ ч
  * цэсгүй үлдэхгүй.
  */
-export function HeaderPanel({ value }: { value: HeaderValue }) {
+export function HeaderPanel({
+  value,
+  categories,
+}: {
+  value: HeaderValue;
+  categories: { slug: string; name: string }[];
+}) {
   const router = useRouter();
   const [v, setV] = useState<HeaderValue>(value);
   const [busy, setBusy] = useState(false);
@@ -50,6 +83,12 @@ export function HeaderPanel({ value }: { value: HeaderValue }) {
   const [slot, setSlot] = useState<"logoLight" | "logoDark" | null>(null);
 
   const set = (patch: Partial<HeaderValue>) => setV({ ...v, ...patch });
+
+  /** Сонгож болох бүх хаяг — тогтмол хуудсууд дээр нэмэх ангиллууд. */
+  const dests = [
+    ...FIXED_DESTS,
+    ...categories.map((c) => ({ href: `/c/${c.slug}`, label: c.name })),
+  ];
   const editNav = (i: number, patch: Partial<NavRow>) =>
     set({ nav: v.nav.map((n, k) => (k === i ? { ...n, ...patch } : n)) });
 
@@ -199,10 +238,48 @@ export function HeaderPanel({ value }: { value: HeaderValue }) {
             ))}
           </select>
         </label>
+
+        <label className="font-head text-[12px] text-muted">
+          Цэс логоны аль талд
+          <select
+            className={adminInput}
+            value={v.side}
+            onChange={(e) => set({ side: e.target.value as NavSide })}
+          >
+            {SIDE.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div className="mt-4">
-        <div className="mb-2 font-head text-[12.5px] font-semibold text-ink">Цэсний мөрүүд</div>
+        <div className="mb-1 flex flex-wrap items-center gap-2">
+          <span className="font-head text-[12.5px] font-semibold text-ink">Цэсний мөрүүд</span>
+          <button
+            type="button"
+            className={adminButton}
+            onClick={() => set({ nav: menuPreset(categories) })}
+          >
+            Парламентын сайтын бэлэн цэс
+          </button>
+        </div>
+
+        {/*
+          ДҮРЭМ нь нэг өгүүлбэр: нэр нь юу бичих вэ, хаяг нь жагсаалтаас.
+          Өмнө нь хаяг чөлөөт текст байсан тул «Улс төр» мөр нь «/» руу
+          чиглэж, нүүр хуудсанд хоёр холбоостой болсон байв.
+        */}
+        <p className="mb-2 font-head text-[12px] leading-relaxed text-muted">
+          Нэр нь цэсэнд гарах үг, хаяг нь очих хуудас. Хаягийг жагсаалтаас сонгоно — сайтад
+          байгаа хуудас, ангиллууд бүгд тэнд бий. Жагсаалтад байхгүй газар руу чиглүүлэх бол
+          «Өөр хаяг» сонгоод <b className="text-ink">/</b> эсвэл{" "}
+          <b className="text-ink">https://</b> -ээр эхэлсэн хаяг бичнэ. «Харуулах»-ыг салгавал
+          мөр нь толгойгоос алга болж, зөвхөн бургер цэсэнд үлдэнэ — устгалгүйгээр түр хасах
+          зам. Цэс огт хоосон бол ангиллаар автоматаар бүрдэнэ.
+        </p>
         <ul className="m-0 list-none p-0">
           {v.nav.map((n, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2 border-t border-line py-2">
@@ -213,13 +290,30 @@ export function HeaderPanel({ value }: { value: HeaderValue }) {
                 value={n.label}
                 onChange={(e) => editNav(i, { label: e.target.value })}
               />
-              <input
+              <select
                 className={`${adminInput} min-w-[180px] flex-1`}
-                placeholder="/c/tosov"
-                dir="ltr"
-                value={n.href}
-                onChange={(e) => editNav(i, { href: e.target.value })}
-              />
+                value={dests.some((d) => d.href === n.href) ? n.href : CUSTOM}
+                onChange={(e) =>
+                  editNav(i, { href: e.target.value === CUSTOM ? "" : e.target.value })
+                }
+              >
+                {dests.map((d) => (
+                  <option key={d.href} value={d.href}>
+                    {d.label} — {d.href}
+                  </option>
+                ))}
+                <option value={CUSTOM}>Өөр хаяг…</option>
+              </select>
+
+              {dests.some((d) => d.href === n.href) ? null : (
+                <input
+                  className={`${adminInput} min-w-[160px] flex-1`}
+                  placeholder="/tag/tosov эсвэл https://…"
+                  dir="ltr"
+                  value={n.href}
+                  onChange={(e) => editNav(i, { href: e.target.value })}
+                />
+              )}
               <label className="flex items-center gap-1.5 font-head text-[12.5px]">
                 <input
                   type="checkbox"
