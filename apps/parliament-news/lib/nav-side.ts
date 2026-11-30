@@ -111,5 +111,13 @@ export function menuPreset(categories: { slug: string; name: string }[]): NavRow
     });
   }
 
-  return rows;
+  /*
+   * ИРЦИЙН ИНФОГРАФИК нь ангилал БИШ, тусдаа хуудас — гэхдээ энэ сайтын
+   * онцлог бүтээгдэхүүн тул цэсэнд байр эзлэх ёстой. Хэт эхэнд биш,
+   * хэт сүүлд ч биш: өдөр тутмын ангиллуудын дараа.
+   */
+  const at = Math.min(4, rows.length);
+  rows.splice(at, 0, { label: "Ирц, тоогоор", href: "/irts", show: at < MAX_SHOWN });
+
+  return rows.slice(0, MAX_ROWS).map((r, i) => ({ ...r, show: r.show && i < MAX_SHOWN }));
 }

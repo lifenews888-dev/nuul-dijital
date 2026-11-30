@@ -1340,3 +1340,220 @@ body:has(.imx) .top .logo.w {
 :root[data-menu="burger"] .navl {
   display: none;
 }
+
+/* ══════════════════════════ ИНФОГРАФИК ══════════════════════════════
+ *
+ * График бүр сервер дээр бэлэн SVG болж ирдэг (`components/charts/`).
+ * Өнгө, үсгийн хэв нь ЭНД — SVG дотор инлайн загвар бичихгүй: сайт
+ * бараан горим руу шилжихэд график нь дагах ёстой.
+ */
+.chart {
+  margin: 0;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Хэмжээсийн шугам нь өгөгдлөөс ХОЛ БАЙХ ёстой — чанга бол тоог дарна. */
+.chart-grid {
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
+  stroke-width: 1;
+}
+
+.chart-axis {
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 1.5;
+}
+
+.chart-tick,
+.chart-label {
+  fill: var(--muted);
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chart-value {
+  fill: var(--ink);
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* ───────────────────────────── багана ──────────────────────────────── */
+
+.chart-bar rect {
+  fill: var(--cob);
+  transition: fill 0.15s var(--ease), opacity 0.15s var(--ease);
+}
+
+/*
+ * ХУЛГАНА ТУЛГАХАД бусад багана бүдгэрч, тулгасан нь тодорно.
+ * `:has()` нь SVG дотор ч ажиллана — JS хэрэггүй.
+ */
+.chart-svg:has(.chart-bar:hover) .chart-bar rect {
+  opacity: 0.45;
+}
+
+.chart-svg .chart-bar:hover rect {
+  opacity: 1;
+  fill: var(--red);
+}
+
+/* Босгоос доош — анхаарал татах өнгө. */
+.chart-bar.warn rect {
+  fill: color-mix(in srgb, var(--red) 75%, var(--cob));
+}
+
+.chart-threshold {
+  stroke: var(--red);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 6;
+  opacity: 0.8;
+}
+
+/* ───────────────────────────── шугам ───────────────────────────────── */
+
+.chart-line {
+  fill: none;
+  stroke: var(--cob);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-area {
+  fill: color-mix(in srgb, var(--cob) 14%, transparent);
+}
+
+.chart-dot circle {
+  fill: var(--paper);
+  stroke: var(--cob);
+  stroke-width: 3;
+  transition: r 0.15s var(--ease), fill 0.15s var(--ease);
+}
+
+.chart-dot:hover circle {
+  r: 7;
+  fill: var(--red);
+  stroke: var(--red);
+}
+
+/* ─────────────────────── инфографикийн хуудас ──────────────────────── */
+
+.infg {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+}
+
+.infg-head {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.infg-kick {
+  margin: 0 0 10px;
+  font: 700 12px/1 var(--font-head), system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.infg-h1 {
+  margin: 0;
+  font-family: var(--font-title), var(--font-head), sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 4.4vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+
+.infg-sub {
+  margin: 12px 0 0;
+  max-width: 62ch;
+  font-family: var(--font-body), Georgia, serif;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ТОМ ТООНУУД — инфографикийн нуруу. */
+.infg-nums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 34px;
+}
+
+.infg-num {
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+
+.infg-num b {
+  display: block;
+  font-family: var(--font-title), var(--font-head), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--cob);
+}
+
+.infg-num span {
+  display: block;
+  margin-top: 8px;
+  font: 600 12.5px/1.4 var(--font-head), system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.infg-num em {
+  display: block;
+  margin-top: 6px;
+  font: italic 400 13px/1.45 var(--font-body), Georgia, serif;
+  color: var(--muted);
+}
+
+.infg-sec {
+  margin-bottom: 38px;
+}
+
+.infg-h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 800;
+}
+
+.infg-note {
+  margin: 0 0 16px;
+  font: 400 13.5px/1.6 var(--font-body), Georgia, serif;
+  color: var(--muted);
+}
+
+.infg-foot {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font: 400 13px/1.65 var(--font-body), Georgia, serif;
+  color: var(--muted);
+}
+
+.infg-empty {
+  padding: 42px 20px;
+  border: 1px dashed var(--rule);
+  border-radius: 3px;
+  text-align: center;
+  font-family: var(--font-head), system-ui, sans-serif;
+  color: var(--muted);
+}

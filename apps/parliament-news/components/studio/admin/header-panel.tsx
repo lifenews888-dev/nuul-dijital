@@ -50,6 +50,7 @@ const SIDE = [
 const FIXED_DESTS = [
   { href: "/", label: "Нүүр" },
   { href: "/video", label: "Видео хуудас" },
+  { href: "/irts", label: "Ирцийн инфографик" },
   { href: "/live", label: "Шууд дамжуулалт" },
   { href: "/search", label: "Хайлт" },
   { href: "/ads", label: "Зар, үнийн санал" },

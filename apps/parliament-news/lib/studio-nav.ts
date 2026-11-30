@@ -39,6 +39,11 @@ export function navFor(actor: Actor): NavItem[] {
   items.push({ href: "/studio/media", label: "Медиа сан" });
 
   if (canEditSettings(actor)) {
+    /*
+     * Ирцийн бүртгэл нь тохиргооны ӨМНӨ: өдөр тутмын ажил нь
+     * тохиргоо засахаас олон дахин олон удаа тохиолдоно.
+     */
+    items.push({ href: "/studio/attendance", label: "Ирцийн бүртгэл" });
     items.push({ href: "/studio/settings", label: "Сайтын тохиргоо" });
   }
 

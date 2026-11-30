@@ -24,6 +24,7 @@ export const TENANT_MODELS = [
   "AdRate",
   "FxRate",
   "SocialPost",
+  "SessionDay",
 ] as const;
 
 const SCOPED = new Set<string>(TENANT_MODELS);

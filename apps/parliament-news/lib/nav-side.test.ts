@@ -105,8 +105,18 @@ describe("menuPreset", () => {
     expect(menuPreset(many).length).toBeLessThanOrEqual(12);
   });
 
-  it("ангилалгүй сайт ч цэстэй — ядаж Нүүр", () => {
-    expect(menuPreset([])).toEqual([{ label: "Нүүр", href: "/", show: true }]);
+  it("ангилалгүй сайт ч цэстэй — Нүүр ба ирцийн инфографик", () => {
+    expect(menuPreset([])).toEqual([
+      { label: "Нүүр", href: "/", show: true },
+      { label: "Ирц, тоогоор", href: "/irts", show: true },
+    ]);
+  });
+
+  it("ирцийн инфографик нь ангиллуудын дунд орно", () => {
+    const rows = menuPreset(cats).map((r) => r.href);
+    expect(rows).toContain("/irts");
+    expect(rows.indexOf("/irts")).toBeGreaterThan(0);
+    expect(rows.indexOf("/irts")).toBeLessThan(rows.length - 1);
   });
 
   it("эхний 7 мөр харагдана, үлдсэн нь бургер цэсэнд", () => {

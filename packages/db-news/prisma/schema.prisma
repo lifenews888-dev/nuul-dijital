@@ -64,6 +64,7 @@ model Tenant {
   adRates       AdRate[]
   fxRates       FxRate[]
   socialPosts   SocialPost[]
+  sessionDays   SessionDay[]
 
   @@map("pn_tenants")
 }
@@ -337,6 +338,35 @@ model LiveState {
   updatedById    String?
 
   @@map("pn_live")
+}
+
+/// ӨДӨР ТУТМЫН ИРЦ.
+///
+/// `LiveState` нь ЗӨВХӨН өнөөдрийн байдлыг барьдаг — маргааш дарагдаж
+/// алга болно. Энэ хүснэгт нь түүний түүх: өдөр бүр нэг мөр, сар жилийн
+/// инфографик эндээс гарна. Редакц тусдаа ажил нэмэхгүй — нүүрний
+/// виджетийг шинэчлэхэд өнөөдрийн мөр нь өөрөө бичигдэнэ.
+model SessionDay {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  /// Ирсэн гишүүдийн тоо. 0 нь «хуралдаан болоогүй» — `lib/attendance.ts`
+  /// түүнийг дундажид оруулдаггүй.
+  attendance  Int
+  /// Тухайн үеийн нийт суудал. Хадгалж байгаа нь санаатай: суудлын тоо
+  /// хуулиар өөрчлөгдөж болно, тэр үед хуучин өдрүүдийн хувь буруу
+  /// тооцогдох ёсгүй.
+  seats       Int      @default(126)
+  status      String   @db.VarChar(40)
+  note        String?  @db.VarChar(200)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+
+  @@unique([tenantId, date])
+  @@index([tenantId, date])
+  @@map("pn_session_days")
 }
 
 model Banner {

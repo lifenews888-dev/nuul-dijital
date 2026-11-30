@@ -11,6 +11,7 @@ import { tenantData } from "@/lib/tenant-db";
 import { safeImageSrc } from "@/lib/images";
 import { SCHEMAS, SETTING_KEYS, putSetting, type SettingKey } from "@/lib/settings";
 import { SEATS, SESSION_STATUSES, safeLink } from "@/lib/live-input";
+import { ubToday } from "@/lib/format";
 
 /**
  * Удирдлагын мутацууд — тохиргоо, сэтгэгдэл, медиа сан, баг.
@@ -151,6 +152,32 @@ export const studioAdminRouter = router({
       if (current) await ctx.db.liveState.updateMany({ where: { id: current.id }, data });
       else await ctx.db.liveState.create({ data: tenantData(data) });
 
+      /*
+       * ӨНӨӨДРИЙН МӨРИЙГ ТҮҮХЭД.
+       *
+       * `LiveState` нь нэг мөр — маргааш дарагдана. Редакцад НЭМЭЛТ ажил
+       * өгөхгүйгээр түүхийг хуримтлуулах цорын ганц зам нь энэ: ирцийг
+       * шинэчлэх бүрт өнөөдрийн мөр бичигдэнэ. Нэг өдөрт хэдэн ч удаа
+       * шинэчилж болно — сүүлийн утга нь үлдэнэ.
+       *
+       * `upsert` БИШ: `forTenant` нь түүнийг хаадаг (tenant шүүлт
+       * нэмэх боломжгүй). findFirst + updateMany/create нь тэр хаалтыг
+       * хүндэтгэнэ.
+       */
+      const today = ubToday();
+      const dayData = {
+        attendance: input.attendance,
+        seats: SEATS,
+        status: input.sessionStatus,
+        updatedById: actor.userId,
+      };
+      const day = await ctx.db.sessionDay.findFirst({
+        where: { date: today },
+        select: { id: true },
+      });
+      if (day) await ctx.db.sessionDay.updateMany({ where: { id: day.id }, data: dayData });
+      else await ctx.db.sessionDay.create({ data: tenantData({ ...dayData, date: today }) });
+
       await logActivity(ctx.db, {
         tenantId: ctx.tenantId,
         postId: null,
@@ -158,6 +185,68 @@ export const studioAdminRouter = router({
         action: "live",
       });
       revalidatePath("/");
+      revalidatePath("/irts");
+      return { ok: true as const };
+    }),
+
+  /* ─────────────── Ирцийн түүх ─────────────── */
+
+  /**
+   * ӨНГӨРСӨН ӨДРИЙГ ЗАСАХ, НӨХӨЖ БИЧИХ.
+   *
+   * Өдөр тутмын мөр нь `live` замаар өөрөө бичигддэг. Энэ нь тэрний
+   * ЗАСВАР: редакц өмнөх өдрийг мартсан, эсвэл буруу тоо оруулсан бол
+   * инфографик нь хэзээ ч зөв болохгүй байв. Түүх нь нийтлэгдэх
+   * өгөгдөл тул засах зам байх ёстой.
+   *
+   * Ирц 0 нь «хуралдаан болоогүй» — устгахаас ялгаатай: устгасан өдөр
+   * бүртгэлд ОГТ байхгүй, тэг өдөр нь «бүртгэсэн, хуралдаагүй».
+   */
+  sessionDay: editorialProcedure
+    .input(
+      z.object({
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Огноо нь ЖЖЖЖ-СС-ӨӨ"),
+        attendance: z.number().int().min(0).max(SEATS),
+        status: z.string().refine((v) => SESSION_STATUSES.includes(v), "Ийм төлөв алга"),
+        note: z.string().trim().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const actor = requireSettings(ctx);
+      const date = new Date(`${input.date}T00:00:00.000Z`);
+
+      if (Number.isNaN(date.getTime())) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Огноо буруу" });
+      }
+      /** Ирээдүйн ирц гэж байхгүй — бичвэл инфографик худлаа ярина. */
+      if (date.getTime() > Date.now() + 86_400_000) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Ирээдүйн өдөр бүртгэхгүй" });
+      }
+
+      const data = {
+        attendance: input.attendance,
+        seats: SEATS,
+        status: input.status,
+        note: input.note || null,
+        updatedById: actor.userId,
+      };
+
+      const hit = await ctx.db.sessionDay.findFirst({ where: { date }, select: { id: true } });
+      if (hit) await ctx.db.sessionDay.updateMany({ where: { id: hit.id }, data });
+      else await ctx.db.sessionDay.create({ data: tenantData({ ...data, date }) });
+
+      revalidatePath("/irts");
+      return { ok: true as const };
+    }),
+
+  sessionDayRemove: editorialProcedure
+    .input(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }))
+    .mutation(async ({ ctx, input }) => {
+      requireSettings(ctx);
+      await ctx.db.sessionDay.deleteMany({
+        where: { date: new Date(`${input.date}T00:00:00.000Z`) },
+      });
+      revalidatePath("/irts");
       return { ok: true as const };
     }),
 
