@@ -1,4 +1,5 @@
 import { AdSlot } from "./ads/ad-slot";
+import { optimizedSrc, optimizedSrcSet } from "../lib/optimized-src";
 import { LiveBox } from "./hero/live-box";
 import { Reveal } from "./motion/reveal";
 import type { AdItem } from "../lib/banner";
@@ -17,6 +18,21 @@ const FEATURE_CARDS = 5;
 function thumbSrc(post: PostListItem): string {
   const picked = imageOrCover(post.imageUrl);
   return picked.useImage ? picked.src : coverUrl(post.slug);
+}
+
+/**
+ * Жагсаалтын хураангуй зураг ~300px өргөнтэй гарна.
+ *
+ * Эх файлыг шууд өгөхөд уншигч нийтлэлийн БҮТЭН зургийг (хэдэн зуун КБ)
+ * татаад, хөтөч түүнийг жижигрүүлдэг байв. Нүүрэнд арван хэдэн карт
+ * байдаг тул энэ нь нэг хуудсанд хэдэн мегабайт болно.
+ */
+function thumbProps(post: PostListItem): { src: string; srcSet?: string } {
+  const raw = thumbSrc(post);
+  return {
+    src: optimizedSrc(raw, 320) ?? raw,
+    srcSet: optimizedSrcSet(raw, 320) ?? undefined,
+  };
 }
 
 /**
@@ -160,7 +176,7 @@ export function HomeFeed({
               {cards.map((post) => (
                 <a className="fc" key={post.slug} href={`/news/${post.slug}`}>
                   <span className="im">
-                    <img src={thumbSrc(post)} alt="" loading="lazy" decoding="async" />
+                    <img {...thumbProps(post)} alt="" loading="lazy" decoding="async" />
                     {post.featured ? (
                       <span className="bdg">
                         <Icon name="star" /> ОНЦЛОХ
@@ -211,7 +227,7 @@ export function HomeFeed({
                     <Meta post={post} />
                   </span>
                   <span className="im">
-                    <img src={thumbSrc(post)} alt="" loading="lazy" decoding="async" />
+                    <img {...thumbProps(post)} alt="" loading="lazy" decoding="async" />
                   </span>
                 </a>
               ))}

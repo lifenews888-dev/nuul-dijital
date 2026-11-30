@@ -767,3 +767,29 @@ body:not(:has(.shelf)) .top .live {
     max-width: 600px;
   }
 }
+
+/*
+ * ЧИГЛҮҮЛЭГЧ. Ангиллын шошгын байрыг эзэлнэ (`.dcat`) тул түүний
+ * хэмжээ, өнгийг өвлөнө — зөвхөн хэд хэдэн холбоосыг зэрэгцүүлнэ.
+ */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+/* Таслагч нь хулганаар сонгогдохгүй — хуулахад замд саад болно. */
+.crumbs span {
+  user-select: none;
+  opacity: 0.55;
+}

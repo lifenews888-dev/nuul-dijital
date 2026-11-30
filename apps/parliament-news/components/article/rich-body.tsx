@@ -1,5 +1,6 @@
 import { parseRich, type Block, type Span } from "../../lib/rich-text";
 import { parseEmbed } from "../../lib/embeds";
+import { optimizedSrc, optimizedSrcSet } from "../../lib/optimized-src";
 
 /**
  * Мэдээний биет — БҮТЭЦЛЭГДСЭН блокуудаар.
@@ -98,7 +99,13 @@ function One({ block }: { block: Block }) {
     case "img":
       return (
         <figure>
-          <img src={block.url} alt={block.caption ?? ""} loading="lazy" />
+          {/* Биет доторх зураг нь ~820px багананд гарна. */}
+          <img
+            src={optimizedSrc(block.url, 820) ?? block.url}
+            srcSet={optimizedSrcSet(block.url, 820) ?? undefined}
+            alt={block.caption ?? ""}
+            loading="lazy"
+          />
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       );

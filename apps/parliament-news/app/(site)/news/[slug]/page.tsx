@@ -8,6 +8,8 @@ import { mnNumericDate, readMinutes } from "../../../../lib/format";
 import { runningHeader } from "../../../../lib/reading";
 import { metaDescription, absoluteUrl } from "../../../../lib/seo";
 import { safeImageSrc } from "../../../../lib/images";
+import { revisedAt } from "../../../../lib/revised";
+import { breadcrumbJsonLd } from "../../../../lib/breadcrumb";
 import { coverUrl } from "../../../../lib/cover-input";
 import { ReadingProgress } from "../../../../components/article/reading-progress";
 import { ReaderTools, ShareButtons } from "../../../../components/article/reader-tools";
@@ -107,6 +109,12 @@ export default async function ArticlePage({ params }: Params) {
   ]);
   const url = absoluteUrl(`/news/${post.slug}`, SITE);
   const { slides, ratio } = slidesOf(post);
+
+  /*
+   * Нийтэлсний дараа ЖИНХЭНЭ засвар орсон эсэх. Эхний хэдэн минутын
+   * үсгийн засварыг тоохгүй — эс бөгөөс тэмдэг нь утгаа алдана.
+   */
+  const revised = revisedAt(post.publishedAt, post.updatedAt);
   /** Сонсох нь ЦЭВЭР текст сонсоно — тэмдэглэгээг уншуулах нь утгагүй. */
   const speech = [post.lead, ...paragraphs(post.body)].filter(Boolean).join(" ");
 
@@ -116,6 +124,21 @@ export default async function ArticlePage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: newsArticleJsonLd(post) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: breadcrumbJsonLd(
+            [
+              { name: "Нүүр", path: "/" },
+              ...(post.categorySlug
+                ? [{ name: post.categoryName, path: `/c/${post.categorySlug}` }]
+                : []),
+              { name: post.title, path: `/news/${post.slug}` },
+            ],
+            SITE,
+          ),
+        }}
+      />
       <ReadingProgress />
 
       <div className="spread">
@@ -123,14 +146,24 @@ export default async function ArticlePage({ params }: Params) {
           <div className="rh lbl">{runningHeader(post.categoryName)}</div>
 
           <div className="dl">
+            {/*
+              ЧИГЛҮҮЛЭГЧ. Ангиллын шошго дангаараа «би хаана байна» гэдгийг
+              хэлдэггүй. Google-ийн хайлтын илэрцэд ч энэ зам нь
+              `BreadcrumbList` схемээр гарч, домэйн нэрийн оронд
+              «parlamentnews.mn › Хуулийн мэдээ» гэж харагдана.
+            */}
             <div className="m">
-              <span className="lbl dcat">
+              <nav className="lbl dcat crumbs" aria-label="Чиглүүлэгч">
+                <Link href="/">Нүүр</Link>
                 {post.categorySlug ? (
-                  <Link href={`/c/${post.categorySlug}`}>{post.categoryName.toUpperCase()}</Link>
-                ) : (
-                  post.categoryName.toUpperCase()
-                )}
-              </span>
+                  <>
+                    <span aria-hidden="true">›</span>
+                    <Link href={`/c/${post.categorySlug}`}>
+                      {post.categoryName.toUpperCase()}
+                    </Link>
+                  </>
+                ) : null}
+              </nav>
             </div>
 
             <div className="m">
@@ -143,6 +176,14 @@ export default async function ArticlePage({ params }: Params) {
               <span className="dmeta">
                 {mnNumericDate(post.date)} / {post.categoryName} / {readMinutes(post.body)} мин
                 унших
+                {revised ? (
+                  <>
+                    {" / "}
+                    <time dateTime={revised.toISOString()}>
+                      Шинэчлэгдсэн {mnNumericDate(revised)}
+                    </time>
+                  </>
+                ) : null}
               </span>
             </div>
 

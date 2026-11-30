@@ -1,4 +1,5 @@
 "use client";
+import { optimizedSrc, optimizedSrcSet } from "../../lib/optimized-src";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -88,9 +89,16 @@ export function Gallery({ slides, ratio }: { slides: Slide[]; ratio: string }) {
                       style={{ backgroundImage: `url(${JSON.stringify(s.url)})` }}
                     />
                   ) : null}
+                  {/*
+                    Оновчлогчоор дамжуулна. `next/image` биш: энэ зураг
+                    ачаалагдахдаа жинхэнэ хэмжээгээ хэмжүүлж (`measure`)
+                    галерейн харьцааг тогтоодог тул боодол нэмбэл тэр
+                    хэмжилт эвдэрнэ. Хаяг солихад байршлын код хөдлөхгүй.
+                  */}
                   <img
                     className="fg"
-                    src={s.url}
+                    src={optimizedSrc(s.url, 1000) ?? s.url}
+                    srcSet={optimizedSrcSet(s.url, 1000) ?? undefined}
                     alt={s.caption ?? ""}
                     loading={i === 0 ? "eager" : "lazy"}
                     onLoad={(e) => measure(e, i)}
