@@ -534,10 +534,13 @@ export function SettingsForm({ data }: { data: SettingsData }) {
       {/* 8 — Ангилал */}
       <Panel
         title="Ангилал ба дэд ангилал"
-        hint="Дараалал нь сайтын цэс, хайлтын ангиллын дараалал болно. «Цэсэнд» сонгосон нь толгойн цэсэнд гарна."
+        hint="«Дээд ангилал» сонговол тэр нь дэд ангилал болно — гүн нь нэг давхар. Дараалал нь цэсний дараалал болно; «Цэсэнд» сонгосон нь толгойд гарна."
       >
         {cats.map((row, i) => (
-          <div key={row.id || i} className="mb-2 grid grid-cols-[minmax(0,1fr)_160px_auto_40px] gap-2">
+          <div
+            key={row.id || i}
+            className="mb-2 grid grid-cols-[minmax(0,1fr)_160px_minmax(0,180px)_auto_40px] gap-2"
+          >
             <input
               className={adminInput}
               value={row.name}
@@ -553,6 +556,28 @@ export function SettingsForm({ data }: { data: SettingsData }) {
                 setCats(cats.map((r, k) => (k === i ? { ...r, slug: e.target.value } : r)))
               }
             />
+            {/*
+              ДЭЭД АНГИЛАЛ. Гүн нь нэг давхар тул сонголтод зөвхөн
+              үндсэн ангиллууд гарна — дэд ангилал өөрөө эцэг болж
+              чадахгүй (сервер ч татгалзана).
+            */}
+            <select
+              className={adminInput}
+              value={row.parentSlug ?? ""}
+              onChange={(e) =>
+                setCats(cats.map((r, k) => (k === i ? { ...r, parentSlug: e.target.value } : r)))
+              }
+            >
+              <option value="">— үндсэн —</option>
+              {cats
+                .filter((c) => c.slug && c.slug !== row.slug && !(c.parentSlug ?? "").trim())
+                .map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name || c.slug}
+                  </option>
+                ))}
+            </select>
+
             <label className="flex items-center gap-1.5 font-head text-[12.5px] text-muted">
               <input
                 type="checkbox"
@@ -576,7 +601,10 @@ export function SettingsForm({ data }: { data: SettingsData }) {
           type="button"
           className={adminButton}
           onClick={() =>
-            setCats([...cats, { id: "", slug: "", name: "", inMenu: true, order: cats.length }])
+            setCats([
+              ...cats,
+              { id: "", slug: "", name: "", inMenu: true, order: cats.length, parentSlug: "" },
+            ])
           }
         >
           ＋ Ангилал нэмэх
@@ -598,6 +626,11 @@ export function SettingsForm({ data }: { data: SettingsData }) {
                     slug: r.slug,
                     name: r.name,
                     inMenu: r.inMenu,
+                    /*
+                     * ҮРГЭЛЖ илгээнэ. Илгээхгүй бол сервер «эцэггүй»
+                     * гэж ойлгож, хадгалах бүрт модны холбоо арилна.
+                     */
+                    parentSlug: r.parentSlug ?? "",
                   })),
               }),
             )

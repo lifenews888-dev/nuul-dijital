@@ -215,7 +215,15 @@ export type SettingsData = {
     paid: boolean;
     amount: number;
   }[];
-  categories: { id: string; slug: string; name: string; inMenu: boolean; order: number }[];
+  categories: {
+    id: string;
+    slug: string;
+    name: string;
+    inMenu: boolean;
+    order: number;
+    /** Дэд ангилал бол эцгийнх нь хаяг, эс бөгөөс хоосон мөр. */
+    parentSlug: string;
+  }[];
   weather: unknown;
   header: unknown;
   footer: unknown;
@@ -310,6 +318,11 @@ export async function settingsData(tenantId: string): Promise<SettingsData> {
       name: c.name,
       inMenu: c.inMenu,
       order: c.order,
+      /*
+       * `parentId` биш ХАЯГ-аар дамжуулна: шинэ мөр хараахан id-гүй
+       * байхад ч эцэг нь зааж өгөх боломжтой байх ёстой.
+       */
+      parentSlug: c.parentId ? (categories.find((p) => p.id === c.parentId)?.slug ?? "") : "",
     })),
     weather,
     header,

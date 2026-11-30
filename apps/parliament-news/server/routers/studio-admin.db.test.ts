@@ -113,3 +113,102 @@ describe("studioAdmin.banners", () => {
     expect(saved.map((b) => b.title)).toEqual([`${sfx}-a`, `${sfx}-b`]);
   });
 });
+
+/**
+ * ДЭД АНГИЛАЛ.
+ *
+ * Схемд `parentId` ба модны холбоо ЭХНЭЭСЭЭ байсан ч тохиргооны самбар
+ * түүнийг огт харуулдаггүй байв: самбарын гарчиг «Ангилал ба дэд
+ * ангилал» гэж амлаад, доор нь зөвхөн хавтгай жагсаалт байв.
+ *
+ * Гүн нь НЭГ давхар: «дэд ангилал»-ын дэд ангилал нь цэсийг гурван
+ * шатлалт болгож, уншигчийг төөрөгдүүлнэ. Мөн мөчлөг үүсгэх боломжийг
+ * хаана — өөрийгөө эцэг болгосон ангилал нь жагсаалтыг хязгааргүй
+ * давтана.
+ */
+describe("studioAdmin.categories — дэд ангилал", () => {
+  const sfx2 = `sub-${sfx}`;
+  const P1 = `${sfx2}-parent`;
+  const C1 = `${sfx2}-child`;
+
+  afterAll(async () => {
+    await prisma.newsCategory.deleteMany({ where: { tenantId, slug: { startsWith: sfx2 } } });
+  });
+
+  /** Байгаа ангиллуудыг хэвээр нь үлдээж, шинээр хоёрыг нэмнэ. */
+  async function currentRows() {
+    const all = await prisma.newsCategory.findMany({
+      where: { tenantId },
+      orderBy: { order: "asc" },
+      select: { id: true, slug: true, name: true, inMenu: true, parentId: true },
+    });
+    /*
+     * `parentSlug`-ийг ЗААВАЛ буцаана. Бодит UI нь бүх мөрийг эцэгтэйгээ
+     * хамт илгээдэг: эс бөгөөс хадгалах бүрт модны холбоо арилна.
+     */
+    const bySlug = new Map(all.map((c) => [c.id, c.slug]));
+    return all.map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      name: c.name,
+      inMenu: c.inMenu,
+      parentSlug: c.parentId ? (bySlug.get(c.parentId) ?? "") : "",
+    }));
+  }
+
+  it("эцэг ангилал зааж өгч болно", async () => {
+    const rows = await currentRows();
+    await caller("SUPER").studioAdmin.categories({
+      rows: [
+        ...rows,
+        { slug: P1, name: "Эцэг", inMenu: true },
+        { slug: C1, name: "Хүүхэд", inMenu: false, parentSlug: P1 },
+      ],
+    });
+
+    const parent = await prisma.newsCategory.findFirst({ where: { tenantId, slug: P1 } });
+    const child = await prisma.newsCategory.findFirst({ where: { tenantId, slug: C1 } });
+    expect(child?.parentId).toBe(parent?.id);
+  });
+
+  it("эцгийг нь салгаж болно", async () => {
+    const rows = await currentRows();
+    await caller("SUPER").studioAdmin.categories({
+      rows: rows.map((r) => (r.slug === C1 ? { ...r, parentSlug: "" } : r)),
+    });
+    const child = await prisma.newsCategory.findFirst({ where: { tenantId, slug: C1 } });
+    expect(child?.parentId).toBeNull();
+  });
+
+  it("өөрийгөө эцэг болгохыг татгалзана", async () => {
+    const rows = await currentRows();
+    await expect(
+      caller("SUPER").studioAdmin.categories({
+        rows: rows.map((r) => (r.slug === C1 ? { ...r, parentSlug: C1 } : r)),
+      }),
+    ).rejects.toThrow(/өөрийгөө/i);
+  });
+
+  it("байхгүй эцгийг татгалзана", async () => {
+    const rows = await currentRows();
+    await expect(
+      caller("SUPER").studioAdmin.categories({
+        rows: rows.map((r) => (r.slug === C1 ? { ...r, parentSlug: "baihgui-angilal" } : r)),
+      }),
+    ).rejects.toThrow(/олдсонгүй/i);
+  });
+
+  it("хоёр давхар гүнийг татгалзана", async () => {
+    const rows = await currentRows();
+    await caller("SUPER").studioAdmin.categories({
+      rows: rows.map((r) => (r.slug === C1 ? { ...r, parentSlug: P1 } : r)),
+    });
+
+    const again = await currentRows();
+    await expect(
+      caller("SUPER").studioAdmin.categories({
+        rows: [...again, { slug: `${sfx2}-ach`, name: "Ач", inMenu: false, parentSlug: C1 }],
+      }),
+    ).rejects.toThrow(/нэг давхар|дэд ангилал/i);
+  });
+});

@@ -403,6 +403,8 @@ export const studioAdminRouter = router({
                 .regex(/^[a-z0-9-]+$/, "Хаяг нь латин үсэг, тоо, зураас"),
               name: z.string().trim().min(1).max(40),
               inMenu: z.boolean(),
+              /** Хоосон мөр эсвэл өгөөгүй нь «үндсэн ангилал». */
+              parentSlug: z.string().trim().optional(),
             }),
           )
           .max(24),
@@ -414,6 +416,47 @@ export const studioAdminRouter = router({
       const slugs = input.rows.map((r) => r.slug);
       if (new Set(slugs).size !== slugs.length) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Ангиллын хаяг давхардаж байна" });
+      }
+
+      /*
+       * ДЭД АНГИЛЛЫН ДҮРМҮҮД — бичихээс ӨМНӨ бүгдийг шалгана.
+       *
+       * Хагас хадгалах нь хамгийн муу: хэдэн мөр шинэчлэгдээд, дунд нь
+       * унавал ангиллын мод эвдэрсэн хэвээр үлдэнэ.
+       */
+      const bySlug = new Map(input.rows.map((r) => [r.slug, r]));
+
+      for (const row of input.rows) {
+        const parent = row.parentSlug?.trim();
+        if (!parent) continue;
+
+        if (parent === row.slug) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `«${row.name}» өөрийгөө эцэг болгож болохгүй.`,
+          });
+        }
+
+        const found = bySlug.get(parent);
+        if (!found) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `«${parent}» гэсэн эцэг ангилал олдсонгүй.`,
+          });
+        }
+
+        /*
+         * Гүн нь НЭГ давхар. Гурван шатлалт цэс нь уншигчийг
+         * төөрөгдүүлэх ба мөчлөгийн эрсдэл нээнэ.
+         */
+        if (found.parentSlug?.trim()) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              `«${row.name}» нь дэд ангиллын дэд ангилал болж байна. ` +
+              "Зөвхөн НЭГ давхар дэд ангилал зөвшөөрнө.",
+          });
+        }
       }
 
       const existing = await ctx.db.newsCategory.findMany({ select: { id: true } });
@@ -428,6 +471,11 @@ export const studioAdminRouter = router({
         await ctx.db.newsCategory.deleteMany({ where: { id: { in: doomed } } });
       }
 
+      /*
+       * ХОЁР ДАМЖЛАГА. Эхний дамжлагад бүх мөрийг бичнэ — шинэ эцэг
+       * ангилал нь хүүхдээсээ хойно бичигдсэн ч байж болно, тэр үед
+       * нэг дамжлагаар `parentId` тавих боломжгүй.
+       */
       for (const [order, row] of input.rows.entries()) {
         if (row.id) {
           await ctx.db.newsCategory.updateMany({
@@ -439,6 +487,17 @@ export const studioAdminRouter = router({
             data: tenantData({ slug: row.slug, name: row.name, inMenu: row.inMenu, order }),
           });
         }
+      }
+
+      const saved = await ctx.db.newsCategory.findMany({ select: { id: true, slug: true } });
+      const idOf = new Map(saved.map((c) => [c.slug, c.id]));
+
+      for (const row of input.rows) {
+        const parent = row.parentSlug?.trim();
+        const parentId = parent ? (idOf.get(parent) ?? null) : null;
+        const id = idOf.get(row.slug);
+        if (!id) continue;
+        await ctx.db.newsCategory.updateMany({ where: { id }, data: { parentId } });
       }
 
       await logActivity(ctx.db, {
