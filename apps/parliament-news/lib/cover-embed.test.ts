@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { coverImageDataUri, optimizerUrl, MAX_EMBED_BYTES, type FetchLike } from "./cover-embed";
+import {
+  coverImageDataUri,
+  optimizerUrl,
+  MAX_EMBED_BYTES,
+  REQUEST_WIDTH,
+  NEXT_DEVICE_SIZES,
+  type FetchLike,
+} from "./cover-embed";
 
 /**
  * Хавтасны зураг SVG дотор ШИГТГЭГДЭХ ёстой.
@@ -35,6 +42,16 @@ describe("optimizerUrl", () => {
     expect(u).toContain("https://site.mn/_next/image?");
     expect(u).toContain(encodeURIComponent(BLOB));
     expect(u).toMatch(/w=\d+/);
+  });
+
+  /*
+   * Next нь `w`-г зөвшөөрөгдсөн өргөнүүдтэй тулгаж, таарахгүй бол 400
+   * буцаана. Код нь тэр үед эх файл руу чимээгүй унадаг тул хавтас
+   * 22 дахин том болно — алдаа хаана ч гарахгүй. 2026-11-30-нд яг
+   * ингэж болсон (960 гэж бичигдсэн байв).
+   */
+  it("гуйх өргөн нь Next зөвшөөрдөг утга байна", () => {
+    expect(NEXT_DEVICE_SIZES).toContain(REQUEST_WIDTH);
   });
 
   it("garal дээрх нэмэлт ташуу зураасыг давхарлахгүй", () => {
