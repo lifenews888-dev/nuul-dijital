@@ -24,10 +24,10 @@ export function navFor(actor: Actor): NavItem[] {
   if (canCreate(actor)) {
     items.push({ href: "/studio/news/new", label: "Шинэ мэдээ" });
     /*
-     * Видео нь тусдаа богино зам. Бүтэн редактор нь арван хэсэгтэй тул
-     * холбоос, гарчиг хоёроор мэдээ гаргах хүнд тэр нь саад болдог.
+     * Богино зам: видео эсвэл хэдэн догол мөр. Бүтэн редактор нь арван
+     * хэсэгтэй тул яаралтай мэдээ гаргах хүнд тэр нь саад болдог.
      */
-    items.push({ href: "/studio/news/video", label: "Хурдан видео" });
+    items.push({ href: "/studio/news/quick", label: "Хурдан нийтлэл" });
   }
 
   /** Сэтгэгдэл нь хянагчаас дээш — admin.html-ийн `v-cm` */

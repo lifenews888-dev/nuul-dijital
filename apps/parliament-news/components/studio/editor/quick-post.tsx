@@ -8,20 +8,25 @@ import { LIMITS } from "../../../lib/studio-post-input";
 import { Field, Section, inputClass } from "./field";
 
 /**
- * ХУРДАН ВИДЕО — нэг дэлгэц, таван талбар.
+ * ХУРДАН НИЙТЛЭЛ — нэг дэлгэц, цөөхөн талбар.
  *
- * ЯАГААД ТУСДАА ДЭЛГЭЦ ВЭ: видео мэдээ нь ихэвчлэн гарчиг, холбоос
- * хоёроос бүрдэнэ. Бүтэн редактор нь зураг, хавтас, хуулийн төсөл,
- * сошиалын бичвэр гэх мэт арван хэсэгтэй — видео тавих хүн тэр бүгдийг
- * алгасан гүйлгэх шаардлагатай болдог. Чуулганы шууд бичлэгийг хэдэн
- * минутын дотор гаргах шаардлага байдаг тул энэ нь жинхэнэ саад.
+ * ЯАГААД БҮТЭН РЕДАКТОРООС ТУСДАА ВЭ: бүтэн редактор нь арван хэсэгтэй
+ * (зураг, хавтас, хуулийн төсөл, сошиалын бичвэр, эх сурвалж…). Чуулган
+ * дээр болж буй зүйлийг хэдэн минутын дотор гаргах шаардлагатай үед тэр
+ * бүхнийг алгасан гүйлгэх нь жинхэнэ саад болдог.
+ *
+ * ХОЁР ТӨРӨЛ, НЭГ ДЭЛГЭЦ: видео мэдээ (холбоос) ба богино текст мэдээ.
+ * Хоёр тусдаа хуудас хийвэл сэтгүүлч аль нь вэ гэж бодох ёстой болно —
+ * мөн хоёр тусдаа код нь эрт орой хэзээ нэгэн цагт зөрнө.
  *
  * ШИНЭ СЕРВЕРИЙН ЗАМ ҮҮСГЭХГҮЙ: байгаа `studioNews.save`-ийг л дууддаг.
  * Эрх, баталгаажуулалт, сошиал дараалал бүгд тэнд нэг л газар
- * шийдэгдэнэ — хоёр дахь зам нэмбэл тэр шалгалтууд эрт орой хэзээ нэгэн
- * цагт зөрнө.
+ * шийдэгдэнэ. Хоёр дахь зам нэмбэл тэр шалгалтууд зөрнө — энэ алдаа
+ * `publishedAt` ба сошиал дээр аль хэдийн хоёр удаа гарсан.
  */
-export function QuickVideo({
+type Kind = "video" | "text";
+
+export function QuickPost({
   categories,
   today,
   canPublish,
@@ -32,9 +37,11 @@ export function QuickVideo({
 }) {
   const router = useRouter();
 
+  const [kind, setKind] = useState<Kind>("video");
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [lead, setLead] = useState("");
+  const [body, setBody] = useState("");
   const [category, setCategory] = useState(
     categories.find((c) => c.toLowerCase() === "видео") ?? categories[0] ?? "",
   );
@@ -47,12 +54,12 @@ export function QuickVideo({
   const embed = useMemo(() => (url.trim() ? parseEmbed(url.trim()) : null), [url]);
   const urlTyped = url.trim().length > 0;
 
+  const ready =
+    title.trim().length > 0 && (kind === "video" ? Boolean(embed) : body.trim().length > 0);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!embed) {
-      setError("Видеоны холбоосыг танихгүй байна. YouTube, Facebook, X-ийн хаяг тавина уу.");
-      return;
-    }
+    if (!ready) return;
 
     setBusy(true);
     setError(null);
@@ -61,9 +68,9 @@ export function QuickVideo({
         title: title.trim(),
         date,
         lead: lead.trim() || null,
-        body: `[[embed:${url.trim()}]]`,
+        body: kind === "video" ? `[[embed:${url.trim()}]]` : body.trim(),
         categoryName: category || null,
-        channels: ["Сайт", "YouTube", "Facebook"],
+        channels: ["Сайт", "Facebook"],
       });
 
       if (publish) {
@@ -89,37 +96,63 @@ export function QuickVideo({
     }
   }
 
+  const tab = (value: Kind, label: string) => (
+    <button
+      key={value}
+      type="button"
+      onClick={() => setKind(value)}
+      aria-pressed={kind === value}
+      className={`h-9 rounded-lg px-4 font-head text-[13px] font-semibold transition ${
+        kind === value
+          ? "bg-cob text-white"
+          : "border border-line bg-pan text-muted hover:bg-soft"
+      }`}
+    >
+      {label}
+    </button>
+  );
+
   return (
     <form onSubmit={submit}>
-      <Section title="Видео мэдээ">
-        <Field label="Видеоны холбоос" value={url} max={400}>
-          <input
-            className={inputClass}
-            dir="ltr"
-            autoFocus
-            placeholder="https://www.youtube.com/watch?v=…"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-          />
-        </Field>
+      <Section title="Хурдан нийтлэл">
+        <div className="mb-4 flex flex-wrap gap-2">
+          {tab("video", "Видео")}
+          {tab("text", "Богино текст")}
+        </div>
 
-        <p
-          className={`mb-3 font-head text-[13px] font-semibold ${
-            !urlTyped ? "text-muted" : embed ? "text-warn" : "text-[#c0392b]"
-          }`}
-        >
-          {!urlTyped
-            ? "YouTube, Facebook, X — холбоосыг буулгана."
-            : embed
-              ? `${embed.host} таньлаа — нийтлэлд тоглуулагч болж орно.`
-              : "Энэ хаягийг танихгүй байна. Нийтлэлд энгийн холбоос болж гарна."}
-        </p>
+        {kind === "video" ? (
+          <>
+            <Field label="Видеоны холбоос" value={url} max={400}>
+              <input
+                className={inputClass}
+                dir="ltr"
+                autoFocus
+                placeholder="https://www.youtube.com/watch?v=…"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+              />
+            </Field>
+
+            <p
+              className={`mb-3 font-head text-[13px] font-semibold ${
+                !urlTyped ? "text-muted" : embed ? "text-warn" : "text-[#c0392b]"
+              }`}
+            >
+              {!urlTyped
+                ? "YouTube, Facebook, X — холбоосыг буулгана."
+                : embed
+                  ? `${embed.host} таньлаа — нийтлэлд тоглуулагч болж орно.`
+                  : "Энэ хаягийг танихгүй байна. Нийтлэлд энгийн холбоос болж гарна."}
+            </p>
+          </>
+        ) : null}
 
         <Field label="Гарчиг" value={title} max={LIMITS.title}>
           <input
             className={inputClass}
             maxLength={LIMITS.title}
-            placeholder="Чуулганы шууд бичлэг"
+            autoFocus={kind === "text"}
+            placeholder={kind === "video" ? "Чуулганы шууд бичлэг" : "Юу болсныг нэг мөрөөр"}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -162,6 +195,19 @@ export function QuickVideo({
           />
         </Field>
 
+        {kind === "text" ? (
+          <Field label="Текст" value={body} max={LIMITS.body}>
+            <textarea
+              className={`${inputClass} font-body text-[15px] leading-relaxed`}
+              rows={10}
+              maxLength={LIMITS.body}
+              placeholder="Догол мөрийг хоосон мөрөөр тусгаарлана. Дараа нь бүтэн редактороос засаж болно."
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+            />
+          </Field>
+        ) : null}
+
         {canPublish ? (
           <label className="flex items-center gap-2 font-head text-[13px] text-muted">
             <input
@@ -182,7 +228,7 @@ export function QuickVideo({
         <button
           type="submit"
           className="h-11 rounded-lg bg-cob px-5 font-head text-base font-bold text-white disabled:opacity-60"
-          disabled={busy || !title.trim() || !embed}
+          disabled={busy || !ready}
         >
           {busy ? "Хадгалж байна…" : publish ? "Нийтлэх" : "Ноорог хадгалах"}
         </button>

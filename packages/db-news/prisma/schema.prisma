@@ -317,7 +317,10 @@ model LiveState {
   tenantId       String   @unique
   tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   attendance     Int      @default(0)
-  sessionStatus  String   @default("Хуралдаж байна")
+  /// ЗАВСАРЛАГА нь анхдагч, «Хуралдаж байна» БИШ: шинэ сайт
+  /// хуралдаангүй атлаа хуралдаж байна гэж зарлах нь уншигчийн
+  /// итгэлийг алдагдуулна (`seed.ts`-д мөн адил).
+  sessionStatus  String   @default("Завсарлага")
   tickerOn       Boolean  @default(true)
   liveOn         Boolean  @default(false)
   liveTitle      String?  @db.VarChar(80)
