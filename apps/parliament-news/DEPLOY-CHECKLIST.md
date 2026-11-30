@@ -238,3 +238,58 @@ pnpm --filter @nuul/news check:browser https://parlamentnews.mn
 
 - [ ] Бүгд ногоон. `check:studio` нь зөвхөн DEV сервер дээр ажиллана
       (production-д cookie нь `__Secure-`, https шаарддаг).
+
+---
+
+## 7. Эхний үйлдвэрлэлийн deploy — 2026-11-30-нд бодитоор тохиолдсон зүйлс
+
+### 7.1 Продакшн салбар нь `master` БИШ байсан
+
+Vercel дээр `parlamentnews` ба `nuul-digital` хоёулангийнх нь
+Production Branch нь `main` гэж тохируулагдсан байв. Гэтэл бүх ажил
+`master` дээр. Үр дагавар: `git push origin master` хийхэд ЗӨВХӨН
+preview build асна, продакшн хөдлөхгүй — «deploy хийсэн ч хуучнаараа»
+гэсэн төөрөгдөл үүснэ.
+
+- [ ] Vercel → Project → Settings → Git → **Production Branch = `master`**.
+      (`main` нь салж хоцорсон хуучин мөчир. Түүн рүү `master`-ыг түлхэх
+      нь албадмал бичилт болох тул БҮҮ хий.)
+
+Засах хүртэл продакшныг API-аар л асаана:
+`POST /v13/deployments` → `target: "production"`, `gitSource.ref: "master"`.
+
+### 7.2 Орчны хувьсагчид
+
+2026-11-30-нд Vercel дээр нэг ч хувьсагч тавигдаагүй байв — тэр чигээр нь
+deploy хийсэн бол бүх хуудас 500 буцаах байсан. Одоо тавигдсан:
+
+`NEWS_DATABASE_URL`, `NEWS_DIRECT_URL`, `NEWS_NEXTAUTH_SECRET`,
+`NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL` — бүгд Production.
+
+- [ ] **`BLOB_READ_WRITE_TOKEN` ХАРААХАН АЛГА.** Багт blob store байгаа
+      ч `parlamentnews`-д холбогдоогүй. Үүнгүйгээр `/api/upload` ажиллахгүй
+      тул студид зураг оруулж чадахгүй. Vercel → Storage → Create Blob
+      Store (жишээ нэр `parlamentnews-media`) → project-д холбоно; токен
+      автоматаар орж ирнэ. nuul.mn-ийн `nuul-uploads` store-ыг
+      ХУВААЛЦАХГҮЙ — хоёр бүтээгдэхүүний медиа холилдоно.
+- [ ] `SOCIAL_DISPATCH_SECRET` тавиагүй тул `/api/social/dispatch` нь 404.
+      Энэ нь зөв зан төлөв; Telegram токен ирэхэд хамт тавина.
+
+### 7.3 `NEXTAUTH_URL` нь Vercel дээр сервер талд хүчингүй
+
+`next-auth@4`-ийн `detectOrigin` нь `process.env.VERCEL` байвал
+`x-forwarded-host`-ыг л хэрэглэдэг. Өөрөөр хэлбэл `NEXTAUTH_URL`-ыг
+`https://parlamentnews.mn` гэж тавьсан ч домэйн холбогдоогүй байхад
+`*.vercel.app` дээрх нэвтрэлт эвдрэхгүй. Домэйн холбогдсоны дараа ч
+энэ утга зөв хэвээр үлдэнэ.
+
+### 7.4 ADMIN_EMAIL дотор ХООСОН ЗАЙ байж болохгүй
+
+`.env` мөрийн бүх утга нэг талбар. `ADMIN_EMAIL=hvn@site.mn нууцҮг` гэж
+бичвэл `seed.ts` мөрийг бүхэлд нь имэйл болгож хадгална: үр амжилттай
+дуусна, админ нэвтэрч чадахгүй («нууц үг буруу» гэсэн бичиг гарна ч
+бодитоор хаяг нь таарахгүй), нууц үг нь өгөгдлийн сангийн имэйлийн
+талбарт ИЛ хэвтэнэ. 2026-11-30-нд яг ингэж болсон.
+
+Одоо `db-prod.mjs` нь холбогдохоос ӨМНӨ хэлбэрийг барина
+(`lib/db-guard.mjs` → `adminEmailProblem`).
