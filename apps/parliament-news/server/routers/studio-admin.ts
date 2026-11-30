@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { router, editorialProcedure, ctxActor } from "@/lib/trpc";
 import { canEditSettings, ROLE_LABELS } from "@/lib/permissions";
 import { logActivity } from "@/lib/activity";
+import { generatePassword, passwordProblem } from "@/lib/admin-password.mjs";
 import { tenantData } from "@/lib/tenant-db";
 import { SCHEMAS, SETTING_KEYS, putSetting, type SettingKey } from "@/lib/settings";
 import { SEATS, SESSION_STATUSES, safeLink } from "@/lib/live-input";
@@ -511,6 +513,127 @@ export const studioAdminRouter = router({
         action: "member-role",
         note: `${input.userId} → ${input.role}${input.active ? "" : " (хаасан)"}`,
       });
+      return { ok: true as const };
+    }),
+
+  /* ─────────────────────── Гишүүний нууц үг ба хасалт ───────────── */
+
+  /**
+   * ӨӨР хүний нууц үгийг тавина. Зөвхөн супер админ.
+   *
+   * Яагаад байх ёстой вэ: студид нууц үг сэргээх өөр зам БАЙХГҮЙ.
+   * Урьд нь мартсан хүнийг зөвхөн терминалаас сэргээдэг байсан —
+   * редакцын ахлагч шөнө дунд серверт нэвтэрч чадахгүй.
+   *
+   * `password` өгөөгүй бол ХҮЧТЭЙ нэгийг зохионо. Хүний сонгосон нууц
+   * үг нь ихэвчлэн сул байдаг ба энэ замаар тавьсан нууц үгийг хүн
+   * амаар дамжуулдаг тул богино байх шалтгаан ч байхгүй.
+   *
+   * ӨӨРИЙГӨӨ энэ замаар солихгүй: хуучин нууц үг шаардахгүй тул
+   * хулгайлсан сешн бүртгэлийг бүрмөсөн эзэмших болно. Өөрийн нууц
+   * үг нь `studioAccount.password` дээр, хуучнаа мэдэж байж солино.
+   */
+  memberPassword: editorialProcedure
+    .input(z.object({ userId: rowId, password: z.string().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = requireSuper(ctx);
+
+      if (input.userId === actor.userId) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Өөрийнхөө нууц үгийг «Миний бүртгэл» хуудаснаас солино.",
+        });
+      }
+
+      /*
+       * `User` нь tenant-аар хязгаарлагддаггүй (tenantId талбаргүй) тул
+       * `ctx.db.user` нь БҮХ хэрэглэгчид хүрнэ. Иймд зорилтыг ЭНЭ
+       * тенантын гишүүн эсэхээр нь эхлээд шалгана — эс бөгөөс нэг
+       * сайтын супер админ нөгөөгийн хэрэглэгчийн нууц үгийг тавина.
+       */
+      const member = await ctx.db.tenantMember.findFirst({
+        where: { userId: input.userId },
+        select: { userId: true },
+      });
+      if (!member) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Гишүүн олдсонгүй" });
+      }
+
+      const password = input.password?.trim() ? input.password : generatePassword();
+      const problem = passwordProblem(password);
+      if (problem) throw new TRPCError({ code: "BAD_REQUEST", message: problem });
+
+      await ctx.db.user.update({
+        where: { id: input.userId },
+        data: { password: await bcrypt.hash(password, 10) },
+      });
+
+      /** Бүртгэлд нууц үг ОРОХГҮЙ — зөвхөн хэнийх нь солигдсон бэ. */
+      await logActivity(ctx.db, {
+        tenantId: ctx.tenantId,
+        postId: null,
+        userId: actor.userId,
+        action: "member-password",
+        note: `${input.userId} -ийн нууц үгийг тавьсан`,
+      });
+
+      return { password };
+    }),
+
+  /**
+   * Багаас хасна — гишүүнчлэлийг устгана, ХЭРЭГЛЭГЧИЙГ БИШ.
+   *
+   * Мэдээний зохиогч нь `onDelete: SetNull` тул хэрэглэгчийг устгавал
+   * нийтлэгдсэн мэдээнүүд зохиогчгүй болно. Нийтлэгдсэн мэдээнээс
+   * нэрийг нь хожим арчих нь редакцын архивыг эвдэнэ. Иймд нэвтрэх
+   * эрхийг нь бүрмөсөн хааж, бичсэн зүйл нь нэртэйгээ үлдэнэ.
+   */
+  memberRemove: editorialProcedure
+    .input(z.object({ userId: rowId }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = requireSuper(ctx);
+
+      if (input.userId === actor.userId) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Өөрийгөө багаас хасаж болохгүй",
+        });
+      }
+
+      const member = await ctx.db.tenantMember.findFirst({
+        where: { userId: input.userId },
+        select: { role: true },
+      });
+      if (!member) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Гишүүн олдсонгүй" });
+      }
+
+      /*
+       * Сүүлчийн супер админыг хасвал тохиргоо, эрхэд хүрэх хүн
+       * үлдэхгүй — буцааж засах цорын ганц зам нь терминал болно.
+       */
+      if (member.role === "SUPER") {
+        const supers = await ctx.db.tenantMember.count({
+          where: { role: "SUPER", active: true },
+        });
+        if (supers <= 1) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Сүүлчийн супер админыг хасаж болохгүй",
+          });
+        }
+      }
+
+      await ctx.db.tenantMember.deleteMany({ where: { userId: input.userId } });
+
+      await logActivity(ctx.db, {
+        tenantId: ctx.tenantId,
+        postId: null,
+        userId: actor.userId,
+        action: "member-remove",
+        note: `${input.userId} -г багаас хассан`,
+      });
+
       return { ok: true as const };
     }),
 });

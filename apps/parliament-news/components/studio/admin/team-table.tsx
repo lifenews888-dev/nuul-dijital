@@ -30,6 +30,52 @@ export function TeamTable({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * Зохиосон нууц үг НЭГ УДАА харагдана. Сан дотор зөвхөн хэш үлдэх тул
+   * энэ цонхыг хаасны дараа хаанаас ч сэргээх боломжгүй — дахин тавих л
+   * үлдэнэ. Хүнд нь дамжуулаад арилгана.
+   */
+  const [fresh, setFresh] = useState<{ userId: string; password: string } | null>(null);
+
+  async function resetPassword(userId: string) {
+    setBusy(userId);
+    setError(null);
+    setFresh(null);
+    try {
+      const res = await trpc.studioAdmin.memberPassword.mutate({ userId });
+      setFresh({ userId, password: res.password });
+      router.refresh();
+    } catch (e) {
+      setError(trpcMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove(userId: string, who: string) {
+    /*
+      Буцаах боломжгүй үйлдэл тул баталгаа асууна. Хүн нь устахгүй,
+      бичсэн мэдээ нь нэртэйгээ үлдэнэ — зөвхөн нэвтрэх эрх нь хаагдана.
+    */
+    const sure = window.confirm(
+      `${who} -г багаас хасах уу?\n\n` +
+        "Нэвтрэх эрх нь бүрмөсөн хаагдана. Бичсэн мэдээ нь нэртэйгээ үлдэнэ.",
+    );
+    if (!sure) return;
+
+    setBusy(userId);
+    setError(null);
+    setFresh(null);
+    try {
+      await trpc.studioAdmin.memberRemove.mutate({ userId });
+      router.refresh();
+    } catch (e) {
+      setError(trpcMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function change(userId: string, role: NewsRole, active: boolean) {
     setBusy(userId);
     setError(null);
@@ -49,7 +95,7 @@ export function TeamTable({
         title="Эрх олгосон ажилтнууд"
         hint={
           canEdit
-            ? "Үүрэг солиход хүний нууц үг хөдлөхгүй. Хаасан гишүүн нэвтэрч чадах ч студид орохгүй."
+            ? "Үүрэг солиход нууц үг хөдлөхгүй. «Хаах» нь түр, «Хасах» нь бүрмөсөн — хоёулаа бичсэн мэдээг нь хөндөхгүй."
             : "Эрхийн тохиргоог зөвхөн супер админ хийнэ."
         }
       >
@@ -94,19 +140,63 @@ export function TeamTable({
                 )}
 
                 {canEdit ? (
-                  <button
-                    type="button"
-                    className={adminButton}
-                    disabled={busy === m.userId}
-                    onClick={() => void change(m.userId, m.role, !m.active)}
-                  >
-                    {m.active ? "Хаах" : "Нээх"}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      className={adminButton}
+                      disabled={busy === m.userId}
+                      onClick={() => void change(m.userId, m.role, !m.active)}
+                    >
+                      {m.active ? "Хаах" : "Нээх"}
+                    </button>
+
+                    {/* Өөрийн нууц үг нь «Миний бүртгэл» дээр — хуучнаа мэдэж байж. */}
+                    {m.userId === meId ? null : (
+                      <>
+                        <button
+                          type="button"
+                          className={adminButton}
+                          disabled={busy === m.userId}
+                          onClick={() => void resetPassword(m.userId)}
+                          title="Шинэ нууц үг зохиож тавина — нэг удаа харагдана"
+                        >
+                          Нууц үг
+                        </button>
+                        <button
+                          type="button"
+                          className={adminButton}
+                          disabled={busy === m.userId}
+                          onClick={() => void remove(m.userId, m.name ?? m.email)}
+                          title="Багаас хасна — нэвтрэх эрх хаагдана"
+                        >
+                          Хасах
+                        </button>
+                      </>
+                    )}
+                  </div>
                 ) : (
                   <span className="font-head text-[13px] text-muted">
                     {m.active ? "Идэвхтэй" : "Хаасан"}
                   </span>
                 )}
+
+                {fresh?.userId === m.userId ? (
+                  <div className="md:col-span-3 rounded-lg border border-warn bg-pan px-3 py-2">
+                    <p className="font-head text-[12.5px] font-semibold text-warn">
+                      Шинэ нууц үг — ЗӨВХӨН ОДОО харагдана. Хүнд нь дамжуулаад хаа.
+                    </p>
+                    <code className="mt-1 block select-all break-all font-mono text-[14px] text-ink">
+                      {fresh.password}
+                    </code>
+                    <button
+                      type="button"
+                      className={`${adminButton} mt-2`}
+                      onClick={() => setFresh(null)}
+                    >
+                      Нуух
+                    </button>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

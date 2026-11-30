@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { NewsRole } from "@nuul/db-news";
+import { ROLE_LABELS } from "./permissions";
 import { navFor, type NavItem } from "./studio-nav";
 import type { Actor } from "./permissions";
 
@@ -19,13 +20,25 @@ describe("navFor", () => {
     }
   });
 
-  it("шинжээч самбар, жагсаалт, медиа сан, багийг харна", () => {
+  it("шинжээч самбар, жагсаалт, медиа сан, баг, бүртгэлээ харна", () => {
     expect(hrefs("ANALYST")).toEqual([
       "/studio",
       "/studio/news",
       "/studio/media",
       "/studio/users",
+      "/studio/account",
     ]);
+  });
+
+  /*
+   * Нууц үг солих цорын ганц зам нь энэ холбоос. Эрхээр хаавал хүн
+   * нууц үгээ сольж чадахгүй болж, супер админд хандахаас өөр арга
+   * үлдэхгүй — иймд ҮҮРЭГ БҮРТ байх ёстой.
+   */
+  it("«Миний бүртгэл» нь ҮҮРЭГ БҮРТ", () => {
+    for (const r of Object.keys(ROLE_LABELS) as NewsRole[]) {
+      expect(hrefs(r)).toContain("/studio/account");
+    }
   });
 
   it("сэтгэгдэл нь хянагчаас дээш", () => {

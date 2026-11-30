@@ -40,5 +40,11 @@ export function navFor(actor: Actor): NavItem[] {
   /** Багийн жагсаалтыг бүгд харна, засах нь зөвхөн супер админд */
   items.push({ href: "/studio/users", label: "Баг ба эрх" });
 
+  /**
+   * Өөрийн бүртгэл — ҮҮРГЭЭС ҮЛ ХАМААРАН. Нууц үг солих цорын ганц зам
+   * нь энэ тул эрхээр хаавал хүн системээсээ гарах аргагүй болно.
+   */
+  items.push({ href: "/studio/account", label: "Миний бүртгэл" });
+
   return items;
 }

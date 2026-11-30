@@ -1,0 +1,226 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { prisma } from "@nuul/db-news";
+import type { NewsRole } from "@nuul/db-news";
+import { tenantSlug } from "@/lib/tenant";
+import { forTenant } from "@/lib/tenant-db";
+import type { Ctx } from "@/lib/trpc";
+import { appRouter } from "./index";
+
+/**
+ * НУУЦ ҮГ БА ГИШҮҮНЧЛЭЛ — серверийн хаалга.
+ *
+ * Студид нууц үг солих боломж урьд нь БАЙГААГҮЙ: мартсан хүнийг
+ * терминалаас л сэргээдэг байв. Одоо байгаа тул хаалга нь илүү чухал —
+ * эдгээр procedure-ууд нь хүнийг системээс гаргаж, өөр хүний бүртгэлийг
+ * эзэмших боломжтой хоёр үйлдэл.
+ *
+ * UI-д товч нуух нь хамгаалалт БИШ: procedure-ийг `fetch`-ээр гараар
+ * дуудаж болно. Иймд эрх бүрийг ЭНД барина.
+ */
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+const sfx = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
+const OLD = "huuchin-nuuts-ug-2026";
+
+let tenantId: string;
+let superId: string;
+let targetId: string;
+
+/** Туршилтын хэрэглэгч — тенантад гишүүнээр нэмнэ. */
+async function makeUser(tag: string, role: NewsRole) {
+  const user = await prisma.user.create({
+    data: {
+      email: `acct-${tag}-${sfx}@parlamentnews.local`,
+      name: `тест ${tag}`,
+      password: await bcrypt.hash(OLD, 10),
+    },
+  });
+  await prisma.tenantMember.create({
+    data: { tenantId, userId: user.id, role, active: true },
+  });
+  return user.id;
+}
+
+beforeAll(async () => {
+  const tenant = await prisma.tenant.findFirst({ where: { slug: tenantSlug(), active: true } });
+  if (!tenant) throw new Error("tenant алга — эхлээд seed");
+  tenantId = tenant.id;
+
+  superId = await makeUser("super", "SUPER");
+  targetId = await makeUser("target", "REPORTER");
+});
+
+afterAll(async () => {
+  await prisma.newsActivity.deleteMany({
+    where: { tenantId, userId: { in: [superId, targetId] } },
+  });
+  await prisma.tenantMember.deleteMany({ where: { userId: { in: [superId, targetId] } } });
+  await prisma.user.deleteMany({ where: { id: { in: [superId, targetId] } } });
+  await prisma.$disconnect();
+});
+
+function caller(userId: string, role: NewsRole) {
+  const ctx: Ctx = {
+    db: forTenant(tenantId),
+    tenantId,
+    session: { user: { id: userId }, expires: "" } as Ctx["session"],
+    role,
+  };
+  return appRouter.createCaller(ctx);
+}
+
+const hashOf = async (id: string) =>
+  (await prisma.user.findFirst({ where: { id }, select: { password: true } }))?.password ?? "";
+
+describe("studioAccount.password — өөрийн нууц үг", () => {
+  it("ХУУЧИН нууц үг буруу бол татгалзана", async () => {
+    await expect(
+      caller(targetId, "REPORTER").studioAccount.password({
+        current: "buruu-huuchin-ug-1",
+        next: "shine-nuuts-ug-2026",
+      }),
+    ).rejects.toThrow(/буруу/i);
+  });
+
+  it("ШИНЭ нууц үг хэт богино бол татгалзана", async () => {
+    await expect(
+      caller(targetId, "REPORTER").studioAccount.password({ current: OLD, next: "богино1" }),
+    ).rejects.toThrow(/богино/i);
+  });
+
+  it("шинэ нь хуучинтайгаа ижил бол татгалзана", async () => {
+    await expect(
+      caller(targetId, "REPORTER").studioAccount.password({ current: OLD, next: OLD }),
+    ).rejects.toThrow(/өөр/i);
+  });
+
+  it("зөв бол нууц үг СОЛИГДОНО", async () => {
+    const before = await hashOf(targetId);
+    const next = `solison-nuuts-ug-${sfx}`;
+
+    await caller(targetId, "REPORTER").studioAccount.password({ current: OLD, next });
+
+    const after = await hashOf(targetId);
+    expect(after).not.toBe(before);
+    expect(await bcrypt.compare(next, after)).toBe(true);
+
+    /** Дараагийн тестүүдэд хуучин нууц үгээ эргүүлж тавина. */
+    await prisma.user.update({
+      where: { id: targetId },
+      data: { password: await bcrypt.hash(OLD, 10) },
+    });
+  });
+});
+
+describe("studioAdmin.memberPassword — өөр хүний нууц үг", () => {
+  it("супер админ БИШ бол татгалзана", async () => {
+    await expect(
+      caller(targetId, "CHIEF").studioAdmin.memberPassword({ userId: superId }),
+    ).rejects.toThrow(/супер/i);
+  });
+
+  it("ӨӨРИЙНХӨӨ нууц үгийг энэ замаар солихгүй", async () => {
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberPassword({ userId: superId }),
+    ).rejects.toThrow(/өөрийн/i);
+  });
+
+  it("энэ тенантын гишүүн биш хүнд хүрэхгүй", async () => {
+    const outsider = await prisma.user.create({
+      data: { email: `outsider-${sfx}@parlamentnews.local`, name: "гадны" },
+    });
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberPassword({ userId: outsider.id }),
+    ).rejects.toThrow(/олдсонгүй/i);
+    await prisma.user.delete({ where: { id: outsider.id } });
+  });
+
+  it("нууц үг өгөөгүй бол ЗОХИОЖ буцаана", async () => {
+    const before = await hashOf(targetId);
+    const res = await caller(superId, "SUPER").studioAdmin.memberPassword({ userId: targetId });
+
+    expect(res.password).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+    const after = await hashOf(targetId);
+    expect(after).not.toBe(before);
+    expect(await bcrypt.compare(res.password, after)).toBe(true);
+  });
+
+  it("өгсөн нууц үг хэт богино бол татгалзана", async () => {
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberPassword({ userId: targetId, password: "богино1" }),
+    ).rejects.toThrow(/богино/i);
+  });
+
+  it("бүртгэлд нууц үг ҮЛДЭХГҮЙ", async () => {
+    const res = await caller(superId, "SUPER").studioAdmin.memberPassword({ userId: targetId });
+    const log = await prisma.newsActivity.findFirst({
+      where: { tenantId, userId: superId, action: "member-password" },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(log).toBeTruthy();
+    expect(log?.note ?? "").not.toContain(res.password);
+  });
+});
+
+describe("studioAdmin.memberRemove — багаас хасах", () => {
+  it("супер админ БИШ бол татгалзана", async () => {
+    await expect(
+      caller(targetId, "CHIEF").studioAdmin.memberRemove({ userId: superId }),
+    ).rejects.toThrow(/супер/i);
+  });
+
+  it("ӨӨРИЙГӨӨ хасахгүй", async () => {
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberRemove({ userId: superId }),
+    ).rejects.toThrow(/өөрийгөө/i);
+  });
+
+  it("гишүүнийг хасна — ХЭРЭГЛЭГЧ ба мэдээ нь үлдэнэ", async () => {
+    const victimId = await makeUser("victim", "REPORTER");
+
+    await caller(superId, "SUPER").studioAdmin.memberRemove({ userId: victimId });
+
+    const member = await prisma.tenantMember.findFirst({ where: { tenantId, userId: victimId } });
+    expect(member).toBeNull();
+
+    const user = await prisma.user.findFirst({ where: { id: victimId } });
+    expect(user).toBeTruthy();
+
+    await prisma.newsActivity.deleteMany({ where: { tenantId, userId: superId } });
+    await prisma.user.delete({ where: { id: victimId } });
+  });
+
+  it("СҮҮЛЧИЙН супер админыг хасахгүй", async () => {
+    /** Жинхэнэ супер админыг энэ тенантад дангаар нь үлдээж шалгана. */
+    const otherId = await makeUser("other-super", "SUPER");
+    const supers = await prisma.tenantMember.findMany({
+      where: { tenantId, role: "SUPER", active: true },
+      select: { userId: true },
+    });
+    const victims = supers.map((m) => m.userId).filter((id) => id !== otherId);
+
+    await prisma.tenantMember.updateMany({
+      where: { tenantId, userId: { in: victims } },
+      data: { active: false },
+    });
+
+    await expect(
+      caller(otherId, "SUPER").studioAdmin.memberRemove({ userId: otherId }),
+    ).rejects.toThrow();
+
+    const second = await makeUser("second-super", "SUPER");
+    await expect(
+      caller(second, "SUPER").studioAdmin.memberRemove({ userId: otherId }),
+    ).resolves.toBeTruthy();
+
+    await prisma.tenantMember.updateMany({
+      where: { tenantId, userId: { in: victims } },
+      data: { active: true },
+    });
+    await prisma.tenantMember.deleteMany({ where: { userId: { in: [otherId, second] } } });
+    await prisma.user.deleteMany({ where: { id: { in: [otherId, second] } } });
+    await prisma.newsActivity.deleteMany({ where: { tenantId, userId: { in: [otherId, second] } } });
+  });
+});
