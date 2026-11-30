@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { trpc, trpcMessage } from "../../../lib/trpc-client";
 import { Panel, adminInput, adminPrimary } from "./panel";
-import { MIN_LENGTH } from "../../../lib/admin-password.mjs";
+import { MIN_LENGTH } from "../../../lib/password-rules.mjs";
 
 /**
  * ӨӨРИЙН НУУЦ ҮГ.

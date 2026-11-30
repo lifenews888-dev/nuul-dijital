@@ -17,6 +17,19 @@ const { REMOTE_PATTERNS } = require("./lib/image-hosts.js");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  /**
+   * `next dev` ажиллаж байхад `next build` ажиллуулахад тэдгээр нь нэг
+   * `.next` хавтас дээр мөргөлддөг тул build-ыг огт хийдэггүй байв.
+   * Үр дүнд нь webpack-ийн алдаа (жишээ нь клиент бүрэлдэхүүн `node:`
+   * модуль импортлох) ЗӨВХӨН үйлдвэрлэл дээр илэрдэг — tsc, lint, тест
+   * гурвуулаа webpack ажиллуулдаггүй.
+   *
+   *   NEXT_DIST_DIR=.next-check pnpm exec next build
+   *
+   * нь dev серверийг хөндөхгүйгээр жинхэнэ build хийнэ.
+   */
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+
   transpilePackages: ["@nuul/ui", "@nuul/db-news"],
 
   /**

@@ -1,14 +1,17 @@
 /**
- * Редакцын админы нууц үг — зохиох ба хүлээн авах шалгуур.
+ * Редакцын админы нууц үг — ЗОХИОХ тал.
  *
  * `.mjs` нь санаатай: `scripts/admin-password.mjs` (жирийн Node) ба
  * vitest (Vite-аар TS) ХОЁУЛАА үүнийг импортлоно. `lib/db-guard.mjs`-ийн
  * журам.
+ *
+ * ЭНЭ ФАЙЛЫГ КЛИЕНТ БҮРЭЛДЭХҮҮН ИМПОРТЛОХГҮЙ: `node:crypto` нь хөтчид
+ * багцлагдахгүй бөгөөд webpack build-ыг унагаана. Хөтөчид хэрэгтэй
+ * шалгуурууд нь `lib/password-rules.mjs` дотор, Node-гүйгээр.
  */
 import { randomBytes } from "node:crypto";
 
-/** Хамгийн богино зөвшөөрөх урт. */
-export const MIN_LENGTH = 12;
+export { MIN_LENGTH, passwordProblem } from "./password-rules.mjs";
 
 /**
  * Хүчтэй санамсаргүй нууц үг.
@@ -23,30 +26,4 @@ export const MIN_LENGTH = 12;
  */
 export function generatePassword() {
   return randomBytes(24).toString("base64url");
-}
-
-/**
- * Нууц үг хүлээн авахуйц уу. Зүгээр бол `null`.
- *
- * Буцаах бичигт нууц үгийг ХЭЗЭЭ Ч оруулахгүй — алдааны бичиг нь лог,
- * CI-ийн гаралт, алдааны мэдээлэгч рүү ордог.
- *
- * @param {string | undefined | null} raw
- * @returns {string | null}
- */
-export function passwordProblem(raw) {
-  if (raw === undefined || raw === null || raw === "") return "Нууц үг алга.";
-
-  if (raw !== raw.trim()) {
-    return (
-      "Нууц үгийн эхэнд эсвэл төгсгөлд хоосон зай байна. Хуулахад " +
-      "ийм зай чимээгүй алдагддаг тул дараа нь нэвтэрч чадахгүй болно."
-    );
-  }
-
-  if (raw.length < MIN_LENGTH) {
-    return `Нууц үг хэт богино байна — хамгийн багадаа ${MIN_LENGTH} тэмдэгт.`;
-  }
-
-  return null;
 }

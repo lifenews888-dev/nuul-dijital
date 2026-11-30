@@ -18,7 +18,8 @@
     "db:push:prod": "node scripts/db-prod.mjs push",
     "db:seed:prod": "node scripts/db-prod.mjs seed",
     "admin:prod": "node scripts/admin-password.mjs",
-    "admin:local": "node scripts/admin-password.mjs --local"
+    "admin:local": "node scripts/admin-password.mjs --local",
+    "check:build": "node scripts/build-check.mjs"
   },
   "dependencies": {
     "@nuul/db-news": "workspace:*",

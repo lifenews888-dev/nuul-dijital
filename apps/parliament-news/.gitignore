@@ -7,3 +7,4 @@
 # vercel.json-ийн build нь Prisma-ийн engine-ийг энд хуулдаг
 # (зөвхөн Vercel дээр; локалд үүсэхгүй).
 generated/
+.next-check/

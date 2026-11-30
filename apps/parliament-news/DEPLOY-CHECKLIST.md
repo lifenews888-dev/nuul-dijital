@@ -232,7 +232,7 @@ pnpm --filter @nuul/news test        # цэвэр функцууд
 pnpm --filter @nuul/news test:db     # tenant тусгаарлалт, хаалганууд
 pnpm --filter @nuul/news lint
 pnpm --filter @nuul/news exec tsc --noEmit
-pnpm --filter @nuul/news build
+pnpm --filter @nuul/news check:build   # webpack — tsc/lint/тест үүнийг барихгүй
 pnpm --filter @nuul/news check:browser https://parlamentnews.mn
 ```
 
@@ -345,3 +345,12 @@ pnpm admin:local sumkhuu@parlamentnews.mn --yes    # локал Docker
       чат, тасалбар, дэлгэцийн зураг руу бүү оруул.
 - [ ] `--yes`-гүй дуудахад юу ч өөрчлөхгүй, зорилтоо л харуулна —
       буруу санд хандаж байгаа эсэхийг эндээс хар.
+
+### 7.8 `check:build` нь АЛГАСАГДАХ ЁСГҮЙ
+
+`tsc`, `lint`, unit тест гурвуулаа **webpack ажиллуулдаггүй**. 2026-11-30:
+клиент бүрэлдэхүүн `node:crypto` импортлодог модулиас нэг тогтмол авсан
+нь бүхэл build-ыг унагаасан — гурван хаалга бүгд ногоон байв.
+
+`pnpm check:build` нь `.next-check` хавтсанд барих тул ажиллаж буй
+`next dev`-ийг хөндөхгүй. Deploy хийхийн ӨМНӨ заавал нэг удаа.
