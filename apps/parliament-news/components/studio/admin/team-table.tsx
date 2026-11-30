@@ -7,6 +7,7 @@ import { ROLE_LABELS, SECTIONS } from "../../../lib/permissions";
 import { trpc, trpcMessage } from "../../../lib/trpc-client";
 import type { TeamMember } from "../../../lib/studio-admin";
 import { Panel, adminInput, adminButton, adminPrimary } from "./panel";
+import { AvatarPicker } from "./avatar-picker";
 
 const ROLES = Object.keys(ROLE_LABELS) as NewsRole[];
 
@@ -129,7 +130,18 @@ export function TeamTable({
                 key={m.userId}
                 className="grid grid-cols-1 items-center gap-2 border-t border-line py-2.5 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_200px_auto]"
               >
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  {canEdit ? (
+                    <AvatarPicker
+                      image={m.image}
+                      name={m.name}
+                      size={44}
+                      onSave={async (url) => {
+                        await trpc.studioAdmin.memberAvatar.mutate({ userId: m.userId, url });
+                      }}
+                    />
+                  ) : null}
+                  <div className="min-w-0">
                   <b className="block font-head text-[14px] font-semibold text-ink">
                     {m.name ?? "(нэргүй)"}
                     {m.userId === meId ? (
@@ -139,6 +151,7 @@ export function TeamTable({
                   <span className="block truncate font-head text-[12.5px] text-muted" dir="ltr">
                     {m.email} · {m.actions} үйлдэл (30 хоног)
                   </span>
+                  </div>
                 </div>
 
                 {canEdit ? (

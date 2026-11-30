@@ -5,6 +5,7 @@ import { router, editorialProcedure, ctxActor } from "@/lib/trpc";
 import { logActivity } from "@/lib/activity";
 import { passwordProblem } from "@/lib/admin-password.mjs";
 import { check, fail, clear, LIMITS } from "@/lib/rate-limit";
+import { safeImageSrc } from "@/lib/images";
 
 /**
  * ӨӨРИЙН БҮРТГЭЛ — редакцын гишүүн өөрийгөө л өөрчилнө.
@@ -23,6 +24,27 @@ import { check, fail, clear, LIMITS } from "@/lib/rate-limit";
  * сольчихвол эзэн нь буцаж орж чадахгүй. Хуучин нууц үг нь тэр
  * хөрвүүлэлтийг зогсооно.
  */
+/**
+ * Зургийн хаяг нь МАНАЙ blob байх ёстой.
+ *
+ * Дурын хаяг зөвшөөрвөл студийн хэрэглэгч бүр гадны сервер рүү заасан
+ * зураг тавьж чадна: тэр сервер нь зургийг үзсэн хүн бүрийн IP-г
+ * цуглуулах, хожим зургийг нь солих боломжтой болно. `safeImageSrc` нь
+ * `lib/image-hosts.js`-ийн нэг эх сурвалжаас шалгана — `next.config.js`
+ * мөн тэндээс уншдаг тул хоёр жагсаалт зөрөх боломжгүй.
+ */
+function avatarOrThrow(url: string | null): string | null {
+  if (url === null) return null;
+  const safe = safeImageSrc(url);
+  if (!safe) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Зургийн хаяг зөвшөөрөгдөөгүй — студиэс байршуулсан зураг л болно.",
+    });
+  }
+  return safe;
+}
+
 export const studioAccountRouter = router({
   password: editorialProcedure
     .input(
@@ -84,6 +106,29 @@ export const studioAccountRouter = router({
         userId: actor.userId,
         action: "self-password",
         note: "өөрийн нууц үгээ сольсон",
+      });
+
+      return { ok: true as const };
+    }),
+
+  /**
+   * ӨӨРИЙН зураг. Үүргээс үл хамааран бүх гишүүнд нээлттэй — сэтгүүлч
+   * өөрийн зургаа тавихын тулд админ хүлээх шалтгаан байхгүй.
+   */
+  avatar: editorialProcedure
+    .input(z.object({ url: z.string().nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = ctxActor(ctx);
+      const image = avatarOrThrow(input.url);
+
+      await ctx.db.user.update({ where: { id: actor.userId }, data: { image } });
+
+      await logActivity(ctx.db, {
+        tenantId: ctx.tenantId,
+        postId: null,
+        userId: actor.userId,
+        action: "self-avatar",
+        note: image ? "зургаа тавьсан" : "зургаа хассан",
       });
 
       return { ok: true as const };

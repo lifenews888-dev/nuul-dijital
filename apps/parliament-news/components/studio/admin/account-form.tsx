@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { trpc, trpcMessage } from "../../../lib/trpc-client";
 import { Panel, adminInput, adminPrimary } from "./panel";
+import { AvatarPicker } from "./avatar-picker";
 import { MIN_LENGTH } from "../../../lib/password-rules.mjs";
 
 /**
@@ -12,7 +13,15 @@ import { MIN_LENGTH } from "../../../lib/password-rules.mjs";
  * компьютер, хулгайлсан cookie нэг дарахад бүртгэлийг БҮРМӨСӨН
  * эзэмшүүлнэ — халдагч нууц үгийг сольчихвол эзэн нь буцаж орж чадахгүй.
  */
-export function AccountForm({ email, name }: { email: string; name: string | null }) {
+export function AccountForm({
+  email,
+  name,
+  image,
+}: {
+  email: string;
+  name: string | null;
+  image: string | null;
+}) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
@@ -45,6 +54,26 @@ export function AccountForm({ email, name }: { email: string; name: string | nul
   }
 
   return (
+    <>
+      {/*
+        Зураг нь нууц үгнээс ТУСДАА самбар: хоёрыг нэг формд нийлүүлбэл
+        зураг солихын тулд хуучин нууц үгээ бичих шаардлагатай мэт
+        харагдана.
+      */}
+      <Panel
+        title="Миний зураг"
+        hint="Жагсаалт, багийн хуудсанд харагдана. JPEG, PNG, WebP, AVIF — 8 МБ хүртэл."
+      >
+        <AvatarPicker
+          image={image}
+          name={name}
+          size={72}
+          onSave={async (url) => {
+            await trpc.studioAccount.avatar.mutate({ url });
+          }}
+        />
+      </Panel>
+
     <Panel
       title="Нууц үг солих"
       hint={`Хамгийн багадаа ${MIN_LENGTH} тэмдэгт. Хуучин нууц үгээ мэдэхгүй бол супер админаас шинийг тавиулна.`}
@@ -115,5 +144,6 @@ export function AccountForm({ email, name }: { email: string; name: string | nul
         ) : null}
       </form>
     </Panel>
+    </>
   );
 }

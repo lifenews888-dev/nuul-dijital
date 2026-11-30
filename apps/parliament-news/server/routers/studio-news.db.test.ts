@@ -1125,3 +1125,75 @@ describe("status ↔ publishedAt", () => {
     expect(after?.publishedAt?.toISOString()).toBe(before?.publishedAt?.toISOString());
   });
 });
+
+/**
+ * ГАРААР НИЙТЛЭХЭД СОШИАЛ ДАРААЛАЛД ОРОХ ЁСТОЙ.
+ *
+ * `enqueueSocial` нь зөвхөн УРСГАЛЫН `publish` үйлдэлд дуудагддаг байв.
+ * Супер админ редактороос төлөвийг гараар «Нийтлэгдсэн» болгоход
+ * дараалалд юу ч ороогүй тул мэдээ ямар ч сувагт хэзээ ч очихгүй.
+ * Самбар дээр «Хүлээгдэж буй 0» гэж харагдана — алдаа мэт биш, зүгээр л
+ * хоосон. 2026-11-30-нд үйлдвэрлэл дээр яг ингэж болсон.
+ *
+ * `skipDuplicates` нь давхардлаас хамгаална тул дахин хадгалахад
+ * шинэ мөр үүсэхгүй: нэг мэдээг хоёр удаа постлох нь спам.
+ */
+describe("гараар нийтлэх ба сошиал дараалал", () => {
+  const D = "2026-11-27";
+  const made: string[] = [];
+
+  afterAll(async () => {
+    await prisma.socialPost.deleteMany({ where: { postId: { in: made } } });
+    await prisma.newsPost.deleteMany({ where: { id: { in: made } } });
+  });
+
+  async function publishWithChannels(title: string, channels: string[]) {
+    const r = await caller("SUPER").studioNews.save({ title, date: D, channels });
+    made.push(r.id);
+    await caller("SUPER").studioNews.save({
+      id: r.id,
+      title,
+      date: D,
+      channels,
+      status: "PUBLISHED",
+    });
+    return r.id;
+  }
+
+  const queued = (id: string) =>
+    prisma.socialPost.findMany({ where: { postId: id }, select: { channel: true } });
+
+  it("сонгосон суваг бүрт мөр үүснэ", async () => {
+    const id = await publishWithChannels(`Сошиал ${sfx}`, ["Telegram", "Facebook"]);
+    const rows = await queued(id);
+    expect(rows.map((r) => r.channel).sort()).toEqual(["facebook", "telegram"]);
+  });
+
+  it("«Сайт» нь сошиал суваг БИШ — мөр үүсгэхгүй", async () => {
+    const id = await publishWithChannels(`Зөвхөн сайт ${sfx}`, ["Сайт"]);
+    expect(await queued(id)).toHaveLength(0);
+  });
+
+  it("дахин хадгалахад давхар мөр үүсэхгүй", async () => {
+    const title = `Давхардахгүй ${sfx}`;
+    const id = await publishWithChannels(title, ["Telegram"]);
+    await caller("SUPER").studioNews.save({
+      id,
+      title,
+      date: D,
+      channels: ["Telegram"],
+      status: "PUBLISHED",
+    });
+    expect(await queued(id)).toHaveLength(1);
+  });
+
+  it("ноорог хэвээр бол дараалалд орохгүй", async () => {
+    const r = await caller("SUPER").studioNews.save({
+      title: `Ноорог хэвээр ${sfx}`,
+      date: D,
+      channels: ["Telegram"],
+    });
+    made.push(r.id);
+    expect(await queued(r.id)).toHaveLength(0);
+  });
+});

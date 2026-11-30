@@ -128,6 +128,7 @@ export type TeamMember = {
   userId: string;
   name: string | null;
   email: string;
+  image: string | null;
   role: NewsRole;
   active: boolean;
   /** Сүүлийн 30 хоногийн үйлдлийн тоо */
@@ -148,7 +149,7 @@ export async function studioTeam(tenantId: string): Promise<TeamMember[]> {
   const [users, activity] = await Promise.all([
     prisma.user.findMany({
       where: { id: { in: ids } },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, image: true },
     }),
     db.newsActivity.groupBy({
       by: ["userId"],
@@ -163,6 +164,7 @@ export async function studioTeam(tenantId: string): Promise<TeamMember[]> {
       userId: m.userId,
       name: u?.name ?? null,
       email: u?.email ?? "(устсан)",
+      image: u?.image ?? null,
       role: m.role,
       active: m.active,
       actions: activity.find((a) => a.userId === m.userId)?._count._all ?? 0,
@@ -302,4 +304,17 @@ export async function settingsData(tenantId: string): Promise<SettingsData> {
     feed,
     recent,
   };
+}
+
+/**
+ * Нэг хэрэглэгчийн зураг.
+ *
+ * Сешнээс АВАХГҮЙ: NextAuth-ийн токен нь нэвтрэх үед тогтдог тул зураг
+ * солисны дараа ч хуучин утгаа үүрсээр байна. Хүн өөрийн зургаа
+ * тавиад шинэчлэхэд хуучин зураг харагдах нь эвдэрсэн мэт сэтгэгдэл
+ * төрүүлнэ.
+ */
+export async function userAvatar(userId: string): Promise<string | null> {
+  const u = await prisma.user.findFirst({ where: { id: userId }, select: { image: true } });
+  return u?.image ?? null;
 }

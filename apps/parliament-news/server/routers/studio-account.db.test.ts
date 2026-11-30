@@ -336,3 +336,61 @@ describe("studioAdmin.memberCreate — ажилтан нэмэх", () => {
     expect(log?.note ?? "").not.toContain(res.password);
   });
 });
+
+/**
+ * АЖИЛТНЫ ЗУРАГ.
+ *
+ * `User.image` талбар схемд эхнээсээ байсан ч хаана ч хэрэглэгдээгүй:
+ * сэтгүүлч өөрийн зургаа тавих, захирлын зургийг админ тавих зам
+ * байгаагүй. Хоёулаа хэрэгтэй — редакцад шинэ хүн ороход өөрөө
+ * тавина, харин удирдлагын зургийг ихэвчлэн админ оруулдаг.
+ *
+ * Хаяг нь МАНАЙ blob байх ёстой: дурын хаяг зөвшөөрвөл студийн
+ * хэрэглэгч бүр гадны сервер рүү заасан зураг тавьж, уншигчийн IP
+ * цуглуулах боломж нээнэ.
+ */
+describe("ажилтны зураг", () => {
+  const BLOB = "https://x.public.blob.vercel-storage.com/avatar.webp";
+
+  it("өөрийн зургаа тавина", async () => {
+    await caller(targetId, "REPORTER").studioAccount.avatar({ url: BLOB });
+    const u = await prisma.user.findFirst({ where: { id: targetId }, select: { image: true } });
+    expect(u?.image).toBe(BLOB);
+  });
+
+  it("өөрийн зургаа хасна", async () => {
+    await caller(targetId, "REPORTER").studioAccount.avatar({ url: null });
+    const u = await prisma.user.findFirst({ where: { id: targetId }, select: { image: true } });
+    expect(u?.image).toBeNull();
+  });
+
+  it("гадны хаягийг авахгүй", async () => {
+    await expect(
+      caller(targetId, "REPORTER").studioAccount.avatar({ url: "https://evil.example/a.jpg" }),
+    ).rejects.toThrow(/хаяг/i);
+  });
+
+  it("супер админ ӨӨР хүний зургийг тавина", async () => {
+    await caller(superId, "SUPER").studioAdmin.memberAvatar({ userId: targetId, url: BLOB });
+    const u = await prisma.user.findFirst({ where: { id: targetId }, select: { image: true } });
+    expect(u?.image).toBe(BLOB);
+
+    await caller(superId, "SUPER").studioAdmin.memberAvatar({ userId: targetId, url: null });
+  });
+
+  it("супер админ БИШ бол өөр хүнийх рүү хүрэхгүй", async () => {
+    await expect(
+      caller(targetId, "CHIEF").studioAdmin.memberAvatar({ userId: superId, url: BLOB }),
+    ).rejects.toThrow(/супер/i);
+  });
+
+  it("энэ тенантын гишүүн биш хүнд хүрэхгүй", async () => {
+    const outsider = await prisma.user.create({
+      data: { email: `avatar-outsider-${sfx}@parlamentnews.local`, name: "гадны" },
+    });
+    await expect(
+      caller(superId, "SUPER").studioAdmin.memberAvatar({ userId: outsider.id, url: BLOB }),
+    ).rejects.toThrow(/олдсонгүй/i);
+    await prisma.user.delete({ where: { id: outsider.id } });
+  });
+});

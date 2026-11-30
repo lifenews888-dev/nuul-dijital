@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/activity";
 import { generatePassword, passwordProblem } from "@/lib/admin-password.mjs";
 import { adminEmailProblem } from "@/lib/db-guard.mjs";
 import { tenantData } from "@/lib/tenant-db";
+import { safeImageSrc } from "@/lib/images";
 import { SCHEMAS, SETTING_KEYS, putSetting, type SettingKey } from "@/lib/settings";
 import { SEATS, SESSION_STATUSES, safeLink } from "@/lib/live-input";
 
@@ -38,6 +39,28 @@ function requireSuper(ctx: Parameters<typeof ctxActor>[0]) {
 }
 
 const rowId = z.string().min(1);
+
+/**
+ * Зургийн хаяг нь МАНАЙ blob байх ёстой.
+ *
+ * Дурын хаяг зөвшөөрвөл студийн хэрэглэгч бүр гадны сервер рүү заасан
+ * зураг тавьж чадна: тэр сервер нь зургийг үзсэн хүн бүрийн IP-г
+ * цуглуулах, хожим зургийг нь солих боломжтой болно. `safeImageSrc` нь
+ * `lib/image-hosts.js`-ийн нэг эх сурвалжаас шалгана — `next.config.js`
+ * мөн тэндээс уншдаг тул хоёр жагсаалт зөрөх боломжгүй.
+ */
+function avatarOrThrow(url: string | null): string | null {
+  if (url === null) return null;
+  const safe = safeImageSrc(url);
+  if (!safe) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Зургийн хаяг зөвшөөрөгдөөгүй — студиэс байршуулсан зураг л болно.",
+    });
+  }
+  return safe;
+}
+
 
 export const studioAdminRouter = router({
   /* ─────────────── Нэгдсэн хуралдаан, ШУУД, яаралтай ─────────────── */
@@ -735,5 +758,39 @@ export const studioAdminRouter = router({
       });
 
       return { password, existed: false as const };
+    }),
+
+  /**
+   * ӨӨР хүний зураг. Зөвхөн супер админ.
+   *
+   * Яагаад хэрэгтэй вэ: удирдлагын зургийг ихэвчлэн тэр хүн өөрөө биш,
+   * админ тавьдаг. Өөрийн зургаа тавихыг «Миний бүртгэл» хуудас хийнэ.
+   */
+  memberAvatar: editorialProcedure
+    .input(z.object({ userId: rowId, url: z.string().nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      const actor = requireSuper(ctx);
+      const image = avatarOrThrow(input.url);
+
+      /** `User` нь tenant-аар хязгаарлагддаггүй тул гишүүн эсэхийг ЭНД шалгана. */
+      const member = await ctx.db.tenantMember.findFirst({
+        where: { userId: input.userId },
+        select: { userId: true },
+      });
+      if (!member) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Гишүүн олдсонгүй" });
+      }
+
+      await ctx.db.user.update({ where: { id: input.userId }, data: { image } });
+
+      await logActivity(ctx.db, {
+        tenantId: ctx.tenantId,
+        postId: null,
+        userId: actor.userId,
+        action: "member-avatar",
+        note: `${input.userId} — зураг ${image ? "тавьсан" : "хассан"}`,
+      });
+
+      return { ok: true as const };
     }),
 });

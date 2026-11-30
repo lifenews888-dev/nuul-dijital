@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { revalidatePath } from "next/cache";
-import { router, editorialProcedure, ctxActor } from "@/lib/trpc";
+import { router, editorialProcedure, ctxActor, type Ctx } from "@/lib/trpc";
 import { canAct, canDelete, canCreate, ACTION_STATUS } from "@/lib/permissions";
 import { enqueueSocial } from "@/lib/social-queue";
+import { dispatchSocial } from "@/lib/social-dispatch";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001";
 import { logActivity, NOTE_MAX } from "@/lib/activity";
@@ -40,6 +41,51 @@ const WORKFLOW_ACTIONS = ["submit", "approve", "return", "publish", "unpublish"]
  * `/c/<slug>`, `/tag/<tag>`, `/search` нь `searchParams` уншдаг тул
  * хүсэлт тутам дахин зурагдана — кэш байхгүй, шинэчлэх шаардлагагүй.
  */
+/**
+ * Нийтлэгдсэн мэдээг сошиал дараалалд оруулаад ШУУД илгээхийг оролдоно.
+ *
+ * ЯАГААД ХОЁР ЗАМ ВЭ: `enqueueSocial` нь урьд зөвхөн урсгалын «Нийтлэх»
+ * товчинд дуудагддаг байв. Супер админ төлөвийг ГАРААР «Нийтлэгдсэн»
+ * болгоход дараалалд юу ч ороогүй тул мэдээ ямар ч сувагт хэзээ ч
+ * очихгүй байв — самбар дээр зүгээр л «Хүлээгдэж буй 0» харагдана.
+ *
+ * ЯАГААД ШУУД ИЛГЭЭХ ВЭ: cron нь 10 минут тутам ажилладаг. Мэдээний
+ * сайтад 10 минут нь удаан — чуулганы шийдвэр сошиалд хожуу очно.
+ * Иймд энд нэг удаа оролдоод, амжихгүй бол дараалалд үлдээнэ: cron нь
+ * ХЭВЭЭРЭЭ аюулгүйн тор.
+ *
+ * ХЭЗЭЭ Ч шиднэ гэж найдахгүй: сошиал унах нь нийтлэлийг унагаах ёсгүй.
+ * Мөн редакторыг удаан хүлээлгэхгүйн тулд хугацаагаар таслана.
+ */
+const DISPATCH_TIMEOUT_MS = 3000;
+
+async function queueAndSend(
+  db: NonNullable<Ctx["db"]>,
+  postId: string,
+): Promise<void> {
+  try {
+    const full = await db.newsPost.findFirst({
+      where: { id: postId },
+      select: { id: true, slug: true, title: true, lead: true, channels: true },
+    });
+    if (!full) return;
+
+    const made = await enqueueSocial(db, full, SITE_URL);
+    if (made === 0) return;
+
+    /*
+     * Хугацаа дуусахад алдаа биш: мөр нь дараалалд хэвээр үлдэж,
+     * дараагийн cron түүнийг авна.
+     */
+    await Promise.race([
+      dispatchSocial(),
+      new Promise((resolve) => setTimeout(resolve, DISPATCH_TIMEOUT_MS)),
+    ]);
+  } catch (e) {
+    console.error("social: дараалал/илгээлт —", e);
+  }
+}
+
 function revalidatePublic(slug: string): void {
   revalidatePath("/");
   revalidatePath(`/news/${slug}`);
@@ -345,6 +391,15 @@ export const studioNewsRouter = router({
       revalidatePublic(slug || existing?.slug || "");
     }
 
+    /*
+     * Гараар «Нийтлэгдсэн» болгох нь урсгалын «Нийтлэх»-тэй ижил үр
+     * дагавартай байх ёстой. Давхардлаас `skipDuplicates` хамгаална
+     * тул дахин хадгалахад шинэ мөр үүсэхгүй.
+     */
+    if (data.status === "PUBLISHED") {
+      await queueAndSend(ctx.db, id);
+    }
+
     /**
      * ШИНЭ `updatedAt`-ийг буцаана — форм түүгээр өөрийн тэмдгээ
      * шинэчилнэ. Үгүй бол нэг хуудас ачаалалтад зөвхөн нэг удаа
@@ -462,16 +517,7 @@ export const studioNewsRouter = router({
        * бүтэлгүй болсон ч нийтлэл амжилттай хэвээр.
        */
       if (input.action === "publish") {
-        try {
-          /** `post` нь эрхийн шалгалтад хэрэгтэйг л агуулна; бүтнээр нь авна. */
-          const full = await ctx.db.newsPost.findFirst({
-            where: { id: post.id },
-            select: { id: true, slug: true, title: true, lead: true, channels: true },
-          });
-          if (full) await enqueueSocial(ctx.db, full, SITE_URL);
-        } catch (e) {
-          console.error("social: дараалалд оруулж чадсангүй —", e);
-        }
+        await queueAndSend(ctx.db, post.id);
       }
 
       return { status };
