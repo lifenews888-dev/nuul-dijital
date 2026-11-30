@@ -111,6 +111,21 @@ if (!sameDatabase(url, direct)) {
   );
 }
 
+/*
+ * Үрийн шаардлагыг ХОЛБОГДОХООС ӨМНӨ шалгана. `seed.ts` нь ADMIN_EMAIL
+ * байхгүй бол шиддэг боловч тэр нь клиент үүссэний дараа болдог —
+ * алдааны мессеж нь Prisma-ийн хог дунд алдагдана.
+ */
+if (action === "seed" && !prod.ADMIN_EMAIL) {
+  die(
+    `${PROD_ENV} дотор ADMIN_EMAIL алга.\n\n` +
+      "  ADMIN_EMAIL=admin@parlamentnews.mn\n" +
+      "  ADMIN_PASSWORD=…          (сонголттой)\n\n" +
+      "ADMIN_PASSWORD өгвөл үр нь нууц үгийг ХЭВЛЭХГҮЙ. Өгөхгүй бол\n" +
+      "санамсаргүй нууц үг үүсгээд терминалд НЭГ удаа хэвлэнэ.",
+  );
+}
+
 console.log("Зорилт:");
 console.log(`  хост   ${target.host}`);
 console.log(`  сан    ${target.database}`);
@@ -126,7 +141,12 @@ if (!confirmed) {
   die(`«${action}» нь энэ санг ӨӨРЧИЛНӨ. Зөвшөөрөхдөө --yes нэмнэ.`);
 }
 
-const env = { ...process.env, NEWS_DATABASE_URL: url, NEWS_DIRECT_URL: direct };
+/*
+ * Файлын БҮХ түлхүүрийг дамжуулна, зөвхөн хоёр URL-ыг биш: `seed.ts` нь
+ * `ADMIN_EMAIL` (заавал) ба `ADMIN_PASSWORD` (сонголттой) уншдаг.
+ * Зөвхөн URL дамжуулбал үр нь алсын санд холбогдсоны ДАРАА л унана.
+ */
+const env = { ...process.env, ...prod, NEWS_DATABASE_URL: url, NEWS_DIRECT_URL: direct };
 
 /*
  * `--skip-generate`: `db push` нь дараа нь Prisma Client-ийг ДАХИН
