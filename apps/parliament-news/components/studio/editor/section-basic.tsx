@@ -2,7 +2,7 @@
 
 import { Field, Section, inputClass } from "./field";
 import { RichEditor } from "./rich-editor";
-import { autoFix } from "../../../lib/autofix";
+import { autoFixWithin } from "../../../lib/autofix-within";
 import { LIMITS } from "../../../lib/studio-post-input";
 import type { EditorState, EditorAction } from "../../../lib/editor-state";
 
@@ -115,7 +115,7 @@ export function SectionBasic({
           value={state.lead}
           maxLength={LIMITS.lead}
           onChange={(e) => set("lead", e.target.value)}
-          onBlur={(e) => autoFormat && set("lead", autoFix(e.target.value))}
+          onBlur={(e) => autoFormat && set("lead", autoFixWithin(e.target.value, LIMITS.lead))}
           placeholder="1–2 өгүүлбэр"
         />
       </Field>

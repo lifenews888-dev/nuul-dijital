@@ -11,7 +11,7 @@ import {
   type ShelfMetrics,
 } from "../../lib/shelf-geometry";
 import { dotTarget, dotStep, nearestIndex, shortestStep } from "../../lib/timeline";
-import { wheelStep, clickAction, dragMoved } from "../../lib/shelf-input";
+import { wheelStep, clickAction, dragMoved, ringSlots } from "../../lib/shelf-input";
 import { ShelfCaption } from "./shelf-caption";
 import type { ShelfBook } from "../shelf-model";
 
@@ -88,11 +88,11 @@ export function Shelf3D({ books }: { books: ShelfBook[] }) {
 
   const count = books.length;
   /**
-   * Нэг мэдээтэй үед хуулбар хийхгүй: 3 хуулбар байвал ижил ном гурав
-   * харагдаж, тойрог нь өөр дээрээ эргэлдэнэ. `relIndex` нь total ≤ 1 үед
-   * үргэлж 0 буцаадаг тул ганц ном төвд нээлттэй зогсоно.
+   * Хуулбарын дүрэм нь `lib/shelf-input.ts`-д — цэвэр функц тул
+   * тесттэй. Товчхондоо: нүдэнд багтахаас цөөн мэдээтэй үед хуулахгүй,
+   * эс бөгөөс ижил гарчиг нэг дэлгэцэнд хэд хэдэн удаа харагдана.
    */
-  const total = count <= 1 ? count : count * COPIES;
+  const total = ringSlots(count, COPIES);
 
   const reduced =
     typeof window !== "undefined" &&

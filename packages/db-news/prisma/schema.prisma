@@ -129,6 +129,13 @@ model NewsPost {
   categoryId  String?
   category    NewsCategory? @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: SetNull)
   subcategory String?      @db.VarChar(40)
+
+  /// Сошиал сүлжээнд явах бичвэр. Хоосон бол гарчиг, товчоос автоматаар
+  /// угсарна (`lib/social.ts`-ийн `composeText`). Сэтгүүлч засвал ЭНЭ
+  /// нь явна — нэг мэдээ сайт дээр, Facebook дээр өөр өнгөтэй байх нь
+  /// ердийн зүйл. 2200 нь Instagram-ийн хязгаар, бүх сувгийн хамгийн
+  /// нарийн нь.
+  socialText  String?      @db.VarChar(2200)
   reporter    String?      @db.VarChar(60)
   sources     String[]
   motif       String       @default("grid")

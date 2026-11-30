@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { wheelStep, clickAction, DRAG_THRESHOLD, dragMoved } from "./shelf-input";
+import { wheelStep, clickAction, DRAG_THRESHOLD, dragMoved, ringSlots, VISIBLE_BOOKS } from "./shelf-input";
 
 /** Тавиурын хэвтээ зурвас: дэлгэцийн дунд */
 const band = { top: 300, bottom: 700 };
@@ -85,5 +85,32 @@ describe("dragMoved", () => {
   it("босгоос их бол чирэлт", () => {
     expect(dragMoved(100, 100 + DRAG_THRESHOLD + 1)).toBe(true);
     expect(dragMoved(100, 100 - DRAG_THRESHOLD - 1)).toBe(true);
+  });
+});
+
+/**
+ * Хоёр мэдээтэй сайт дээр ижил гарчиг гурван удаа харагдаж байв.
+ * Уншигчид сайт эвдэрсэн, эсвэл агуулгаа үржүүлж байгаа мэт санагдана.
+ */
+describe("ringSlots", () => {
+  it("ганц мэдээг хуулахгүй", () => {
+    expect(ringSlots(1, 3)).toBe(1);
+    expect(ringSlots(0, 3)).toBe(0);
+  });
+
+  it("цөөн мэдээг хуулахгүй", () => {
+    expect(ringSlots(2, 3)).toBe(2);
+    expect(ringSlots(3, 3)).toBe(3);
+    expect(ringSlots(6, 3)).toBe(6);
+  });
+
+  it("нүдэнд багтахаас олон бол artifact-ийн хуулбар хэвээр", () => {
+    expect(ringSlots(7, 3)).toBe(21);
+    expect(ringSlots(12, 3)).toBe(36);
+  });
+
+  it("босго дээр үсрэлт нь нэг удаа", () => {
+    expect(ringSlots(VISIBLE_BOOKS - 1, 3)).toBe(VISIBLE_BOOKS - 1);
+    expect(ringSlots(VISIBLE_BOOKS, 3)).toBe(VISIBLE_BOOKS * 3);
   });
 });

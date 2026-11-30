@@ -51,6 +51,8 @@ export type EditorState = {
   billNotes: string[];
 
   channels: string[];
+  /** Сошиал постын бичвэр. Хоосон бол дараалалд орохдоо автоматаар угсарна. */
+  socialText: string;
   featured: boolean;
   story: boolean;
   storyUrl: string;
@@ -95,6 +97,7 @@ export function emptyEditor(today: string): EditorState {
     votesNo: 0,
     billNotes: ["", "", "", "", ""],
     channels: [...DEFAULT_CHANNELS],
+    socialText: "",
     featured: false,
     story: false,
     storyUrl: "",
@@ -164,6 +167,7 @@ export function editorFromPost(post: StudioPostFull): EditorState {
     votesNo: post.bill?.votesNo ?? 0,
     billNotes: billNotesOf(post),
     channels: [...post.channels],
+    socialText: post.socialText ?? "",
     featured: post.featured,
     story: post.story,
     storyUrl: post.storyUrl ?? "",

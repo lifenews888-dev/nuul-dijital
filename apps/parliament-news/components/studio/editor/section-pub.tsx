@@ -1,8 +1,10 @@
 "use client";
+import { composeText } from "../../../lib/social";
+import { LIMITS } from "../../../lib/studio-post-input";
 
 import { useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
-import { Section, inputClass } from "./field";
+import { Section, inputClass, Field } from "./field";
 import { checkUpload } from "../../../lib/upload";
 import { trpcMessage } from "../../../lib/trpc-client";
 import { STATUS_LABELS, STATUS_ORDER } from "../../../lib/studio-status";
@@ -51,6 +53,50 @@ export function SectionPub({
 
   return (
     <Section title="Нийтлэх суваг">
+      {/*
+        СОШИАЛ ПОСТЫН БИЧВЭР. Хоосон бол дараалалд орохдоо гарчиг,
+        товчоос автоматаар угсарна — сэтгүүлч бичих ҮҮРЭГГҮЙ. «Санал
+        болгох» нь яг тэр автомат бичвэрийг талбарт буулгана: хүн
+        хоосон хуудсанаас эхлэхгүй, засаад л болно.
+      */}
+      <Field label="Сошиал постын бичвэр" value={state.socialText} max={LIMITS.socialText}>
+        <textarea
+          className={inputClass}
+          rows={3}
+          maxLength={LIMITS.socialText}
+          value={state.socialText}
+          onChange={(e) => set("socialText", e.target.value)}
+          placeholder="Хоосон бол гарчиг, товчоос автоматаар угсарна."
+        />
+      </Field>
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="h-9 rounded-lg border border-line bg-pan px-3 font-head text-[13px] font-semibold text-ink hover:bg-soft"
+          onClick={() =>
+            set(
+              "socialText",
+              composeText({ title: state.title, lead: state.lead || null, url: "" }).trim(),
+            )
+          }
+        >
+          Санал болгох
+        </button>
+        {state.socialText ? (
+          <button
+            type="button"
+            className="h-9 rounded-lg border border-line bg-pan px-3 font-head text-[13px] font-semibold text-muted hover:bg-soft"
+            onClick={() => set("socialText", "")}
+          >
+            Цэвэрлэх
+          </button>
+        ) : null}
+        <span className="font-head text-[12.5px] text-muted">
+          Холбоосыг систем өөрөө залгана.
+        </span>
+      </div>
+
       <div className="mb-4 flex flex-wrap gap-2">
         {CHANNELS.map((name) => {
           const on = state.channels.includes(name);

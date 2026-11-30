@@ -66,7 +66,14 @@ async function queueAndSend(
   try {
     const full = await db.newsPost.findFirst({
       where: { id: postId },
-      select: { id: true, slug: true, title: true, lead: true, channels: true },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        lead: true,
+        channels: true,
+        socialText: true,
+      },
     });
     if (!full) return;
 
@@ -274,6 +281,7 @@ export const studioNewsRouter = router({
       ...(data.theme !== undefined ? { theme: data.theme } : {}),
       ...(look !== undefined ? { look: look ?? undefined } : {}),
       ...(data.channels !== undefined ? { channels: data.channels } : {}),
+      ...(data.socialText !== undefined ? { socialText: data.socialText || null } : {}),
       ...(data.featured !== undefined ? { featured: data.featured } : {}),
       ...(data.story !== undefined ? { story: data.story } : {}),
       /** Хоосон мөр нь «хас» гэсэн утгатай — `null` болж бичигдэнэ. */

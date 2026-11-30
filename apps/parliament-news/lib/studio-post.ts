@@ -50,6 +50,7 @@ export type StudioPostFull = {
   storyUrl: string | null;
   storyUntil: Date | null;
   publishedAt: Date | null;
+  socialText: string | null;
   /** Сторины сонгосон хугацааг сэргээхэд — `storyUntil - createdAt` */
   createdAt: Date;
   /** Зэрэгцээ засварлалт илрүүлэхэд — формоос буцаж ирнэ */
@@ -88,6 +89,7 @@ export async function studioPost(
       storyUrl: true,
       storyUntil: true,
       publishedAt: true,
+      socialText: true,
       createdAt: true,
       updatedAt: true,
       reviewNote: true,
@@ -134,6 +136,7 @@ export async function studioPost(
     storyUrl: row.storyUrl,
     storyUntil: row.storyUntil,
     publishedAt: row.publishedAt,
+    socialText: row.socialText,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     reviewNote: row.reviewNote,

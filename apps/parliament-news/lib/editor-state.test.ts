@@ -35,6 +35,7 @@ const POST: StudioPostFull = {
   storyUrl: null,
   storyUntil: null,
   publishedAt: null,
+  socialText: null,
   createdAt: new Date("2026-11-20T00:00:00Z"),
   updatedAt: new Date("2026-11-21T10:00:00Z"),
   reviewNote: null,

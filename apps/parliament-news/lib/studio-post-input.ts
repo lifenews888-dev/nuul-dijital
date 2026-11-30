@@ -23,6 +23,8 @@ export const LIMITS = {
   kicker: 40,
   category: 40,
   subcategory: 40,
+  /** Instagram-ийн хязгаар — бүх сувгийн хамгийн нарийн нь */
+  socialText: 2200,
   reporter: 60,
   lead: 300,
   body: 8000,
@@ -54,21 +56,35 @@ const sourceUrl = z
   .max(500)
   .refine((v) => /^https?:\/\/.+/i.test(v), "Эх сурвалж нь http эсвэл https байх ёстой");
 
-const trimmedMax = (max: number) => z.string().trim().max(max);
+/**
+ * Хязгаар давсан талбарыг НЭРЛЭЖ хэлнэ.
+ *
+ * Анхдагч zod-ийн бичиг нь «String must contain at most 300
+ * character(s)» — энэ нь АЛЬ талбар болохыг хэлдэггүй. Мэдээний формд
+ * арван хэдэн талбар байдаг тул редактор юу засахаа мэдэхгүй, зүгээр л
+ * «хадгалагдсангүй» гэж үзнэ. Бодитоор тохиолдсон: товч агуулга нэг
+ * тэмдэгтээр хэтэрсэн тул БҮХ мэдээ хадгалагдаагүй.
+ */
+const trimmedMax = (max: number, label: string) =>
+  z.string().trim().max(max, `${label} ${max} тэмдэгтээс хэтэрлээ`);
 
 export const postInputSchema = z.object({
   id: z.string().min(1).optional(),
 
   // basic
-  title: z.string().trim().min(1, "Гарчиг оруулна уу").max(LIMITS.title),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Гарчиг оруулна уу")
+    .max(LIMITS.title, `Гарчиг ${LIMITS.title} тэмдэгтээс хэтэрлээ`),
   date: dateString,
-  kicker: trimmedMax(LIMITS.kicker).nullable().optional(),
-  lead: trimmedMax(LIMITS.lead).nullable().optional(),
-  body: trimmedMax(LIMITS.body).nullable().optional(),
-  categoryName: trimmedMax(LIMITS.category).nullable().optional(),
-  subcategory: trimmedMax(LIMITS.subcategory).nullable().optional(),
-  reporter: trimmedMax(LIMITS.reporter).nullable().optional(),
-  tags: z.array(trimmedMax(LIMITS.tag).min(1)).max(LIMITS.tags).optional(),
+  kicker: trimmedMax(LIMITS.kicker, "Шошго").nullable().optional(),
+  lead: trimmedMax(LIMITS.lead, "Товч агуулга").nullable().optional(),
+  body: trimmedMax(LIMITS.body, "Дэлгэрэнгүй текст").nullable().optional(),
+  categoryName: trimmedMax(LIMITS.category, "Ангилал").nullable().optional(),
+  subcategory: trimmedMax(LIMITS.subcategory, "Дэд ангилал").nullable().optional(),
+  reporter: trimmedMax(LIMITS.reporter, "Сурвалжлагч").nullable().optional(),
+  tags: z.array(trimmedMax(LIMITS.tag, "Шошго").min(1)).max(LIMITS.tags).optional(),
 
   // src
   sources: z.array(sourceUrl).max(LIMITS.sources).optional(),
@@ -85,12 +101,16 @@ export const postInputSchema = z.object({
   votesYes: z.number().int().min(0).max(1000).optional(),
   votesNo: z.number().int().min(0).max(1000).optional(),
   /** `BillStage.note` нь `@db.VarChar(1500)`, artifact нь `maxlength=1500` */
-  billSteps: z.array(z.object({ note: trimmedMax(1500) })).max(5).optional(),
+  billSteps: z.array(z.object({ note: trimmedMax(1500, "Шатны тайлбар") })).max(5).optional(),
 
   // pub
-  // ТАЙЛБАР: artifact-ийн «Сошиал постын текст» (`f_soc`, 2200) нь ЭНД
-  // БАЙХГҮЙ — `NewsPost`-д тохирох багана алга. Дэлгэрэнгүйг README.
-  channels: z.array(trimmedMax(40).min(1)).max(10).optional(),
+  /**
+   * Сошиал постын бичвэр (artifact-ийн `f_soc`). Хоосон бол дараалалд
+   * орохдоо гарчиг, товчоос автоматаар угсарна — сэтгүүлч бичих
+   * ҮҮРЭГГҮЙ, харин хүсвэл засаж болно.
+   */
+  socialText: trimmedMax(LIMITS.socialText, "Сошиал постын текст").nullable().optional(),
+  channels: z.array(trimmedMax(40, "Суваг").min(1)).max(10).optional(),
   featured: z.boolean().optional(),
   story: z.boolean().optional(),
   /**

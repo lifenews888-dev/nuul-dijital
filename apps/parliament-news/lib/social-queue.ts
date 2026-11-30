@@ -15,17 +15,31 @@ import { absoluteUrl } from "./seo";
  */
 export async function enqueueSocial(
   db: TenantClient,
-  post: { id: string; slug: string; title: string; lead: string | null; channels: string[] },
+  post: {
+    id: string;
+    slug: string;
+    title: string;
+    lead: string | null;
+    channels: string[];
+    /** Сэтгүүлчийн бичсэн бичвэр. Хоосон бол автоматаар угсарна. */
+    socialText?: string | null;
+  },
   siteUrl: string,
 ): Promise<number> {
   const keys = queueableChannels(post.channels);
   if (keys.length === 0) return 0;
 
-  const text = composeText({
-    title: post.title,
-    lead: post.lead,
-    url: absoluteUrl(`/news/${post.slug}`, siteUrl),
-  });
+  /*
+   * Сэтгүүлчийн бичсэн бичвэр нь ДАВУУ. Нэг мэдээ сайт дээр, сошиал
+   * дээр өөр өнгөтэй байх нь ердийн зүйл — гарчиг нь сошиалд хуурай
+   * сонсогдож болно. Бичээгүй бол автоматаар угсарна: сэтгүүлчид
+   * нэмэлт үүрэг үүсэхгүй.
+   */
+  const written = post.socialText?.trim();
+  const url = absoluteUrl(`/news/${post.slug}`, siteUrl);
+  const text = written
+    ? `${written}\n\n${url}`
+    : composeText({ title: post.title, lead: post.lead, url });
 
   const made = await db.socialPost.createMany({
     data: keys.map((channel) => tenantData({ postId: post.id, channel, text })),

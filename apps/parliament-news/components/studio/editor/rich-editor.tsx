@@ -9,7 +9,8 @@ import { upload } from "@vercel/blob/client";
 import { PullQuote, NewsImage, NewsEmbed } from "./rich-nodes";
 import { markupToDoc, docToMarkup, type PmNode } from "../../../lib/rich-markup";
 import { checkUpload } from "../../../lib/upload";
-import { autoFix } from "../../../lib/autofix";
+import { autoFixWithin } from "../../../lib/autofix-within";
+import { LIMITS } from "../../../lib/studio-post-input";
 
 /**
  * МЭДЭЭНИЙ БИЕТ — бичсэн чигээрээ харагдах редактор.
@@ -122,7 +123,7 @@ export function RichEditor({
     onBlur: ({ editor: ed }) => {
       if (!autoFormat) return;
       const markup = docToMarkup(ed.getJSON() as { content?: PmNode[] });
-      const fixed = autoFix(markup);
+      const fixed = autoFixWithin(markup, LIMITS.body);
       if (fixed === markup) return;
       emitted.current = fixed;
       ed.commands.setContent(markupToDoc(fixed), false);
