@@ -13,6 +13,7 @@ import {
 } from "../../../lib/editor-state";
 import { sectionsFor, type Actor, type Section as PermSection } from "../../../lib/permissions";
 import { trpc, trpcMessage } from "../../../lib/trpc-client";
+import { shouldAutosave, AUTOSAVE_DELAY_MS } from "../../../lib/autosave";
 import type { StudioPostFull } from "../../../lib/studio-post";
 import { FlowBar } from "./flow-bar";
 import { SectionBasic } from "./section-basic";
@@ -58,6 +59,7 @@ export function EditorForm({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [autoFormat, setAutoFormat] = useState(true);
+  const [autoSavedAt, setAutoSavedAt] = useState<Date | null>(null);
 
   const dirty = isDirty(saved, state);
 
@@ -126,6 +128,75 @@ export function EditorForm({
       setBusy(false);
     }
   }, [state, post, router]);
+
+  /**
+   * АВТОМАТ ХАДГАЛАЛТ.
+   *
+   * Сэтгүүлч нийтлэл бичиж байгаад хажуугийн цэс дарахад ажил нь
+   * чимээгүй алдагддаг байв. Бичилт зогссоноос хойш хэдэн секундын
+   * дараа ноорог нь өөрөө хадгалагдана.
+   *
+   * Шийдвэрийн дүрэм нь `lib/autosave.ts`-д — цэвэр функц тул тесттэй.
+   * Нийтлэгдсэн мэдээг ОРХИНО: уншигчдад харагдаж байгаа зүйлийг хагас
+   * бичсэн байдлаар нь шинэчлэх ёсгүй.
+   */
+  const may = shouldAutosave({
+    dirty,
+    busy,
+    status: ref.status,
+    hasTitle: state.title.trim().length > 0,
+  });
+
+  useEffect(() => {
+    if (!may) return;
+    const t = setTimeout(() => {
+      void save().then(() => setAutoSavedAt(new Date()));
+    }, AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(t);
+    /* `save` нь `state`-ээс хамаардаг тул бичилт бүрт таймер шинэчлэгдэнэ. */
+  }, [may, save]);
+
+  /**
+   * АППЫН ДОТОРХ ШИЛЖИЛТ.
+   *
+   * `beforeunload` нь таб хаах, гадагш шилжихийг барьдаг ч Next-ийн
+   * дотоод шилжилтийг хөтөч МЭДДЭГГҮЙ: хажуугийн цэс дарахад сэрэмжлүүлэг
+   * ч гарахгүй, хадгалалт ч хийгдэхгүй.
+   *
+   * Иймд холбоос дарахыг барьж аваад: хадгалж болох бол ЭХЛЭЭД хадгалаад
+   * дараа нь шилжинэ; нийтлэгдсэн мэдээнд асууна.
+   */
+  useEffect(() => {
+    if (!dirty) return;
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+
+      const link = (e.target as HTMLElement | null)?.closest("a");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.target === "_blank" || link.hasAttribute("download")) return;
+
+      const href = link.getAttribute("href");
+      if (!href || !href.startsWith("/")) return;
+      if (href === location.pathname) return;
+
+      e.preventDefault();
+
+      if (may) {
+        void save().then(() => router.push(href));
+        return;
+      }
+
+      /*
+       * Нийтлэгдсэн мэдээ: чимээгүй хадгалахгүй тул сонголтыг хүнд
+       * үлдээнэ. Чимээгүй АЛДАХ нь хамгийн муу хувилбар.
+       */
+      if (confirm("Хадгалаагүй өөрчлөлт байна. Орхих уу?")) router.push(href);
+    };
+
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [dirty, may, save, router]);
 
   /**
    * Медиа оруулахын өмнө мэдээ САНД БАЙХ ёстой — `attachMedia` нь `postId`
@@ -248,7 +319,14 @@ export function EditorForm({
             Хадгалаагүй өөрчлөлт байна
           </span>
         ) : post ? (
-          <span className="font-head text-[13px] text-muted">Бүх өөрчлөлт хадгалагдсан</span>
+          <span className="font-head text-[13px] text-muted">
+            {autoSavedAt
+              ? `Автоматаар хадгалсан ${autoSavedAt.getHours().toString().padStart(2, "0")}:${autoSavedAt
+                  .getMinutes()
+                  .toString()
+                  .padStart(2, "0")}`
+              : "Бүх өөрчлөлт хадгалагдсан"}
+          </span>
         ) : null}
       </div>
 
