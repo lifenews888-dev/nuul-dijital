@@ -1037,3 +1037,91 @@ describe("сторины босоо медиа", () => {
     ).rejects.toThrow();
   });
 });
+
+/**
+ * ТӨЛӨВ ↔ `publishedAt` НЬ САЛЖ БОЛОХГҮЙ.
+ *
+ * Нийтийн хаалга нь `{ status: "PUBLISHED", publishedAt: { not: null,
+ * lte: now } }` (`lib/posts.ts`). Иймд хоёрын аль нэг нь нөгөөгүйгээ
+ * үлдвэл мэдээ хоёр ертөнцийн хооронд гацна.
+ *
+ * 2026-11-30, үйлдвэрлэл дээр бодитоор болсон: супер админ редакторын
+ * төлөвийн мөрөөс «Нийтлэгдсэн»-ийг гараар сонгов. `save` нь `status`-ийг
+ * бичсэн ч `publishedAt`-д ХҮРЭЭГҮЙ тул хоосон үлдэв. Студи
+ * «Нийтлэгдсэн» гэж, нүүр хуудас «Мэдээ хараахан алга» гэж харуулав —
+ * хаана ч алдаа гараагүй. `workflow` зам нь зөв тавьдаг байсан тул энэ
+ * нүх зөвхөн ГАРААР төлөв сонгох үед нээгддэг байв.
+ */
+describe("status ↔ publishedAt", () => {
+  const D = "2026-11-27";
+
+  /**
+   * Шинэ мэдээ нь ҮРГЭЛЖ ноорог болж үүснэ (`save`-ийн create зам нь
+   * `status: "DRAFT"` гэж хатуу бичдэг) — энэ нь зөв: нэг дуудлагаар
+   * шууд нийтлэх зам байх ёсгүй. Иймд алдаа гарч байсан бодит урсгал нь
+   * «үүсгээд дараа нь төлөвийг нь гараар солих».
+   */
+  async function makePublished(title: string): Promise<string> {
+    const r = await caller("SUPER").studioNews.save({ title, date: D });
+    await caller("SUPER").studioNews.save({ id: r.id, title, date: D, status: "PUBLISHED" });
+    return r.id;
+  }
+
+  const read = (id: string) =>
+    prisma.newsPost.findFirst({
+      where: { id },
+      select: { status: true, publishedAt: true },
+    });
+
+  it("гараар НИЙТЛЭГДСЭН болгоход publishedAt тавигдана", async () => {
+    const id = await makePublished(`Гараар нийтэлсэн ${sfx}`);
+    const row = await read(id);
+    expect(row?.status).toBe("PUBLISHED");
+    expect(row?.publishedAt).not.toBeNull();
+  });
+
+  it("нийтлэгдсэн мэдээг дахин хадгалахад АНХНЫ хором хэвээр", async () => {
+    const id = await makePublished(`Хоромоо хадгална ${sfx}`);
+    const first = await read(id);
+
+    await caller("SUPER").studioNews.save({
+      id,
+      title: `Хоромоо хадгална ${sfx} — засвар`,
+      date: D,
+      status: "PUBLISHED",
+    });
+
+    const after = await read(id);
+    expect(after?.publishedAt?.toISOString()).toBe(first?.publishedAt?.toISOString());
+  });
+
+  it("гараар НООРОГ болгоход publishedAt цэвэрлэгдэнэ", async () => {
+    const id = await makePublished(`Буцаагаад ноорог ${sfx}`);
+
+    await caller("SUPER").studioNews.save({
+      id,
+      title: `Буцаагаад ноорог ${sfx}`,
+      date: D,
+      status: "DRAFT",
+    });
+
+    const row = await read(id);
+    expect(row?.status).toBe("DRAFT");
+    expect(row?.publishedAt).toBeNull();
+  });
+
+  it("төлөв илгээгээгүй бол publishedAt хөндөгдөхгүй", async () => {
+    const id = await makePublished(`Зөвхөн гарчиг ${sfx}`);
+    const before = await read(id);
+
+    await caller("SUPER").studioNews.save({
+      id,
+      title: `Зөвхөн гарчиг ${sfx} — өөр`,
+      date: D,
+    });
+
+    const after = await read(id);
+    expect(after?.publishedAt).not.toBeNull();
+    expect(after?.publishedAt?.toISOString()).toBe(before?.publishedAt?.toISOString());
+  });
+});

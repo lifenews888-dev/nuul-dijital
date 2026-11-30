@@ -190,6 +190,28 @@ export const studioNewsRouter = router({
         ? storyUntilFrom(data.story, data.storyDays, now)
         : undefined;
 
+    /**
+     * `publishedAt` нь `status`-ийг ДАГАНА — хоёрыг салгаж болохгүй.
+     *
+     * Нийтийн хаалга нь `{ status: "PUBLISHED", publishedAt: { not: null,
+     * lte: now } }` (`lib/posts.ts`). `workflow` зам нь хоёуланг хамт
+     * тавьдаг, харин ЭНЭ зам нь зөвхөн `status`-ийг бичдэг байв. Супер
+     * админ төлөвийг гараар «Нийтлэгдсэн» болгоход мэдээ PUBLISHED болох
+     * атлаа `publishedAt` хоосон үлдэж, студи «Нийтлэгдсэн» гэж, нүүр
+     * хуудас «Мэдээ хараахан алга» гэж харуулдаг байв — хаана ч алдаа
+     * гарахгүй. 2026-11-30-нд үйлдвэрлэл дээр бодитоор тохиолдсон.
+     *
+     * Аль хэдийн нийтлэгдсэн мэдээг дахин хадгалахад АНХНЫ хором хэвээр
+     * үлдэнэ: засвар бүрт хором шинэчлэгдвэл мэдээ жагсаалтын толгой руу
+     * дахин дахин үсэрнэ.
+     */
+    const publishedAt =
+      data.status === undefined
+        ? undefined
+        : data.status === "PUBLISHED"
+          ? (existing?.publishedAt ?? now)
+          : null;
+
     /** `undefined` нь «бүү хөндө», `null` нь «цэвэрлэ» */
     const writable = {
       ...(data.title !== undefined ? { title, slug } : {}),
@@ -212,6 +234,7 @@ export const studioNewsRouter = router({
       ...(data.storyUrl !== undefined ? { storyUrl: data.storyUrl || null } : {}),
       ...(storyUntil !== undefined ? { storyUntil } : {}),
       ...(data.status !== undefined ? { status: data.status } : {}),
+      ...(publishedAt !== undefined ? { publishedAt } : {}),
     };
 
     let id: string;
