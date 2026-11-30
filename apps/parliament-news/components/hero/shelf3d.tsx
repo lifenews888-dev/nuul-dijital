@@ -375,21 +375,77 @@ export function Shelf3D({ books }: { books: ShelfBook[] }) {
    * тавиурын хамгийн ойлгомжтой үйлдлийг үхүүлнэ. Чирэлтийн дараах
    * `click`-ийг мөн энд залгина.
    */
+  /** Төвийн номын хавтасны дөрвөлжин дотор дарсан уу. */
+  const onCentreCover = (x: number, y: number): boolean => {
+    const host = shelfRef.current;
+    if (!host) return false;
+
+    /*
+     * Хамгийн ГОЛД нь байгаа хавтсыг байрлалаар нь олно. Индексээр
+     * хайвал 3D эргэлтийн явцад дэлгэцэн дээрх дараалал нь DOM-ийн
+     * дараалалтай таарахгүй байж болно.
+     */
+    let best: DOMRect | null = null;
+    let bestD = Infinity;
+    const mid = host.getBoundingClientRect().width / 2 + host.getBoundingClientRect().left;
+
+    for (const el of Array.from(host.querySelectorAll<HTMLElement>(".cv"))) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) continue;
+      const d = Math.abs(r.left + r.width / 2 - mid);
+      if (d < bestD) {
+        bestD = d;
+        best = r;
+      }
+    }
+
+    if (!best) return false;
+    return x >= best.left && x <= best.right && y >= best.top && y <= best.bottom;
+  };
+
+  /**
+   * ДАРЛАТ — хавтасны `<a>`-гийн анхдагч үйлдэлд НАЙДАХГҮЙ.
+   *
+   * Хавтас бүр жинхэнэ `<a href>`-тэй (SEO, шинэ цонхонд нээх) боловч
+   * `.shelf` нь чирэлтийн гадарга болж бүх номыг бүрхдэг: бодит хөтөч
+   * дээр `document.elementFromPoint` нь хавтас биш `.shelf`-ийг
+   * буцаадаг. Иймд дарлат холбоос хүртэл хэзээ ч хүрдэггүй байв —
+   * уншигч ном дээр дарахад юу ч болдоггүй.
+   *
+   * Гарын зам (`Enter`) нь аль хэдийн `router.push` хийдэг байсан;
+   * хулганы зам одоо түүнтэй ИЖИЛ болов. Нэг зан төлөв, нэг код.
+   */
   const onClickCapture = (e: React.MouseEvent) => {
     if (swallowRef.current) {
       e.preventDefault();
       e.stopPropagation();
       return;
     }
+
     const tape = (e.target as HTMLElement | null)?.closest("[data-v]");
-    if (!(tape instanceof HTMLElement)) return;
-    const v = Number(tape.dataset.v);
-    if (!Number.isInteger(v)) return;
-    const action = clickAction(relIndex(v, sRef.current, total));
-    if (action.kind === "open") return; // хавтасны холбоос өөрөө аваачна
-    e.preventDefault();
-    e.stopPropagation();
-    tRef.current = Math.round(tRef.current) + action.by;
+
+    if (tape instanceof HTMLElement) {
+      const v = Number(tape.dataset.v);
+      if (Number.isInteger(v)) {
+        const action = clickAction(relIndex(v, sRef.current, total));
+        e.preventDefault();
+        e.stopPropagation();
+        if (action.kind === "open") router.push(books[activeRef.current % count].href);
+        else tRef.current = Math.round(tRef.current) + action.by;
+        return;
+      }
+    }
+
+    /*
+     * Гадаргуу дээр дарсан: ном өөрөө заагчийг хүлээж авдаггүй тул
+     * байрлалаар нь шийднэ. Хоосон зайд дарсныг мэдээ нээх гэж
+     * ойлгохгүй — тавиур өргөн, ном нь түүний багахан хэсэг.
+     */
+    if (onCentreCover(e.clientX, e.clientY)) {
+      e.preventDefault();
+      e.stopPropagation();
+      router.push(books[activeRef.current % count].href);
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {

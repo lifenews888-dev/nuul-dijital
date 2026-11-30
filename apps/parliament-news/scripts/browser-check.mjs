@@ -254,6 +254,49 @@ try {
     await sleep(900);
     return { path: location.pathname };
   })()`));
+  /*
+   * I0 — ХАВТАС ДЭЭР ДАРАХАД МЭДЭЭ НЭЭГДЭНЭ.
+   *
+   * I1 нь «богино чирэлт нээхгүй» гэдгийг л барьдаг байв — СӨРӨГ
+   * шалгуур. Дарлат огт ажиллахгүй болоход тэр нь ногоон хэвээр
+   * үлддэг. 2026-11-30: `.shelf` нь чирэлтийн гадарга болж бүх номыг
+   * бүрхдэг тул хавтасны `<a>` хүртэл дарлат хэзээ ч хүрдэггүй байсныг
+   * уншигч мэдээллээ — хоёр долоо хоног хэн ч анзаараагүй.
+   *
+   * Эерэг шалгуургүй бол «юу ч болдоггүй» нь үргэлж ногоон харагдана.
+   */
+  const openClick = await guard("I0 хавтасны дарлат", () => page.evaluate(`(async () => {
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    scrollTo(0, 0); await sleep(1200);
+
+    const covers = Array.from(document.querySelectorAll(".cv"))
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 10 && r.height > 10);
+    if (covers.length === 0) return { path: location.pathname, reason: "хавтас алга" };
+
+    const mid = innerWidth / 2;
+    covers.sort((a, b) => Math.abs(a.left + a.width / 2 - mid) - Math.abs(b.left + b.width / 2 - mid));
+    const r = covers[0];
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+
+    const opts = { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 };
+    const target = document.elementFromPoint(x, y) ?? document.getElementById("shelf");
+    target.dispatchEvent(new PointerEvent("pointerdown", { ...opts, pointerId: 7 }));
+    target.dispatchEvent(new PointerEvent("pointerup", { ...opts, pointerId: 7 }));
+    target.dispatchEvent(new MouseEvent("click", opts));
+
+    await sleep(1500);
+    return { path: location.pathname, reason: "" };
+  })()`));
+  check(
+    "I0 хавтас дээр дарахад мэдээ нээгдэнэ",
+    openClick != null && openClick.path.startsWith("/news/"),
+    `очсон: ${openClick?.path ?? "гүйцээгүй"}${openClick?.reason ? ` (${openClick.reason})` : ""}`,
+  );
+
+  await page.goto("/");
+
   check("I1 богино чирэлт мэдээг нээхгүй", dragClick != null && dragClick.path === "/", `очсон: ${dragClick?.path ?? "гүйцээгүй"}`);
 
   // I3 — хуудас гүйж эхэлсэн бол дугуй нь тавиурыг хөндөхгүй
