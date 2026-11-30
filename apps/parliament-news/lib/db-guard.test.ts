@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { databaseTarget, assertTestDatabase, sameDatabase } from "./db-guard.mjs";
+import {
+  databaseTarget,
+  assertTestDatabase,
+  sameDatabase,
+  adminEmailProblem,
+} from "./db-guard.mjs";
 
 /**
  * Яагаад энэ хамгаалалт БАЙХ ЁСТОЙ вэ:
@@ -92,5 +97,54 @@ describe("sameDatabase", () => {
   it("аль нэг нь тохируулаагүй бол худал", () => {
     expect(sameDatabase(undefined, SUPABASE)).toBe(false);
     expect(sameDatabase(SUPABASE, undefined)).toBe(false);
+  });
+});
+
+/**
+ * ADMIN_EMAIL нь имэйл, ӨӨР ЮУ Ч БИШ.
+ *
+ * 2026-11-30: `.env.parlamentnews.prod` дотор ADMIN_EMAIL мөрөнд имэйлийн
+ * АРД нууц үг нэг зайгаар залгаж бичигдсэн. `seed.ts` нь мөрийг бүхэлд нь
+ * имэйл гэж үзээд ТЭР ЧИГЭЭР нь хадгалсан тул үйлдвэрлэлийн админ
+ * нэвтэрч чадахгүй болсон — «нууц үг буруу» гэсэн бичиг гарсан ч
+ * бодитоор нь хаяг нь таарахгүй байв. Нууц үг нь мөн өгөгдлийн сангийн
+ * имэйлийн талбарт ил хадгалагдсан.
+ *
+ * Иймд үр суухаас ӨМНӨ хэлбэрийг нь барина.
+ */
+describe("adminEmailProblem", () => {
+  it("жирийн имэйлийг зөвшөөрнө", () => {
+    expect(adminEmailProblem("sumkhuu@parlamentnews.mn")).toBeNull();
+  });
+
+  it("том үсэг, захын хоосон зайг зөвшөөрнө", () => {
+    expect(adminEmailProblem("  Sumkhuu@Parlamentnews.MN  ")).toBeNull();
+  });
+
+  it("тохируулаагүй бол гомдоллоно", () => {
+    expect(adminEmailProblem("")).toMatch(/алга/);
+    expect(adminEmailProblem(undefined)).toMatch(/алга/);
+  });
+
+  it("ДУНДАА хоосон зайтай бол гомдоллоно — нууц үг наалдсан байж мэднэ", () => {
+    const problem = adminEmailProblem("sumkhuu@parlamentnews.mn Nuuts123!");
+    expect(problem).toMatch(/хоосон зай/);
+  });
+
+  it("гомдол нь утгыг нь ДАВТАХГҮЙ — тэр нь нууц үг байж мэднэ", () => {
+    const problem = adminEmailProblem("sumkhuu@parlamentnews.mn Nuuts123!");
+    expect(problem).not.toContain("Nuuts123!");
+  });
+
+  it("@ байхгүй бол гомдоллоно", () => {
+    expect(adminEmailProblem("sumkhuu")).toMatch(/имэйл/);
+  });
+
+  it("домэйнд цэг байхгүй бол гомдоллоно", () => {
+    expect(adminEmailProblem("sumkhuu@localhost")).toMatch(/имэйл/);
+  });
+
+  it("@ нь олон бол гомдоллоно", () => {
+    expect(adminEmailProblem("a@b@parlamentnews.mn")).toMatch(/имэйл/);
   });
 });

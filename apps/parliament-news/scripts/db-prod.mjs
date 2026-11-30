@@ -30,7 +30,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { databaseTarget, sameDatabase } from "../lib/db-guard.mjs";
+import { adminEmailProblem, databaseTarget, sameDatabase } from "../lib/db-guard.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(here, "../../..");
@@ -115,15 +115,23 @@ if (!sameDatabase(url, direct)) {
  * Үрийн шаардлагыг ХОЛБОГДОХООС ӨМНӨ шалгана. `seed.ts` нь ADMIN_EMAIL
  * байхгүй бол шиддэг боловч тэр нь клиент үүссэний дараа болдог —
  * алдааны мессеж нь Prisma-ийн хог дунд алдагдана.
+ *
+ * БАЙГАА эсэхийг биш, ХЭЛБЭРИЙГ нь шалгана. 2026-11-30: энэ мөрөнд
+ * имэйлийн АРД нууц үг нэг зайгаар залгагдсаныг `seed.ts` бүхэлд нь
+ * имэйл гэж үзэж хадгалсан. Үр амжилттай дуусч, админ нэвтэрч
+ * чадахгүй болж, нууц үг нь өгөгдлийн санд ил хэвтсэн.
  */
-if (action === "seed" && !prod.ADMIN_EMAIL) {
-  die(
-    `${PROD_ENV} дотор ADMIN_EMAIL алга.\n\n` +
-      "  ADMIN_EMAIL=admin@parlamentnews.mn\n" +
-      "  ADMIN_PASSWORD=…          (сонголттой)\n\n" +
-      "ADMIN_PASSWORD өгвөл үр нь нууц үгийг ХЭВЛЭХГҮЙ. Өгөхгүй бол\n" +
-      "санамсаргүй нууц үг үүсгээд терминалд НЭГ удаа хэвлэнэ.",
-  );
+if (action === "seed") {
+  const problem = adminEmailProblem(prod.ADMIN_EMAIL);
+  if (problem) {
+    die(
+      `${PROD_ENV}\n${problem}\n\n` +
+        "  ADMIN_EMAIL=admin@parlamentnews.mn\n" +
+        "  ADMIN_PASSWORD=…          (сонголттой)\n\n" +
+        "ADMIN_PASSWORD өгвөл үр нь нууц үгийг ХЭВЛЭХГҮЙ. Өгөхгүй бол\n" +
+        "санамсаргүй нууц үг үүсгээд терминалд НЭГ удаа хэвлэнэ.",
+    );
+  }
 }
 
 console.log("Зорилт:");

@@ -88,3 +88,41 @@ export function sameDatabase(a, b) {
   if (x.kind === "unparseable" || y.kind === "unparseable") return false;
   return x.host === y.host && x.database === y.database;
 }
+
+/**
+ * `ADMIN_EMAIL` нь имэйл мөн үү. Асуудалгүй бол `null`.
+ *
+ * ЯАГААД ХЭРЭГТЭЙ ВЭ: `.env` файлын мөрөнд бүхэл утга нь нэг талбар
+ * гэж үздэг. `ADMIN_EMAIL=hvn@site.mn нууцҮг` гэж бичвэл `seed.ts`
+ * бүх мөрийг имэйл гэж авч, яг тэр чигээр нь хадгална. Үр нь амжилттай
+ * дуусна, админ нь нэвтэрч чадахгүй, нууц үг нь имэйлийн талбарт ил
+ * хэвтэнэ. Хэлбэрийг нь ХОЛБОГДОХООС ӨМНӨ барих нь гурвуулангаас
+ * сэргийлнэ.
+ *
+ * Буцаах бичигт утгыг нь ХЭЗЭЭ Ч оруулахгүй: тэр нь нууц үг байж мэднэ,
+ * алдааны бичиг нь лог руу ордог.
+ *
+ * @param {string | undefined | null} raw
+ * @returns {string | null}
+ */
+export function adminEmailProblem(raw) {
+  const value = (raw ?? "").trim();
+
+  if (!value) return "ADMIN_EMAIL алга.";
+
+  if (/\s/.test(value)) {
+    return (
+      "ADMIN_EMAIL дотор хоосон зай байна. Имэйлийн АРД өөр зүйл — " +
+      "ихэвчлэн нууц үг — залгагдсан байх магадлалтай. Нууц үг нь " +
+      "ТУСДАА ADMIN_PASSWORD мөрөнд орно (эсвэл хоосон орхивол үр нь " +
+      "санамсаргүй нэгийг зохиож терминалд нэг удаа хэвлэнэ)."
+    );
+  }
+
+  const parts = value.split("@");
+  if (parts.length !== 2 || !parts[0] || !parts[1].includes(".") || /^[.]|[.]$/.test(parts[1])) {
+    return "ADMIN_EMAIL нь имэйл хэлбэртэй биш (жишээ: admin@parlamentnews.mn).";
+  }
+
+  return null;
+}
