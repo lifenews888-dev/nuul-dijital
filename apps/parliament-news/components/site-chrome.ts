@@ -91,3 +91,40 @@ export function footerModel(setting: SettingOf<"footer">): FooterModel {
     })),
   };
 }
+
+/**
+ * ТОЛГОЙН ТОХИРГООГ `<html>`-ИЙН ШИНЖ ЧАНАР БОЛГОНО.
+ *
+ * Artifact-ийн CSS нь логоны байрлал, цэсний горимыг ҮНДСЭН элемент дээрх
+ * шинж чанараар удирддаг (`:root[data-logo=center]`, `:root[data-menu=below]`).
+ * `headerModel` нь эдгээр утгыг тооцоолж байсан ч хаана ч тавигддаггүй
+ * байв: редактор «Логоны байрлал: Голд» гэж сонгоод хадгалахад
+ * «Хадгалагдлаа» гэж гарна, сайт дээр юу ч өөрчлөгддөггүй.
+ *
+ * Анхдагчид шинж чанар ТАВИХГҮЙ: CSS нь зүүн байрлал, inline цэсийг
+ * шинж чанаргүй үед зурдаг тул илүүц шинж чанар нь зөвхөн HTML-ийг
+ * бохирдуулна.
+ */
+export type ChromeAttrs = {
+  "data-logo"?: "center";
+  "data-menu"?: "below" | "burger";
+  style?: { [key: string]: string };
+};
+
+export function chromeAttrs(model: HeaderModel): ChromeAttrs {
+  const out: ChromeAttrs = {};
+
+  if (model.align === "center") out["data-logo"] = "center";
+  if (model.menuMode === "below" || model.menuMode === "burger") {
+    out["data-menu"] = model.menuMode;
+  }
+
+  /*
+   * Логоны өндөр нь CSS-ийн хувьсагчаар: `.logo` дээр шууд `style`
+   * тавибал жижиг дэлгэцийн дүрмүүд (`@media` доторх `.logo{height:22px}`)
+   * дарагдаж, утсан дээр лого хэт том болно.
+   */
+  if (model.logoScale > 0) out.style = { "--logo-h": `${model.logoScale}px` };
+
+  return out;
+}

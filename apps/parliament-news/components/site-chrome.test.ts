@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { headerModel, footerModel } from "./site-chrome";
+import { headerModel, footerModel, chromeAttrs, type HeaderModel } from "./site-chrome";
 import type { SettingOf } from "../lib/settings";
 
 const cats = [
@@ -179,5 +179,46 @@ describe("headerModel — цэс", () => {
   it("бүгдийг нуувал ангиллаар эргэнэ — хоосон цэс нь сайтыг түгждэг", () => {
     const m = headerModel(header({ nav: [{ label: "Нэг", href: "/a", show: false }] }), cats2);
     expect(m.items.map((i) => i.label)).toEqual(["Нүүр", "Төсөв"]);
+  });
+});
+
+/**
+ * Редактор «Логоны байрлал: Голд» гэж сонгоод хадгалахад «Хадгалагдлаа»
+ * гэж гарах ч сайт дээр юу ч өөрчлөгддөггүй байв: загвар нь утгыг
+ * тооцоолдог байсан ч `<html>` дээр хэзээ ч тавигддаггүй байсан.
+ */
+describe("chromeAttrs", () => {
+  const model = (over: Partial<HeaderModel>): HeaderModel => ({
+    align: "left",
+    logoScale: 30,
+    tagline: "",
+    menuMode: "inline",
+    items: [],
+    logoLight: "/a.png",
+    logoDark: "/b.png",
+    ...over,
+  });
+
+  it("зүүн байрлал, inline цэсэд шинж чанар алга", () => {
+    const a = chromeAttrs(model({}));
+    expect(a["data-logo"]).toBeUndefined();
+    expect(a["data-menu"]).toBeUndefined();
+  });
+
+  it("голлосон логог тэмдэглэнэ", () => {
+    expect(chromeAttrs(model({ align: "center" }))["data-logo"]).toBe("center");
+  });
+
+  it("цэсний горимуудыг дамжуулна", () => {
+    expect(chromeAttrs(model({ menuMode: "below" }))["data-menu"]).toBe("below");
+    expect(chromeAttrs(model({ menuMode: "burger" }))["data-menu"]).toBe("burger");
+  });
+
+  it("логоны өндрийг CSS хувьсагчаар өгнө", () => {
+    expect(chromeAttrs(model({ logoScale: 38 })).style).toEqual({ "--logo-h": "38px" });
+  });
+
+  it("өндөр тохируулаагүй бол хувьсагч өгөхгүй", () => {
+    expect(chromeAttrs(model({ logoScale: 0 })).style).toBeUndefined();
   });
 });

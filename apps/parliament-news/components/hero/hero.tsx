@@ -31,7 +31,6 @@ export function Hero({
 
       {/* Толгойг layout зурна — artifact-д ч `.top` нь position:fixed, z 58
           тул бүх хуудсанд нэг л удаа байх ёстой. */}
-      <nav className="nav2 lbl" id="nav2" aria-label="Ангилал" />
 
       <MobileStatus live={live ?? null} />
 

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headerSetting } from "../lib/header-setting";
+import { headerModel, chromeAttrs } from "../components/site-chrome";
 import { Inter_Tight, Noto_Serif, PT_Serif } from "next/font/google";
 import "./globals.css";
 
@@ -64,9 +66,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  /*
+   * Логоны байрлал, цэсний горимыг artifact-ийн CSS нь ҮНДСЭН элемент
+   * дээрх шинж чанараар удирддаг. Эдгээрийг тавихгүй бол редакторын
+   * сонголт хадгалагдана ч сайт дээр юу ч өөрчлөгдөхгүй.
+   */
+  const chrome = chromeAttrs(headerModel(await headerSetting(), []));
+
   return (
-    <html lang="mn" className={`${head.variable} ${body.variable} ${title.variable}`}>
+    <html
+      lang="mn"
+      className={`${head.variable} ${body.variable} ${title.variable}`}
+      {...chrome}
+    >
       {/* flex багана: агуулга богино байсан ч хөл нь доод ирмэгт наалдана */}
       <body className="flex min-h-screen flex-col">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />

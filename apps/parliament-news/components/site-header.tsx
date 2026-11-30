@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSiteSetting } from "../lib/settings";
+import { headerSetting } from "../lib/header-setting";
 import { menuCategories } from "../lib/posts";
 import { headerModel } from "./site-chrome";
 import { ThemeButton } from "./theme-button";
@@ -17,7 +17,7 @@ import { ThemeButton } from "./theme-button";
  */
 export async function SiteHeader() {
   const [setting, categories] = await Promise.all([
-    getSiteSetting("header"),
+    headerSetting(),
     menuCategories(),
   ]);
   const model = headerModel(setting, categories);
@@ -53,6 +53,20 @@ export async function SiteHeader() {
           <i />
           <i />
         </button>
+      </nav>
+
+      {/*
+        ЦЭСНИЙ ДООД МӨР. `:root[data-menu=below]` үед л харагдана (CSS).
+        Өмнө нь `hero.tsx` дотор ХООСОН байсан тул «Толгойн доор» горим
+        нь хоосон хар зурвас гаргадаг байв — мөн зөвхөн нүүр хуудсанд.
+        Толгой нь layout-д байдаг тул эндээс бүх хуудсанд хүрнэ.
+      */}
+      <nav className="nav2 lbl" id="nav2" aria-label="Ангилал">
+        {model.items.map((item) => (
+          <Link key={item.href} href={item.href}>
+            {item.label}
+          </Link>
+        ))}
       </nav>
     </header>
   );
