@@ -280,6 +280,7 @@ export const studioNewsRouter = router({
       ...(data.motif !== undefined ? { motif: data.motif } : {}),
       ...(data.theme !== undefined ? { theme: data.theme } : {}),
       ...(look !== undefined ? { look: look ?? undefined } : {}),
+      ...(data.immersive !== undefined ? { immersive: data.immersive } : {}),
       ...(data.channels !== undefined ? { channels: data.channels } : {}),
       ...(data.socialText !== undefined ? { socialText: data.socialText || null } : {}),
       ...(data.featured !== undefined ? { featured: data.featured } : {}),

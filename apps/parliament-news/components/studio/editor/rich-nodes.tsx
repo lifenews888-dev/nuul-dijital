@@ -139,3 +139,64 @@ export const NewsEmbed = Node.create({
     return ReactNodeViewRenderer(EmbedView);
   },
 });
+
+/* ───────────────────────────── дэвсгэр зураг ──────────────────────── */
+
+/**
+ * ОНЦГОЙ НИЙТЛЭЛИЙН ДЭВСГЭР (`[[scene:…]]`).
+ *
+ * Зурагтай ижил атрибуттай ч ТУСДАА зангилаа: редакторт хоёрыг нь
+ * нүдээр ялгах ёстой. Нэг зангилааны «төрөл» атрибут болгож хийвэл
+ * сэтгүүлч аль нь дэвсгэр, аль нь зураг болохыг харахгүй — дараа нь
+ * нийтлэл нь юу ч үзүүлэхгүй болоод л илэрнэ.
+ */
+function SceneView({ node, updateAttributes, selected }: NodeViewProps) {
+  const url = String(node.attrs.url ?? "");
+  const caption = String(node.attrs.caption ?? "");
+
+  return (
+    <NodeViewWrapper
+      className={`pm-scene${selected ? " pm-sel" : ""}`}
+      data-drag-handle
+      contentEditable={false}
+    >
+      <span className="pm-scene-tag">БҮТЭН ДЭЛГЭЦИЙН ДЭВСГЭР</span>
+      <img src={url} alt={caption || "Дэвсгэр зураг"} />
+      <span className="pm-scene-note">
+        Дараах догол мөрүүд энэ зураг дээр уншигдана. Дараагийн дэвсгэр хүртэл.
+      </span>
+      <input
+        className="pm-cap"
+        value={caption}
+        placeholder="Гэрэл зургийн тайлбар (сонголттой)"
+        onChange={(e) => updateAttributes({ caption: e.target.value })}
+      />
+    </NodeViewWrapper>
+  );
+}
+
+export const NewsScene = Node.create({
+  name: "newsScene",
+  group: "block",
+  atom: true,
+  draggable: true,
+
+  addAttributes() {
+    return {
+      url: { default: "" },
+      caption: { default: "" },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: "figure[data-news-scene]" }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["figure", mergeAttributes(HTMLAttributes, { "data-news-scene": "1" })];
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(SceneView);
+  },
+});

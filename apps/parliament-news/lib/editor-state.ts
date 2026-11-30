@@ -43,6 +43,8 @@ export type EditorState = {
   motif: string;
   theme: number;
   look: Record<string, unknown>;
+  /** ОНЦГОЙ НИЙТЛЭЛ — бүтэн дэлгэцийн longform харагдац */
+  immersive: boolean;
 
   billEnabled: boolean;
   billStage: number;
@@ -91,6 +93,7 @@ export function emptyEditor(today: string): EditorState {
     motif: DEFAULT_MOTIF,
     theme: 0,
     look: {},
+    immersive: false,
     billEnabled: false,
     billStage: 0,
     votesYes: 0,
@@ -161,6 +164,7 @@ export function editorFromPost(post: StudioPostFull): EditorState {
     motif: post.motif,
     theme: post.theme,
     look: (post.look as Record<string, unknown>) ?? {},
+    immersive: post.immersive,
     billEnabled: post.bill !== null,
     billStage: post.bill?.stage ?? 0,
     votesYes: post.bill?.votesYes ?? 0,
@@ -221,6 +225,7 @@ export function editorToInput(state: EditorState, allowed?: Section[]): PostInpu
     motif: state.motif,
     theme: state.theme,
     look: state.look,
+    immersive: state.immersive,
     billEnabled: state.billEnabled,
     billStage: state.billStage,
     votesYes: state.votesYes,
@@ -228,6 +233,15 @@ export function editorToInput(state: EditorState, allowed?: Section[]): PostInpu
     /** `BillStage`-д `label` багана БАЙХГҮЙ — зөвхөн `index` ба `note` */
     billSteps: state.billNotes.map((note) => ({ note })),
     channels: state.channels,
+    /*
+     * ЭДГЭЭР ХОЁР нь төлөвт байсан ч ЭНД байгаагүй: сэтгүүлч
+     * сошиалын бичвэрээ бичиж, стори видеогоо байршуулж,
+     * хадгалаад — сервер хоёуланг нь хэзээ ч хараагүй.
+     * `editor-state.test.ts`-ийн дамжуулалтын шалгалт нь
+     * дахин тасрахаас сэргийлнэ.
+     */
+    socialText: state.socialText || null,
+    storyUrl: state.storyUrl,
     featured: state.featured,
     story: state.story,
     storyDays: state.storyDays,

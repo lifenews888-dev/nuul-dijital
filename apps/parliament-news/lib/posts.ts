@@ -111,6 +111,7 @@ export type PostFull = PostListItem & {
   body: string | null;
   sources: string[];
   media: { url: string; caption: string | null }[];
+  immersive: boolean;
 };
 
 /** Ангилалгүй мэдээний хавтсанд бичих нэр */
@@ -151,6 +152,7 @@ function toFull(row: PostRow): PostFull {
     body: row.body,
     sources: row.sources,
     media: row.media,
+    immersive: row.immersive,
   };
 }
 

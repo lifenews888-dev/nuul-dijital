@@ -6,7 +6,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { upload } from "@vercel/blob/client";
-import { PullQuote, NewsImage, NewsEmbed } from "./rich-nodes";
+import { PullQuote, NewsImage, NewsEmbed, NewsScene } from "./rich-nodes";
 import { markupToDoc, docToMarkup, type PmNode } from "../../../lib/rich-markup";
 import { checkUpload } from "../../../lib/upload";
 import { autoFixWithin } from "../../../lib/autofix-within";
@@ -77,6 +77,11 @@ export function RichEditor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  /*
+   * Сонгосон файл ЯМАР зангилаа болох вэ. Хоёр тусдаа `<input>`
+   * хийвэл хоёр тусдаа урсгал, хоёр тусдаа алдааны мөр болно.
+   */
+  const kindRef = useRef<"newsImage" | "newsScene">("newsImage");
 
   /**
    * Сүүлд ӨӨРСДӨӨ гаргасан тэмдэглэгээ. Гаднаас ирсэн `value` үүнтэй
@@ -109,6 +114,7 @@ export function RichEditor({
       }),
       PullQuote,
       NewsImage,
+      NewsScene,
       NewsEmbed,
     ],
     content: markupToDoc(value),
@@ -157,7 +163,7 @@ export function RichEditor({
         editor
           ?.chain()
           .focus()
-          .insertContent({ type: "newsImage", attrs: { url: blob.url, caption: "" } })
+          .insertContent({ type: kindRef.current, attrs: { url: blob.url, caption: "" } })
           .run();
       } catch (e) {
         /** Серверийн бичгийг дамжуулна — тохиргооны дутууг нуухгүй. */
@@ -234,8 +240,25 @@ export function RichEditor({
             Салгах
           </Btn>
         ) : null}
-        <Btn title="Зураг нэмэх" disabled={busy} onClick={() => fileRef.current?.click()}>
+        <Btn
+          title="Зураг нэмэх"
+          disabled={busy}
+          onClick={() => {
+            kindRef.current = "newsImage";
+            fileRef.current?.click();
+          }}
+        >
           {busy ? "Байршуулж…" : "Зураг"}
+        </Btn>
+        <Btn
+          title="Бүтэн дэлгэцийн дэвсгэр — онцгой нийтлэлийн бүлэг эхлүүлнэ"
+          disabled={busy}
+          onClick={() => {
+            kindRef.current = "newsScene";
+            fileRef.current?.click();
+          }}
+        >
+          Дэвсгэр
         </Btn>
         <Btn title="Видео/сошиал шигтгээ" onClick={() => setPrompt({ kind: "embed", value: "https://" })}>
           Шигтгээ

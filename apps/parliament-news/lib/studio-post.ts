@@ -44,6 +44,7 @@ export type StudioPostFull = {
   motif: string;
   theme: number;
   look: unknown;
+  immersive: boolean;
   channels: string[];
   featured: boolean;
   story: boolean;
@@ -83,6 +84,7 @@ export async function studioPost(
       motif: true,
       theme: true,
       look: true,
+      immersive: true,
       channels: true,
       featured: true,
       story: true,
@@ -130,6 +132,7 @@ export async function studioPost(
     motif: row.motif,
     theme: row.theme,
     look: row.look,
+    immersive: row.immersive,
     channels: row.channels,
     featured: row.featured,
     story: row.story,

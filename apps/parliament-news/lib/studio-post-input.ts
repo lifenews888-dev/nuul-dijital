@@ -94,6 +94,14 @@ export const postInputSchema = z.object({
   theme: z.number().int().min(0).max(2).optional(),
   /** `parseLook` нь санд бичихээс өмнө цэвэрлэнэ — энд зөвхөн объект эсэх */
   look: z.unknown().optional(),
+  /**
+   * ОНЦГОЙ НИЙТЛЭЛ — бүтэн дэлгэцийн longform харагдац.
+   *
+   * `look` хэсэгт байгаа нь зориуд: сэтгүүлч өөрийн бичвэрийг
+   * хэрхэн харагдахыг шийднэ. Нийтлэх эрх нь дарга нарт хэвээр
+   * тул онцгой харагдац батлагдалгүй гарахгүй.
+   */
+  immersive: z.boolean().optional(),
 
   // bill
   billEnabled: z.boolean().optional(),
@@ -164,6 +172,7 @@ export const FIELD_SECTION: Record<string, Section> = {
   motif: "look",
   theme: "look",
   look: "look",
+  immersive: "look",
 
   billEnabled: "bill",
   billStage: "bill",
@@ -171,6 +180,7 @@ export const FIELD_SECTION: Record<string, Section> = {
   votesNo: "bill",
   billSteps: "bill",
 
+  socialText: "pub",
   channels: "pub",
   featured: "pub",
   story: "pub",

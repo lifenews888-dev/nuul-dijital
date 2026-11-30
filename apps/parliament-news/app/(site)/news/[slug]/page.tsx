@@ -18,6 +18,7 @@ import { Gallery, type Slide } from "../../../../components/article/gallery";
 import { NextNews } from "../../../../components/article/next-news";
 import { Comments } from "../../../../components/article/comments";
 import { RichBody } from "../../../../components/article/rich-body";
+import { Immersive } from "../../../../components/article/immersive";
 import { AdSlot } from "../../../../components/ads/ad-slot";
 import { banners } from "../../../../lib/banner-data";
 import { getSiteSetting } from "../../../../lib/settings";
@@ -117,6 +118,78 @@ export default async function ArticlePage({ params }: Params) {
   const revised = revisedAt(post.publishedAt, post.updatedAt);
   /** Сонсох нь ЦЭВЭР текст сонсоно — тэмдэглэгээг уншуулах нь утгагүй. */
   const speech = [post.lead, ...paragraphs(post.body)].filter(Boolean).join(" ");
+
+  /*
+   * ОНЦГОЙ НИЙТЛЭЛ. Нэг өгөгдлөөс ХОЁР харагдац: ердийн нийтлэл нь
+   * хоёр нүүрт «дэвтэр», онцгой нь бүтэн дэлгэцийн longform. Шинэ
+   * хаалга БИШ: хаяг нь нэг хэвээр тул хуваалцсан холбоос, хайлтын
+   * индекс, сошиал хүснэгт бүгд хөдлөхгүй.
+   *
+   * Төгсгөлийн хэсэг нь ЯГ ижил бүрэлдэхүүнүүд — хуваалцах, дараагийн
+   * мэдээ, сэтгэгдэл. Онцгой харагдац нь уншигчийг сайтаас хөөх ёсгүй.
+   */
+  if (post.immersive) {
+    return (
+      <Immersive post={post} revised={revised}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: newsArticleJsonLd(post) }}
+        />
+        {post.reporter ? (
+          <p className="dcred">Сурвалжлагч {post.reporter} · Parliament News</p>
+        ) : null}
+
+        {post.tags.length > 0 ? (
+          <div className="dtags">
+            {post.tags.map((tag) => (
+              <Link key={tag} href={`/tag/${encodeURIComponent(tag)}`}>
+                #{tag}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+
+        {post.sources.length > 0 ? (
+          <>
+            <div className="srch3">ЭХ СУРВАЛЖ БА ХОЛБООС</div>
+            <ul className="alk">
+              {post.sources.map((src) => (
+                <li key={src}>
+                  {/^https?:\/\//.test(src) ? (
+                    <a href={src} target="_blank" rel="noopener">
+                      {src.replace(/^https?:\/\//, "").slice(0, 60)} ↗
+                    </a>
+                  ) : (
+                    src
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        <span className="tbar end">
+          <span className="tbl">Хуваалцах</span>
+          <ShareButtons url={url} title={post.title} />
+        </span>
+
+        <AdSlot place="article" items={ads} salesEmail={foot.sales} />
+
+        <span className="nx">
+          <NextNews next={view.next} related={view.related} />
+        </span>
+
+        <span className="cm">
+          <Comments comments={view.comments} />
+        </span>
+
+        <span className="note">
+          Parliament News бол хараат бус хэвлэл мэдээллийн байгууллага бөгөөд УИХ-ын албан
+          ёсны сайт биш.
+        </span>
+      </Immersive>
+    );
+  }
 
   return (
     <article className="artpage">

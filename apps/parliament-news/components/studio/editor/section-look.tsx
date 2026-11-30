@@ -12,6 +12,8 @@ import {
 import { coverInner, palette, parseLook, COVER_W, COVER_H } from "../../../lib/cover";
 import { editorCoverInput, sizePercent, sizeFraction, duoOn } from "../../../lib/editor-cover";
 import type { EditorState, EditorAction } from "../../../lib/editor-state";
+import { parseRich } from "../../../lib/rich-text";
+import { chaptersOf } from "../../../lib/scenes";
 
 /**
  * Дизайн мастер — admin.html-ийн `data-sec="look"` (:634-650).
@@ -49,6 +51,13 @@ export function SectionLook({
       dispatch({ type: "look", key: k, value: v });
     }
   };
+
+  /*
+   * Биетэд ХЭДЭН дэвсгэр байгааг тооцно. Тоог үзүүлэхгүй бол редактор
+   * «Онцгой нийтлэл» гэдгийг асаад, дэвсгэр нэмээгүйгээ мэдэхгүй
+   * нийтэлж, уншигч нь хавтасны зураг дээр бүх текстийг нэг дор харна.
+   */
+  const scenes = chaptersOf(parseRich(state.body)).filter((c) => c.url !== null).length;
 
   return (
     <Section title="Дизайн мастер" hint="номын хавтсыг хүссэнээрээ">
@@ -178,6 +187,44 @@ export function SectionLook({
           ))}
         </select>
       </label>
+
+      {/*
+        ОНЦГОЙ НИЙТЛЭЛ. Дизайн мастерт байгаа нь зориуд: энэ нь хавтасны
+        өнгө шиг ХАРАГДАЦЫН шийдвэр, нийтлэх шийдвэр биш. Нийтлэх эрх
+        дарга нарт хэвээр тул онцгой харагдац батлагдалгүй гарахгүй.
+      */}
+      <div className="mt-5 rounded-lg border border-line bg-inp p-3">
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={state.immersive}
+            onChange={(e) => dispatch({ type: "set", field: "immersive", value: e.target.checked })}
+          />
+          <span>
+            <span className="block font-head text-[13.5px] font-bold text-ink">
+              Онцгой нийтлэл — бүтэн дэлгэцээр
+            </span>
+            <span className="mt-1 block font-head text-[12.5px] leading-relaxed text-muted">
+              Гарчиг дэлгэц дүүрэн гарч, догол мөрүүд гэрэл зураг дээр уншигдана. Нэг хүний
+              хувь заяа, нэг компанийн уналт, хоёр жилийн тэмцэл — өдөр тутмын мэдээнд
+              хэрэглэхгүй.
+            </span>
+          </span>
+        </label>
+
+        {state.immersive ? (
+          <p
+            className={`mt-2.5 font-head text-[12.5px] font-semibold ${
+              scenes > 0 ? "text-ok" : "text-warn"
+            }`}
+          >
+            {scenes > 0
+              ? `Биетэд ${scenes} дэвсгэр зураг — ${scenes} бүлэг болж харагдана.`
+              : "Дэвсгэр зураг нэмээгүй байна. Биетийн редактор дээрх «Дэвсгэр» товчоор нэмнэ — тэр зураг дараах догол мөрүүдийн доор бүтэн дэлгэцээр гарна."}
+          </p>
+        ) : null}
+      </div>
     </Section>
   );
 }

@@ -60,7 +60,15 @@ describe("FIELD_SECTION", () => {
 
   /** Нэг ч талбар хэсэггүй үлдэж болохгүй — үлдвэл чимээгүй шүүгдэнэ */
   it("схемийн талбар бүр хэсэгтэй", () => {
-    const fields = Object.keys(postInputSchema.parse(FULL));
+    /*
+     * СХЕМИЙН ӨӨРӨӨС — тестийн өгөгдлөөс БИШ. `parse(FULL)` нь FULL-д
+     * байгаа түлхүүрүүдийг л буцаадаг тул шинэ талбар нэмээд FULL-ийг
+     * шинэчлэхгүй бол шалгалт нь түүнийг ХАРАХГҮЙ. Яг ингэж `socialText`
+     * нь хүснэгтэд ороогүй хэвээр хоёр хоног явсан: сэтгүүлч сошиал
+     * бичвэрээ бичиж хадгалахад `pickEditable` түүнийг чимээгүй хаяж
+     * байв.
+     */
+    const fields = Object.keys(postInputSchema.shape);
     const exempt = ["id", "expectedUpdatedAt", "status", "date"];
     for (const f of fields) {
       if (exempt.includes(f)) continue;

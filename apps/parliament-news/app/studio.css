@@ -282,3 +282,50 @@
   outline-offset: 3px;
   border-radius: 10px;
 }
+
+/*
+ * ДЭВСГЭР ЗУРАГ редакторт.
+ *
+ * Жирийн зурагнаас НҮДЭЭР ялгарах ёстой: хоёр нь ижил харагдвал
+ * сэтгүүлч аль нь бүтэн дэлгэц болохыг мэдэхгүй. Иймд бүтэн өргөн,
+ * хар хүрээ, шошго.
+ */
+.pm-scene {
+  position: relative;
+  margin: 1.6em 0;
+  padding: 10px;
+  border: 1px solid var(--cob);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cob) 7%, transparent);
+}
+
+.pm-scene img {
+  display: block;
+  width: 100%;
+  /* Бүтэн дэлгэцийн зураг нь өндөр биш ӨРГӨН — тэр хэлбэрээр үзүүлнэ. */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.pm-scene-tag {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--cob);
+  color: #fff;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.pm-scene-note {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+}

@@ -158,6 +158,17 @@ main:has(> .feed) {
 }
 
 /*
+ * ОНЦГОЙ НИЙТЛЭЛ ч толгойн доороос БИШ, хуудасны ДЭЭДЭЭС эхэлнэ.
+ *
+ * 76px-ийн зай үлдвэл бүтэн дэлгэцийн гэрэл зургийн дээр цайвар цаасан
+ * зурвас гарч, толгойн цагаан цэс тэр зурвас дээр уншигдахаа болино.
+ * Нүүр хуудастай ижил шийдэл — толгой нь зургийн дээр хөвнө.
+ */
+main:has(> .imx) {
+  padding-top: 0;
+}
+
+/*
  * Ангиллын сонгогч: artifact-д client талын шүүлтийн `<button>`, энд
  * `/c/<slug>` руу чиглэсэн холбоос. Сонгогч нь элементээр заагдсан цорын
  * ганц газар тул хайрцгийг нь давтана.
@@ -794,13 +805,426 @@ body:not(:has(.shelf)) .top .live {
   opacity: 0.55;
 }
 
-/*
- * ЛОГОНЫ ӨНДӨР нь тохиргооноос ирнэ (`--logo-h`, `<html>` дээр).
+/* ══════════════════════════ ОНЦГОЙ НИЙТЛЭЛ ══════════════════════════
  *
- * `.logo` дээр шууд `style` тавибал жижиг дэлгэцийн дүрмүүд
- * (`@media` доторх `.logo{height:22px}`) дарагдаж, утсан дээр лого хэт
- * том болно. Хувьсагчаар өгвөл тэр дүрмүүд хэвээрээ үйлчилнэ.
+ * Бүтэн дэлгэцийн гэрэл зураг дээр уншигдах longform. `components/
+ * article/immersive.tsx` нь зөвхөн бүтэц гаргана — нөлөө нь бүхэлдээ
+ * ЭНД, CSS дээр. JavaScript БАЙХГҮЙ: «зураг зогсож, текст урсах» нь
+ * `position: sticky`-ийн ердийн ажил.
+ *
+ * ӨНГӨ нь сайтын хувьсагчдаас ХАРААТ БУС: гэрэл зураг дээр цайвар
+ * цаасан дэвсгэр уншигдахгүй. Иймд энэ хуудас үргэлж хар — өдөр, шөнийн
+ * горим хоёуланд. Төгсгөлийн хэсэг (`.imx-end`) л сайтын өнгөнд эргэнэ.
  */
-.top .logo {
-  height: var(--logo-h, 30px);
+.imx {
+  background: #080a10;
+  color: #f4f1ea;
+  /* Хуудасны хэвтээ гүйлгэлтийг хааж, 100svh-ийн хэмжээг тогтворжуулна. */
+  overflow-x: clip;
+}
+
+.imx a {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 3px;
+}
+
+/* ─────────────────────────── дэвсгэр зураг ────────────────────────── */
+
+/*
+ * БҮЛГИЙН ДЭВСГЭР. `sticky` нь бүлгийн ДОТОР зогсдог тул дараагийн
+ * бүлгийн зураг нь өмнөхийг дээрээс даран ирнэ. Нэг ч эвент сонсохгүй.
+ */
+.imx-bg {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  z-index: 0;
+}
+
+.imx-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Зураг хэт цайвар бол текст уншигдахгүй — бага зэрэг дарна. */
+  filter: saturate(0.92) brightness(0.86);
+}
+
+/*
+ * ТЕКСТИЙН ДАВХАРГА. Сөрөг `margin-top` нь түүнийг дэвсгэрийн ДЭЭР
+ * буцаана: ингэснээр хэсгийн өндөр нь текстийн өндөртэй тэнцэж,
+ * хоосон 100svh нэмэгдэхгүй.
+ */
+.imx-over {
+  position: relative;
+  z-index: 1;
+  margin-top: -100svh;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(40px, 14vh, 170px) 0 clamp(36px, 9vh, 130px);
+  background: linear-gradient(
+    180deg,
+    rgba(8, 10, 16, 0) 0%,
+    rgba(8, 10, 16, 0.22) 20%,
+    rgba(8, 10, 16, 0.8) 58%,
+    rgba(8, 10, 16, 0.95) 100%
+  );
+}
+
+/* Зураггүй бүлэг — хоёр зургийн хооронд амрах хэсэг. */
+.imx-plain {
+  padding: clamp(56px, 12vh, 150px) 0;
+  background: #080a10;
+}
+
+/* ───────────────────────────── багана ─────────────────────────────── */
+
+/*
+ * Нэг мөрөнд 60–70 тэмдэгт — хэвлэлийн уншилтын стандарт. Зургийн
+ * дээр бүтэн дэлгэцийн өргөнтэй текст байвал нүд мөр алдана.
+ */
+.imx-col {
+  width: min(640px, 88vw);
+  margin-inline: auto;
+}
+
+/* Том дэлгэцэд багана зүүн тийш — лавлагаа загвар шиг, зураг нь нээлттэй. */
+@media (min-width: 1100px) {
+  .imx-ch .imx-col,
+  .imx-plain .imx-col {
+    margin-left: 12vw;
+    margin-right: auto;
+  }
+}
+
+/* ──────────────────────────── толгой дэлгэц ───────────────────────── */
+
+.imx-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(48px, 10vh, 120px) 20px clamp(72px, 12vh, 150px);
+  overflow: hidden;
+}
+
+/* Толгой дэлгэцийн зураг нь зогсохгүй — энэ хэсэгтэй хамт гүйнэ. */
+.imx-hero .imx-bg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.imx-hero .imx-bg img {
+  filter: saturate(0.9) brightness(0.62);
+}
+
+.imx-hero-in {
+  position: relative;
+  z-index: 1;
+  width: min(900px, 92vw);
+}
+
+.imx-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: clamp(18px, 4vh, 40px);
+  font: 600 11.5px/1 var(--font-head), system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.imx-crumbs a {
+  text-decoration: none;
+}
+
+.imx-crumbs a:hover {
+  text-decoration: underline;
+}
+
+.imx-kick {
+  margin: 0 0 14px;
+  font: 700 12.5px/1 var(--font-head), system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffb27a;
+}
+
+.imx-t1 {
+  margin: 0;
+  font-family: var(--font-title), var(--font-head), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(32px, 6.4vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+}
+
+.imx-lede {
+  margin: clamp(22px, 4.2vh, 46px) auto 0;
+  max-width: 640px;
+  font-family: var(--font-body), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(16.5px, 1.9vw, 23px);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.imx-meta {
+  margin: clamp(20px, 3.4vh, 38px) 0 0;
+  font: 600 12px/1.6 var(--font-head), system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Гүйлгэх сануулга — нимгэн зураас доош урсана. */
+.imx-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1;
+  width: 1px;
+  height: 54px;
+  margin-left: -0.5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.9) 100%);
+  animation: imx-cue 2.2s var(--ease) infinite;
+}
+
+@keyframes imx-cue {
+  0% {
+    transform: scaleY(0.2);
+    transform-origin: top;
+    opacity: 0.2;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
+/* Хөдөлгөөн багасгахыг хүссэн уншигчид нь зүгээр зураас. */
+@media (prefers-reduced-motion: reduce) {
+  .imx-cue {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* ────────────────────────── биетийн элементүүд ────────────────────── */
+
+/*
+ * ЗӨВХӨН бүлгийн доторх догол мөр. `.imx p` гэж бичвэл онцлог нь
+ * `.imx-lede`, `.imx-meta`, `.imx-kick` гурваас өндөр болж, толгой
+ * дэлгэцийн зайг чимээгүй тэглэдэг — гарчиг, товч хоёр наалддаг байв.
+ */
+.imx-over p,
+.imx-plain p {
+  margin: 0 0 1.1em;
+  font-family: var(--font-body), Georgia, serif;
+  font-size: clamp(16.5px, 1.2vw, 19px);
+  line-height: 1.78;
+  /* Задлагч нь догол мөрийн доторх мөр таслалтыг хадгалдаг. */
+  white-space: pre-line;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+}
+
+.imx-over .imx-col > :last-child,
+.imx-plain .imx-col > :last-child,
+.imx-end .imx-col > :last-child {
+  margin-bottom: 0;
+}
+
+.imx-h {
+  margin: 1.8em 0 0.7em;
+  font-family: var(--font-head), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(21px, 2.1vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.6);
+}
+
+.imx-q {
+  margin: 1.4em 0;
+  padding-left: 18px;
+  border-left: 2px solid rgba(255, 255, 255, 0.55);
+  font-style: italic;
+}
+
+/* ОНЦЛОХ ИШЛЭЛ — longform-ийн гол амьсгал. Том, зургийн дээр тод. */
+.imx-pq {
+  margin: 1.7em 0;
+  font-family: var(--font-title), var(--font-head), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(23px, 3vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.6);
+}
+
+.imx-ul {
+  margin: 0 0 1.1em;
+  padding-left: 1.2em;
+  font-family: var(--font-body), Georgia, serif;
+  font-size: clamp(16.5px, 1.2vw, 19px);
+  line-height: 1.72;
+}
+
+.imx-ul li {
+  margin-bottom: 0.4em;
+}
+
+.imx-fig {
+  margin: 1.6em 0;
+}
+
+.imx-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.imx-fig figcaption,
+.imx-cap {
+  margin-top: 10px;
+  font: 500 12px/1.5 var(--font-head), system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Дэвсгэр зургийн тайлбар — бүлгийн төгсгөлд, жижигхэн. */
+.imx-cap {
+  margin-top: 26px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.imx-emb {
+  position: relative;
+  margin: 1.6em 0;
+  width: 100%;
+}
+
+.imx-emb iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ─────────────────────────── төгсгөлийн хэсэг ─────────────────────── */
+
+/*
+ * Хуваалцах, дараагийн мэдээ, сэтгэгдэл нь САЙТЫН өнгөндөө эргэнэ:
+ * тэдгээр нь нийтлэлийн хуудастай ижил бүрэлдэхүүн бөгөөд хар
+ * дэвсгэр дээр өөрсдийн хүрээ, товчнуудаа алддаг.
+ */
+.imx-end {
+  padding: clamp(40px, 8vh, 110px) 0 clamp(56px, 10vh, 130px);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.imx-end a {
+  color: var(--cob);
+  text-decoration-color: currentColor;
+}
+
+.imx-end .imx-col {
+  width: min(760px, 90vw);
+  margin-inline: auto;
+}
+
+@media (min-width: 1100px) {
+  .imx-end .imx-col {
+    margin-left: 12vw;
+    margin-right: auto;
+  }
+}
+
+/*
+ * ТОЛГОЙ ОНЦГОЙ НИЙТЛЭЛ ДЭЭР.
+ *
+ * Толгой нь `position: fixed`, дэвсгэргүй — тавиургүй хуудсанд кобальт
+ * өнгөтэй болдог (`body:not(:has(.shelf)) .top`). Онцгой нийтлэлийн
+ * дэвсгэр нь ҮРГЭЛЖ бараан гэрэл зураг тул тэр дүрэм энд цэсийг
+ * уншигдахааргүй болгоно — яг тавиурын нөхцөл, иймд цагаан.
+ *
+ * Энэ дүрэм нь дээрх дүрмийн ДАРАА байх ёстой: онцлог нь тэнцүү тул
+ * дараалал шийднэ.
+ */
+body:has(.imx) .top {
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/*
+ * ТОЛГОЙН БҮҮДЭГ. Толгой нь дэвсгэргүй, бид гүйлгэх үед дэвсгэр нэмдэг
+ * код БИЧЭЭГҮЙ (`.top.sc` нь artifact-д байгаа ч хэн ч тавьдаггүй).
+ * Иймд цагаан цэс нь нийтлэлийн ТӨГСГӨЛД — цаасан өнгөтэй хэсэгт —
+ * уншигдахаа болино. Зөөлөн хар уналт нь гэрэл зураг дээр ч, цаасан
+ * дэвсгэр дээр ч цэсийг барина.
+ */
+body:has(.imx) .top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.62) 0%, rgba(8, 10, 16, 0) 100%);
+  pointer-events: none;
+}
+
+body:has(.imx) .top .live {
+  color: #fff;
+}
+
+/* Хар дэвсгэр дээр цагаан лого — artifact-ийн тавиурын зан. */
+body:has(.imx) .top .logo.d {
+  display: none !important;
+}
+
+body:has(.imx) .top .logo.w {
+  display: block !important;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45));
+}
+
+/*
+ * ТӨВД БАЙРЛУУЛСАН ЛОГО ЖИЖИГ ДЭЛГЭЦЭД.
+ *
+ * Artifact нь `:root[data-logo=center] .top .brand`-ийг БОЛЗОЛГҮЙ
+ * `position:absolute; left:50%` болгодог. Өргөн дэлгэцэд энэ нь зөв —
+ * цэс нь хоёр талд нь багтана. 430px дээр цэс нь багтдаггүй тул
+ * сэдвийн товч лого дээр гарч, «Parliament» гэдэг таслагдаж байв.
+ *
+ * Жижиг дэлгэцэд урсгалд нь буцаана: лого зүүн талдаа, цэс баруун
+ * талдаа. Тохиргоо нь толгойг эвдэхгүй.
+ */
+@media (max-width: 767px) {
+  :root[data-logo="center"] .top .brand {
+    position: static;
+    transform: none;
+  }
+
+  :root[data-logo="center"] .top {
+    justify-content: space-between;
+  }
 }

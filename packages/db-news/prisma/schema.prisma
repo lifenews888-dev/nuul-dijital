@@ -143,6 +143,11 @@ model NewsPost {
   theme       Int          @default(0)
   featured    Boolean      @default(false)
   story       Boolean      @default(false)
+  /// ОНЦГОЙ НИЙТЛЭЛ. Бүтэн дэлгэцийн гэрэл зураг дээр уншигдах
+  /// longform харагдац. Биетийн `[[scene:…]]` блокууд бүлэг болж
+  /// хуваагдана (`lib/scenes.ts`); тэмдэглэгээ нь ердийн нийтлэлтэй
+  /// нэг тул сэтгүүлч дахин сурах зүйлгүй.
+  immersive   Boolean      @default(false)
   /// Сторины БОСОО медиа (9:16). Байхгүй бол мэдээний зураг,
   /// тэр ч байхгүй бол текстгүй хавтас руу эргэнэ.
   storyUrl   String?

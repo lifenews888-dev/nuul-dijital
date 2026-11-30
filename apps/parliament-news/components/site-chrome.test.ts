@@ -215,7 +215,8 @@ describe("chromeAttrs", () => {
   });
 
   it("логоны өндрийг CSS хувьсагчаар өгнө", () => {
-    expect(chromeAttrs(model({ logoScale: 38 })).style).toEqual({ "--logo-h": "38px" });
+    /** `--lgh` нь ARTIFACT-ийн нэр — шинэ нэр нь түүний дээд хязгаарыг дардаг. */
+    expect(chromeAttrs(model({ logoScale: 38 })).style).toEqual({ "--lgh": "38px" });
   });
 
   it("өндөр тохируулаагүй бол хувьсагч өгөхгүй", () => {

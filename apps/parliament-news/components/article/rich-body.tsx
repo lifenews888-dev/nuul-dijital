@@ -109,6 +109,24 @@ function One({ block }: { block: Block }) {
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       );
+    /*
+     * ДЭВСГЭР ЗУРАГ ердийн нийтлэлд. Онцгой нийтлэлд бүтэн дэлгэцийн
+     * дэвсгэр болдог блок нь энд ЖИРИЙН ЗУРАГ. Нэг тэмдэглэгээ, хоёр
+     * харагдац: редактор нийтлэлийн хэлбэрийг солиход бичвэр хөдлөхгүй,
+     * «онцгой» тугийг унтраасан нийтлэл нь хоосон нүх үлдээхгүй.
+     */
+    case "scene":
+      return (
+        <figure>
+          <img
+            src={optimizedSrc(block.url, 820) ?? block.url}
+            srcSet={optimizedSrcSet(block.url, 820) ?? undefined}
+            alt={block.caption ?? ""}
+            loading="lazy"
+          />
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      );
     case "embed":
       return <Embedded url={block.url} />;
     default:

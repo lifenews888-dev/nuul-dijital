@@ -10,6 +10,7 @@ import {
   type EditorState,
 } from "./editor-state";
 import type { StudioPostFull } from "./studio-post";
+import { postInputSchema } from "./studio-post-input";
 
 const POST: StudioPostFull = {
   id: "p1",
@@ -29,6 +30,7 @@ const POST: StudioPostFull = {
   motif: "hemi",
   theme: 1,
   look: { bg: "#101010" },
+  immersive: false,
   channels: ["Сайт"],
   featured: true,
   story: false,
@@ -274,5 +276,31 @@ describe("сторины хугацаа (I1)", () => {
   it("хугацаа нь өнгөрсөн стори нь сэргэхгүй — тэг хоног", () => {
     const until = new Date(now.getTime() - 10 * 86_400_000);
     expect(storyDaysOf(post({ story: true, storyUntil: until }), now)).toBe(0);
+  });
+});
+
+/*
+ * БҮРЭН ДАМЖУУЛАЛТЫН ШАЛГАЛТ.
+ *
+ * Формд талбар нэмж, `editorToInput`-д нэмэхээ мартах нь ХАМГИЙН ХОРТОЙ
+ * алдаа: редактор бичнэ, урьдчилан харалт нь түүнийг харуулна, «Хадгаллаа»
+ * гэж гарна — гэтэл сервер тэр талбарыг хэзээ ч хараагүй. Алдаа ч, сэрэмж
+ * ч байхгүй тул зөвхөн хожим «яагаад арилчихав?» гэж олддог.
+ *
+ * Яг ингэж `socialText` ба `storyUrl` хоёр алдагдаж байв: сэтгүүлч
+ * сошиалын бичвэрээ бичиж, стори видеогоо байршуулж, хадгалаад — хоёул
+ * хаягдаж байсан.
+ */
+describe("формын талбар бүр серверт хүрнэ", () => {
+  it("схемийн талбар бүр `editorToInput`-ийн гаралтад байна", () => {
+    const out = editorToInput(emptyEditor("2026-11-30")) as Record<string, unknown>;
+
+    /** Утга биш, тэмдэг: шинэ мэдээнд `id`, `status` байхгүй нь ЗӨВ. */
+    const exempt = ["id", "expectedUpdatedAt", "status"];
+
+    for (const field of Object.keys(postInputSchema.shape)) {
+      if (exempt.includes(field)) continue;
+      expect(out, `«${field}» талбар серверт явахгүй`).toHaveProperty(field);
+    }
   });
 });
