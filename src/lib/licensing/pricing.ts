@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { SETTINGS_TAG } from "@/lib/settings";
 import { DEFAULT_PRICING, type LicensePricingSettings } from "@/lib/licensing/price";
 
-export { DEFAULT_PRICING, priceProduct, termLabel, formatMnt, effectiveUsdRate } from "@/lib/licensing/price";
+export { DEFAULT_PRICING, priceProduct, applyProfitFloor, marginFor, termLabel, formatMnt, effectiveUsdRate } from "@/lib/licensing/price";
 export type { LicensePricingSettings, PriceBreakdown, PriceableProduct } from "@/lib/licensing/price";
 
 /**
@@ -25,7 +25,23 @@ export const PRICING_KEYS = {
   marginPct: "licenseMarginPct",
   vatPct: "licenseVatPct",
   roundTo: "licenseRoundTo",
+  vendorMargins: "licenseVendorMargins",
+  bulkSeats: "licenseBulkSeats",
+  bulkMarginPct: "licenseBulkMarginPct",
+  minProfitMnt: "licenseMinProfitMnt",
 } as const;
+
+function parseVendorMargins(raw: string | undefined): Record<string, number> {
+  if (raw == null) return DEFAULT_PRICING.vendorMargins;
+  try {
+    const obj = JSON.parse(raw) as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, v]) => typeof v === "number" && Number.isFinite(v) && v >= 0) as [string, number][]
+    );
+  } catch {
+    return DEFAULT_PRICING.vendorMargins;
+  }
+}
 
 function parse(value: string | undefined, fallback: number, min = 0): number {
   const n = Number.parseFloat(value ?? "");
@@ -45,6 +61,10 @@ export async function readPricingSettings(): Promise<LicensePricingSettings> {
       marginPct: parse(map[PRICING_KEYS.marginPct], DEFAULT_PRICING.marginPct),
       vatPct: parse(map[PRICING_KEYS.vatPct], DEFAULT_PRICING.vatPct),
       roundTo: Math.max(1, parse(map[PRICING_KEYS.roundTo], DEFAULT_PRICING.roundTo, 1)),
+      vendorMargins: parseVendorMargins(map[PRICING_KEYS.vendorMargins]),
+      bulkSeats: parse(map[PRICING_KEYS.bulkSeats], DEFAULT_PRICING.bulkSeats),
+      bulkMarginPct: parse(map[PRICING_KEYS.bulkMarginPct], DEFAULT_PRICING.bulkMarginPct),
+      minProfitMnt: parse(map[PRICING_KEYS.minProfitMnt], DEFAULT_PRICING.minProfitMnt),
     };
   } catch {
     return DEFAULT_PRICING;

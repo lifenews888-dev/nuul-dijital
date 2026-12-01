@@ -64,9 +64,9 @@ function cleanLines(lines: DistributorLine[]): DistributorLine[] {
 }
 
 /** Live preview of the selling price for the distributor's cost lines. */
-export async function previewDistributorQuote(lines: DistributorLine[]): Promise<PricedLine[]> {
+export async function previewDistributorQuote(lines: DistributorLine[], vendorSlug?: string): Promise<PricedLine[]> {
   await requirePermission("leads", "update");
-  return priceDistributorLines(cleanLines(lines));
+  return priceDistributorLines(cleanLines(lines), vendorSlug);
 }
 
 /** Price the enquiry from the distributor's reply and send the quotation. */

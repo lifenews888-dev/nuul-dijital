@@ -10,9 +10,25 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { readPricingSettings } from "@/lib/licensing/pricing";
-import { formatMnt, priceProduct, termLabel } from "@/lib/licensing/price";
+import { formatMnt, marginFor, priceProduct, termLabel } from "@/lib/licensing/price";
 
 export const dynamic = "force-dynamic";
+
+/** Vendors with their own markup field; the rest use the default. */
+const VENDOR_MARGIN_SLUGS: [string, string][] = [
+  ["microsoft", "Microsoft"],
+  ["adobe", "Adobe"],
+  ["autodesk", "Autodesk"],
+  ["kaspersky", "Kaspersky"],
+  ["acronis", "Acronis"],
+  ["veeam", "Veeam"],
+  ["crowdstrike", "CrowdStrike"],
+  ["trendai", "TrendAI"],
+  ["forcepoint", "Forcepoint"],
+  ["jetbrains", "JetBrains"],
+  ["atlassian", "Atlassian"],
+  ["chaos", "Chaos (V-Ray)"],
+];
 
 export default async function AdminLicensesPage() {
   await requireUser();
@@ -20,7 +36,7 @@ export default async function AdminLicensesPage() {
     safe(() => db.softwareProduct.findMany({ orderBy: [{ vendorSlug: "asc" }, { order: "asc" }, { name: "asc" }] }), []),
     readPricingSettings(),
   ]);
-  const unpriced = products.filter((p) => p.active && !priceProduct(p, settings)).length;
+  const unpriced = products.filter((p) => p.active && !priceProduct(p, settings, { vendorSlug: p.vendorSlug })).length;
 
   return (
     <div className="space-y-8">
@@ -52,6 +68,39 @@ export default async function AdminLicensesPage() {
           <Input name="roundTo" type="number" defaultValue={settings.roundTo} />
         </label>
         <Button type="submit" variant="gradient">Хадгалах</Button>
+
+        <div className="sm:col-span-6 border-t border-white/10 pt-4">
+          <div className="mb-2 text-sm font-medium">Үйлдвэрлэгч тус бүрийн ашиг %</div>
+          <p className="mb-3 text-xs text-muted-foreground">
+            Хоосон бол ерөнхий ашиг үйлчилнэ. SKU дээр тусдаа ашиг тавьсан бол тэр нь давамгайлна.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {VENDOR_MARGIN_SLUGS.map(([slug, name]) => (
+              <label key={slug} className="flex flex-col gap-1 text-xs">
+                <span className="text-muted-foreground">{name}</span>
+                <Input name={`vm_${slug}`} type="number" step="0.5" defaultValue={settings.vendorMargins[slug] ?? ""} placeholder={String(settings.marginPct)} />
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="sm:col-span-6 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-3">
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Бөөний ашиг % (тендер, том захиалга)</span>
+            <Input name="bulkMarginPct" type="number" step="0.5" defaultValue={settings.bulkMarginPct} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">…нэг мөрөнд хэдээс дээш лицензэд</span>
+            <Input name="bulkSeats" type="number" defaultValue={settings.bulkSeats} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Нэг үнийн саналын доод ашиг (₮, НӨАТ-гүй)</span>
+            <Input name="minProfitMnt" type="number" step="5000" defaultValue={settings.minProfitMnt} />
+          </label>
+          <p className="text-xs text-muted-foreground sm:col-span-3">
+            Бөөний ашиг ба доод ашиг нь дистрибьюторын үнээр гаргах үнийн саналд үйлчилнэ. Сайт дээр шууд харагдах үнэд зөвхөн
+            үйлдвэрлэгчийн ашиг орно — харуулсан үнэ, төлөх үнэ үргэлж ижил байна.
+          </p>
+        </div>
         {!settings.usdRate && (
           <p className="text-xs text-amber-300 sm:col-span-6">
             USD ханш оруулаагүй тул долларын өртөгтэй SKU-ууд сайт дээр &quot;Үнийн санал авна&quot; гэж харагдана.
@@ -70,7 +119,7 @@ export default async function AdminLicensesPage() {
           )}
           <TableShell head={["SKU", "Бүтээгдэхүүн", "Хугацаа", "Өртөг", "Ашиг", "Сайт дээрх үнэ", "Төлөв", ""]}>
             {products.map((p) => {
-              const price = priceProduct(p, settings);
+              const price = priceProduct(p, settings, { vendorSlug: p.vendorSlug });
               return (
                 <tr key={p.id} className="hover:bg-white/[0.02]">
                   <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{p.sku}</td>
@@ -83,7 +132,7 @@ export default async function AdminLicensesPage() {
                     {p.costPrice != null ? `${p.costPrice.toLocaleString("en-US")} ${p.costCurrency}` : "—"}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {p.priceMntOverride ? "тогтмол" : `${p.marginPct ?? settings.marginPct}%`}
+                    {p.priceMntOverride ? "тогтмол" : `${marginFor(p, settings, { vendorSlug: p.vendorSlug })}%`}
                   </td>
                   <td className="px-4 py-3 font-semibold">{price ? formatMnt(price.unitMnt) : <span className="text-amber-300">—</span>}</td>
                   <td className="px-4 py-3">

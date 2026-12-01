@@ -41,10 +41,10 @@ export function DistributorPriceForm({
   // Re-price as the admin types, debounced.
   useEffect(() => {
     const t = setTimeout(() => {
-      previewDistributorQuote(lines).then(setPriced).catch(() => setPriced([]));
+      previewDistributorQuote(lines, vendor).then(setPriced).catch(() => setPriced([]));
     }, 350);
     return () => clearTimeout(t);
-  }, [lines]);
+  }, [lines, vendor]);
 
   const up = (i: number, patch: Partial<DistributorLine>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));

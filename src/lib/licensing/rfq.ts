@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/site";
 import { getCompanyProfile } from "@/lib/company-profile";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
-import { priceProduct } from "@/lib/licensing/price";
+import { applyProfitFloor, priceProduct } from "@/lib/licensing/price";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
 import { distributorUrl } from "@/lib/licensing/clarify";
 import { guideFor, orgTypeLabel, rfqItems, type RequestedItem } from "@/data/license-guide";
@@ -150,16 +150,29 @@ export type DistributorLine = {
 
 export type PricedLine = DistributorLine & { unitMnt: number | null; amountMnt: number | null };
 
-/** Preview: what each distributor line sells for after FX buffer, margin and VAT. */
-export async function priceDistributorLines(lines: DistributorLine[]): Promise<PricedLine[]> {
+/**
+ * Preview: what each distributor line sells for after FX buffer, markup
+ * (SKU → bulk → vendor → default) and VAT, then lifted to the per-quotation
+ * profit floor.
+ */
+export async function priceDistributorLines(lines: DistributorLine[], vendorSlug?: string): Promise<PricedLine[]> {
   const settings = await readPricingSettings();
-  return lines.map((l) => {
+  const base = lines.map((l) => {
     const p = priceProduct(
       { costPrice: l.cost, costCurrency: l.currency, marginPct: l.marginPct ?? null, priceMntOverride: null },
-      settings
+      settings,
+      { vendorSlug, seats: l.seats }
     );
-    return { ...l, unitMnt: p?.unitMnt ?? null, amountMnt: p ? p.unitMnt * l.seats : null };
+    return { ...l, unitMnt: p?.unitMnt ?? 0, costMnt: p?.costMnt ?? null, ok: p != null };
   });
+  if (base.some((b) => !b.ok)) {
+    return base.map(({ ok, costMnt: _c, ...l }) => ({ ...l, unitMnt: ok ? l.unitMnt : null, amountMnt: ok ? l.unitMnt * l.seats : null }));
+  }
+  return applyProfitFloor(base, settings).map(({ ok: _o, costMnt: _c, ...l }) => ({
+    ...l,
+    unitMnt: l.unitMnt,
+    amountMnt: l.unitMnt * l.seats,
+  }));
 }
 
 function skuFor(vendorSlug: string, name: string, termMonths: number): string {
@@ -185,7 +198,8 @@ export async function quoteFromDistributor(
   if (!q) throw new Error("Хүсэлт олдсонгүй");
   if (!lines.length) throw new Error("Дор хаяж нэг мөр оруулна уу");
 
-  const priced = await priceDistributorLines(lines);
+  const vendorSlugForPrice = opts.vendorSlug || q.vendor?.split(",")[0]?.trim().toLowerCase() || undefined;
+  const priced = await priceDistributorLines(lines, vendorSlugForPrice);
   if (priced.some((l) => l.unitMnt == null)) {
     throw new Error("Зарим мөрийн үнийг бодож чадсангүй — USD ханш тохируулсан эсэхийг шалгана уу");
   }

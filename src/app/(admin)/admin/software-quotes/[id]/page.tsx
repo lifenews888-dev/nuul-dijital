@@ -235,7 +235,7 @@ export default async function SoftwareQuoteDetailPage({
                     <span className="font-medium">{r.edition || r.product}</span> × {r.qty ?? "?"} —{" "}
                     {hits.length ? (
                       hits.map((h) => {
-                        const pr = pricing ? priceProduct(h, pricing) : null;
+                        const pr = pricing ? priceProduct(h, pricing, { vendorSlug: h.vendorSlug }) : null;
                         return (
                           <span key={h.sku} className="mr-2 text-success">
                             {h.sku} {pr ? `${formatLicenseMnt(pr.unitMnt)}/нэгж` : "(үнэгүй)"}

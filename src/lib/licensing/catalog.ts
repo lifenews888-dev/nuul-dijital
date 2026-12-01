@@ -29,7 +29,9 @@ export type LicenseOffer = {
 };
 
 export function toOffer(p: SoftwareProduct, s: LicensePricingSettings): LicenseOffer {
-  const price = priceProduct(p, s);
+  // Vendor markup only: a price shown on the site must be the price charged,
+  // so the bulk rate and the profit floor apply to custom quotations alone.
+  const price = priceProduct(p, s, { vendorSlug: p.vendorSlug });
   return {
     sku: p.sku,
     vendorSlug: p.vendorSlug,

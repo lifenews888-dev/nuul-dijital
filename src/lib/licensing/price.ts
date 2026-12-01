@@ -17,6 +17,18 @@ export type LicensePricingSettings = {
   vatPct: number;
   /** Round the per-seat price up to this many ₮. */
   roundTo: number;
+  /** Markup per vendor slug, in percent — overrides marginPct for that vendor. */
+  vendorMargins: Record<string, number>;
+  /** From this many seats on a line, bulkMarginPct applies instead (0 = off). */
+  bulkSeats: number;
+  bulkMarginPct: number;
+  /**
+   * Least gross profit per quotation, in ₮ before VAT. A one-seat order costs
+   * us the same emails, distributor calls and activation as a fifty-seat one;
+   * when the markup earns less than this, the shortfall is spread over the
+   * lines' unit prices. 0 = off.
+   */
+  minProfitMnt: number;
 };
 
 export const DEFAULT_PRICING: LicensePricingSettings = {
@@ -25,7 +37,29 @@ export const DEFAULT_PRICING: LicensePricingSettings = {
   marginPct: 15,
   vatPct: 10,
   roundTo: 100,
+  vendorMargins: { microsoft: 15, adobe: 18, autodesk: 18, kaspersky: 25 },
+  bulkSeats: 50,
+  bulkMarginPct: 10,
+  minProfitMnt: 50_000,
 };
+
+export type PriceContext = { vendorSlug?: string | null; seats?: number };
+
+/**
+ * Which markup applies: the SKU's own, else the bulk rate for a large line,
+ * else the vendor's, else the default.
+ */
+export function marginFor(
+  p: { marginPct: number | null },
+  s: LicensePricingSettings,
+  ctx: PriceContext = {}
+): number {
+  if (p.marginPct != null) return p.marginPct;
+  if (s.bulkSeats > 0 && s.bulkMarginPct > 0 && (ctx.seats ?? 0) >= s.bulkSeats) return s.bulkMarginPct;
+  const v = ctx.vendorSlug?.toLowerCase();
+  if (v && s.vendorMargins?.[v] != null) return s.vendorMargins[v];
+  return s.marginPct;
+}
 
 export type PriceableProduct = {
   costPrice: number | null;
@@ -40,6 +74,10 @@ export type PriceBreakdown = {
   /** Per seat per term, before VAT. */
   netMnt: number;
   vatMnt: number;
+  /** Our cost per seat in ₮ (null for a fixed-price SKU) — for the profit floor. */
+  costMnt: number | null;
+  /** The markup actually used, in percent. */
+  marginPct: number | null;
 };
 
 /**
@@ -48,14 +86,15 @@ export type PriceBreakdown = {
  */
 export function priceProduct(
   p: PriceableProduct,
-  s: LicensePricingSettings
+  s: LicensePricingSettings,
+  ctx: PriceContext = {}
 ): PriceBreakdown | null {
   const vatRate = s.vatPct / 100;
 
   if (p.priceMntOverride != null && p.priceMntOverride > 0) {
     const unitMnt = Math.round(p.priceMntOverride);
     const netMnt = Math.round(unitMnt / (1 + vatRate));
-    return { unitMnt, netMnt, vatMnt: unitMnt - netMnt };
+    return { unitMnt, netMnt, vatMnt: unitMnt - netMnt, costMnt: null, marginPct: null };
   }
 
   if (p.costPrice == null || p.costPrice <= 0) return null;
@@ -66,11 +105,37 @@ export function priceProduct(
   else if (currency === "USD" && s.usdRate > 0) costMnt = p.costPrice * effectiveUsdRate(s);
   else return null;
 
-  const margin = (p.marginPct ?? s.marginPct) / 100;
-  const gross = costMnt * (1 + margin) * (1 + vatRate);
+  const marginPct = marginFor(p, s, ctx);
+  const gross = costMnt * (1 + marginPct / 100) * (1 + vatRate);
   const unitMnt = Math.ceil(gross / s.roundTo) * s.roundTo;
   const netMnt = Math.round(unitMnt / (1 + vatRate));
-  return { unitMnt, netMnt, vatMnt: unitMnt - netMnt };
+  return { unitMnt, netMnt, vatMnt: unitMnt - netMnt, costMnt, marginPct };
+}
+
+/**
+ * Lift unit prices so the whole quotation earns at least minProfitMnt
+ * (before VAT). The shortfall is shared by line value and rounded up, so
+ * the result is a plain per-seat price with no extra fee line.
+ * Lines with an unknown cost are left alone and not counted.
+ */
+export function applyProfitFloor<T extends { seats: number; unitMnt: number; costMnt: number | null }>(
+  lines: T[],
+  s: LicensePricingSettings
+): T[] {
+  if (!s.minProfitMnt || s.minProfitMnt <= 0) return lines;
+  const vat = 1 + s.vatPct / 100;
+  const known = lines.filter((l) => l.costMnt != null && l.seats > 0);
+  if (!known.length) return lines;
+  const profit = known.reduce((sum, l) => sum + (l.unitMnt / vat - l.costMnt!) * l.seats, 0);
+  const shortfall = s.minProfitMnt - profit;
+  if (shortfall <= 0) return lines;
+  const value = known.reduce((sum, l) => sum + l.unitMnt * l.seats, 0) || 1;
+  return lines.map((l) => {
+    if (l.costMnt == null || l.seats <= 0) return l;
+    const share = (shortfall * vat * (l.unitMnt * l.seats)) / value;
+    const unitMnt = Math.ceil((l.unitMnt + share / l.seats) / s.roundTo) * s.roundTo;
+    return { ...l, unitMnt };
+  });
 }
 
 /** The rate prices are actually built on: official rate plus the FX buffer. */

@@ -278,6 +278,7 @@ export async function saveLicensePricing(formData: FormData) {
   const { PRICING_KEYS } = await import("@/lib/licensing/pricing");
   const { SETTINGS_TAG } = await import("@/lib/settings");
   for (const [field, key] of Object.entries(PRICING_KEYS)) {
+    if (field === "vendorMargins") continue;
     const raw = str(formData, field);
     if (raw === "") continue;
     const n = Number(raw);
@@ -286,6 +287,22 @@ export async function saveLicensePricing(formData: FormData) {
       where: { key },
       update: { value: String(n) },
       create: { key, value: String(n) },
+    });
+  }
+  // Per-vendor markups arrive as vm_<slug>; an empty field drops that vendor
+  // back to the default.
+  const vendorMargins: Record<string, number> = {};
+  for (const [name, value] of formData.entries()) {
+    if (!name.startsWith("vm_")) continue;
+    const n = Number(String(value));
+    if (String(value).trim() !== "" && Number.isFinite(n) && n >= 0) vendorMargins[name.slice(3)] = n;
+  }
+  if ([...formData.keys()].some((k) => k.startsWith("vm_"))) {
+    const value = JSON.stringify(vendorMargins);
+    await db.siteSetting.upsert({
+      where: { key: PRICING_KEYS.vendorMargins },
+      update: { value },
+      create: { key: PRICING_KEYS.vendorMargins, value },
     });
   }
   await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: "Лицензийн үнийн тохиргоо шинэчилсэн" });
