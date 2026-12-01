@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { TrustStrip } from "@/components/software/trust-strip";
+import { getLicenseOffers } from "@/lib/licensing/catalog";
 
 export const metadata = buildMetadata({
   title: "Программ хангамжийн лиценз",
@@ -43,7 +45,7 @@ const BENEFITS = [
 
 const STEPS = [
   ["01", "Хэрэгцээгээ хэлнэ", "Хэдэн хэрэглэгч, ямар программ, ямар хугацаанд."],
-  ["02", "Үнийн санал", "24 цагийн дотор бичгээр албан ёсны санал илгээнэ."],
+  ["02", "Үнийн санал", "Үнэтэй бүтээгдэхүүнд санал шууд үүснэ; бусдад 24 цагийн дотор бичгээр илгээнэ."],
   ["03", "Гэрээ, нэхэмжлэх", "НӨАТ-ын нэхэмжлэх, төгрөгөөр төлбөр."],
   ["04", "Идэвхжүүлэлт", "Лиценз идэвхжиж, ажилтнууд тань ашиглаж эхэлнэ."],
 ];
@@ -60,6 +62,7 @@ export default async function SoftwarePage({
   const stats = catalogueStats({ vendors, categories });
   const groups = vendorsByFocus(vendors);
   const featured = featuredCategories(categories);
+  const priced = (await getLicenseOffers()).filter((o) => o.unitMnt != null);
 
   return (
     <>
@@ -76,9 +79,16 @@ export default async function SoftwarePage({
 
       <section className="container-wide">
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="gradient">
+          {priced.length > 0 && (
+            <Button asChild variant="gradient">
+              <Link href="/software/pricing">
+                Үнийн жагсаалт · шууд захиалах <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant={priced.length > 0 ? "outline" : "gradient"}>
             <Link href="/software/request">
-              Үнийн санал авах <ArrowRight className="size-4" />
+              Үнийн санал авах {priced.length === 0 && <ArrowRight className="size-4" />}
             </Link>
           </Button>
           <Button asChild variant="outline">
@@ -86,11 +96,13 @@ export default async function SoftwarePage({
           </Button>
         </div>
 
+        <TrustStrip className="mt-8" />
+
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             [String(stats.vendors), "үйлдвэрлэгч"],
             [String(stats.categories), "бүтээгдэхүүний ангилал"],
-            ["24 цаг", "үнийн саналын хугацаа"],
+            priced.length > 0 ? [String(priced.length), "шууд үнэтэй бүтээгдэхүүн"] : ["24 цаг", "үнийн саналын хугацаа"],
             ["₮ + НӨАТ", "монгол нэхэмжлэх"],
           ].map(([n, l], i) => (
             <Reveal key={l} delay={(i % 4) * 0.05}>

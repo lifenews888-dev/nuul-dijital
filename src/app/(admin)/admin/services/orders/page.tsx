@@ -25,7 +25,7 @@ const FILTER_STATUSES: (DomainOrderStatus | "ALL")[] = [
   "CANCELLED",
 ];
 
-const FILTER_TYPES: (ServiceType | "ALL")[] = ["ALL", "HOSTING", "EMAIL"];
+const FILTER_TYPES: (ServiceType | "ALL")[] = ["ALL", "HOSTING", "EMAIL", "LICENSE"];
 
 function statusBadgeVariant(status: DomainOrderStatus): "default" | "accent" | "cyan" {
   if (status === "PAID" || status === "FULFILLING") return "accent";
@@ -175,7 +175,7 @@ export default async function AdminServiceOrdersPage({
                 <Badge variant="default">{SERVICE_TYPE_LABELS[o.serviceType]}</Badge>
               </td>
               <td className="px-4 py-3 font-medium">
-                {PLAN_KEY_LABELS[o.planKey] ?? o.planKey}
+                {licenseTitle(o.provisionDetails) ?? PLAN_KEY_LABELS[o.planKey] ?? o.planKey}
               </td>
               <td className="px-4 py-3 text-sm text-muted-foreground">{o.domainName ?? "—"}</td>
               <td className="px-4 py-3">{formatDomainPrice(o.totalAmount)}</td>
@@ -195,4 +195,11 @@ export default async function AdminServiceOrdersPage({
       )}
     </div>
   );
+}
+
+/** A licence order reads as "Product × seats", not as its SKU. */
+function licenseTitle(pd: unknown): string | null {
+  if (!pd || typeof pd !== "object" || Array.isArray(pd)) return null;
+  const lic = (pd as { license?: { productName?: string; seats?: number } }).license;
+  return lic?.productName ? `${lic.productName} × ${lic.seats ?? 1}` : null;
 }

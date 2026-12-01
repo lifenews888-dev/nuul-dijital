@@ -2,6 +2,7 @@ import type { DomainOrder, Payment, Prisma, ServiceOrder } from "@prisma/client"
 import { generateUniqueInvoiceNumber } from "@/lib/billing/invoice-number";
 import { ensureCustomerUser, ensurePersonalOrganization } from "@/lib/organizations";
 import { PLAN_KEY_LABELS, SERVICE_TYPE_LABELS } from "@/lib/services/order-status";
+import { licenseLine, readLicenseDetails } from "@/lib/licensing/orders";
 
 function addMonths(date: Date, months: number): Date {
   const result = new Date(date);
@@ -10,6 +11,8 @@ function addMonths(date: Date, months: number): Date {
 }
 
 function serviceLineDescription(order: ServiceOrder): string {
+  const lic = order.serviceType === "LICENSE" ? readLicenseDetails(order) : null;
+  if (lic) return `Лиценз — ${licenseLine(lic)}`;
   const label = SERVICE_TYPE_LABELS[order.serviceType];
   const plan = PLAN_KEY_LABELS[order.planKey] ?? order.planKey;
   const months = order.billingMonths;
@@ -111,7 +114,8 @@ export async function activateServiceSubscription(
       lineItems: {
         create: {
           description,
-          quantity: order.billingMonths,
+          // A licence order already carries the whole term in unitPrice.
+          quantity: order.serviceType === "LICENSE" ? 1 : order.billingMonths,
           unitPriceMnt: order.unitPrice,
           amountMnt: payment.amount,
           sortOrder: 0,

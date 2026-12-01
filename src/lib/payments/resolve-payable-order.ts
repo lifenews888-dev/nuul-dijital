@@ -1,6 +1,7 @@
 import type { DomainOrder, Payment, ServiceOrder } from "@prisma/client";
 import { db } from "@/lib/db";
 import { SERVICE_TYPE_LABELS } from "@/lib/services/order-status";
+import { licenseLine, readLicenseDetails } from "@/lib/licensing/orders";
 
 export type PayableOrder =
   | {
@@ -41,6 +42,16 @@ export async function resolvePayableOrder(orderId: string): Promise<PayableOrder
 
   if (serviceOrder?.payment) {
     const label = SERVICE_TYPE_LABELS[serviceOrder.serviceType];
+    const lic = serviceOrder.serviceType === "LICENSE" ? readLicenseDetails(serviceOrder) : null;
+    if (lic) {
+      return {
+        kind: "service",
+        order: serviceOrder,
+        payment: serviceOrder.payment,
+        description: `Лиценз ${licenseLine(lic)} (${serviceOrder.orderNumber})`,
+        reference: licenseLine(lic),
+      };
+    }
     const ref = serviceOrder.domainName ?? `${label} ${serviceOrder.planKey}`;
     return {
       kind: "service",

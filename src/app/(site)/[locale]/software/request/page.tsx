@@ -17,9 +17,9 @@ export const metadata = buildMetadata({
 export default async function SoftwareRequestPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vendor?: string; category?: string }>;
+  searchParams: Promise<{ vendor?: string; category?: string; product?: string; seats?: string }>;
 }) {
-  const { vendor, category } = await searchParams;
+  const { vendor, category, product, seats } = await searchParams;
   const { vendors, categories } = await getSoftwareCatalogue();
   const categoryTitle = category ? findCategory(categories, category)?.title : undefined;
 
@@ -37,7 +37,13 @@ export default async function SoftwareRequestPage({
 
       <section className="container-wide pb-24">
         <div className="max-w-2xl rounded-3xl border border-white/10 bg-card p-8 sm:p-10">
-          <SoftwareQuoteForm vendor={vendor} categoryTitle={categoryTitle} vendors={vendors} />
+          <SoftwareQuoteForm
+            vendor={vendor}
+            categoryTitle={categoryTitle}
+            vendors={vendors}
+            product={product?.slice(0, 200)}
+            seats={seats && /^\d{1,6}$/.test(seats) ? Number(seats) : undefined}
+          />
         </div>
       </section>
     </>

@@ -3,14 +3,16 @@ import type { IconKey } from "@/lib/icon-registry";
 /**
  * Software licensing catalogue — 17 manufacturers across 61 product categories.
  *
- * Deliberately free of prices: vendor price lists arrive with the distributor
- * agreement, so every path ends at the quote form rather than at a number we
- * cannot yet honour.
+ * Free of prices on purpose: prices live per SKU in the SoftwareProduct table
+ * (admin → Лицензийн үнэ), derived from the distributor's cost. A vendor with
+ * priced SKUs gets a live configurator; everything else ends at the quote form.
  *
  * Product names are the ones each vendor publishes. For TrendAI, Ideco and
  * Axidian the entries describe the capability areas rather than exact SKUs —
  * reconcile those against the distributor portal once the agreement is signed.
- * Until then no page claims partner status and no vendor logos are used.
+ * Partner claims stay exactly as true as they are: Microsoft AI Cloud Partner
+ * Program membership (approved Dec 2026) and a signed distributor agreement —
+ * see components/software/trust-strip.tsx. Still no vendor logos.
  */
 
 export type VendorFocus = "creative" | "productivity" | "security" | "infrastructure";

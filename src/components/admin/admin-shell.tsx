@@ -33,6 +33,7 @@ import {
   Settings,
   Menu,
   LogOut,
+  BadgeDollarSign,
 } from "lucide-react";
 import { LogoMark } from "@/components/shared/logo";
 import { ROLE_LABELS, visibleSections, type Role } from "@/lib/rbac";
@@ -55,6 +56,7 @@ const NAV: NavItem[] = [
   { href: "/admin/catalogue/services", label: "Үйлчилгээ", icon: Sparkles, section: "content" },
   { href: "/admin/catalogue/software", label: "Программ хангамж", icon: AppWindow, section: "content" },
   { href: "/admin/catalogue/categories", label: "Программын ангилал", icon: Tags, section: "content" },
+  { href: "/admin/catalogue/licenses", label: "Лицензийн үнэ", icon: BadgeDollarSign, section: "content" },
   { href: "/admin/testimonials", label: "Сэтгэгдэл", icon: Quote, section: "testimonials" },
   { href: "/admin/team", label: "Баг", icon: UserCog, section: "team" },
   { href: "/admin/faqs", label: "FAQ", icon: HelpCircle, section: "faqs" },

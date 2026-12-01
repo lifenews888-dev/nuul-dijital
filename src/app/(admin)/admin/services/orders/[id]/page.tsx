@@ -90,7 +90,10 @@ export default async function AdminServiceOrderDetailPage({
             <Badge variant="default">{SERVICE_TYPE_LABELS[order.serviceType]}</Badge>
           </div>
           <p className="mt-1 text-lg font-semibold">
-            {PLAN_KEY_LABELS[order.planKey] ?? order.planKey}
+            {(() => {
+              const lic = (provisionDetails?.license ?? null) as { productName?: string; seats?: number } | null;
+              return lic?.productName ? `${lic.productName} × ${lic.seats ?? 1}` : (PLAN_KEY_LABELS[order.planKey] ?? order.planKey);
+            })()}
             {order.domainName ? ` · ${order.domainName}` : ""}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">

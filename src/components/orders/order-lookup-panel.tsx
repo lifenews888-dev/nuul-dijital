@@ -225,7 +225,7 @@ export function OrderCard({
   }
 
   const planNs = order.serviceType === "HOSTING" ? "hostingPlans" : "emailPlans";
-  const planName = ts(`${planNs}.${order.planKey}.name`);
+  const planName = order.planLabel ?? ts(`${planNs}.${order.planKey}.name`);
   const title = `${t(`serviceType.${order.serviceType}`)} · ${planName}`;
   const dateLocale = locale === "en" ? "en-US" : "mn-MN";
 

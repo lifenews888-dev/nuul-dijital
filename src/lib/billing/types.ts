@@ -38,6 +38,8 @@ export type PublicSubscriptionSummary = {
   cancelAtPeriodEnd: boolean;
   serviceOrderId: string | null;
   domainName: string | null;
+  /** "Product × seats (term)" for licences; null otherwise. */
+  planLabel: string | null;
 };
 
 export type PublicBillingSummary = {

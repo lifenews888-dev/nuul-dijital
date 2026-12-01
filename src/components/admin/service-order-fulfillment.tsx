@@ -21,7 +21,42 @@ type ProvisionDetails = {
   cpanelUrl?: string;
   cpanelUser?: string;
   mailboxCount?: number;
+  licenseKeys?: string;
+  tenantDomain?: string;
+  licenseNote?: string;
+  license?: {
+    productName?: string;
+    seats?: number;
+    termMonths?: number;
+    unitMnt?: number;
+    regNumber?: string | null;
+  };
 };
+
+/** Activation fields for a licence: what the buyer needs to start using it. */
+function LicenseFields({ details, prefix }: { details: ProvisionDetails; prefix: string }) {
+  return (
+    <div className="grid gap-4">
+      <div className="space-y-2">
+        <Label htmlFor={`${prefix}-tenant`}>Tenant / бүртгэлийн домэйн (Microsoft 365 гэх мэт)</Label>
+        <Input
+          id={`${prefix}-tenant`}
+          name="tenantDomain"
+          defaultValue={details.tenantDomain ?? ""}
+          placeholder="company.onmicrosoft.com"
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${prefix}-keys`}>Лицензийн түлхүүр / идэвхжүүлэх мэдээлэл</Label>
+        <Textarea id={`${prefix}-keys`} name="licenseKeys" rows={3} defaultValue={details.licenseKeys ?? ""} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${prefix}-note`}>Хэрэглэгчид очих тайлбар</Label>
+        <Textarea id={`${prefix}-note`} name="licenseNote" rows={2} defaultValue={details.licenseNote ?? ""} />
+      </div>
+    </div>
+  );
+}
 
 type Props = {
   order: {
@@ -64,11 +99,33 @@ export function ServiceOrderFulfillment({ order, canManage }: Props) {
           <CheckItem done={paymentDone} label="Төлбөр баталгаажсан" />
           <CheckItem
             done={["FULFILLING", "COMPLETED"].includes(order.status)}
-            label={order.serviceType === "HOSTING" ? "Хостинг тохируулж байна" : "Имэйл тохируулж байна"}
+            label={
+              order.serviceType === "HOSTING"
+                ? "Хостинг тохируулж байна"
+                : order.serviceType === "LICENSE"
+                  ? "Дистрибьютороос лиценз захиалсан"
+                  : "Имэйл тохируулж байна"
+            }
           />
           <CheckItem done={provisioned} label="Үйлчилгээ идэвхжсэн" />
           <CheckItem done={provisioned} label="Хэрэглэгчид мэдэгдсэн" />
         </ul>
+        {order.serviceType === "LICENSE" && details.license && (
+          <dl className="mt-5 grid gap-2 border-t border-white/10 pt-4 text-sm sm:grid-cols-2">
+            <div><dt className="text-muted-foreground">Бүтээгдэхүүн</dt><dd>{details.license.productName}</dd></div>
+            <div><dt className="text-muted-foreground">Хэрэглэгчийн тоо</dt><dd>{details.license.seats}</dd></div>
+            <div><dt className="text-muted-foreground">Хугацаа</dt><dd>{details.license.termMonths === 12 ? "1 жил" : `${details.license.termMonths} сар`}</dd></div>
+            <div><dt className="text-muted-foreground">Нэгж үнэ</dt><dd>{details.license.unitMnt?.toLocaleString("mn-MN")}₮</dd></div>
+            {details.license.regNumber && (
+              <div><dt className="text-muted-foreground">ТТД</dt><dd>{details.license.regNumber}</dd></div>
+            )}
+          </dl>
+        )}
+        {order.serviceType === "LICENSE" && (
+          <p className="mt-4 text-xs text-muted-foreground">
+            &quot;Үйлчилгээ идэвхжүүлсэн&quot; дарахад доорх идэвхжүүлэх мэдээлэл хэрэглэгчид автоматаар имэйлээр очно.
+          </p>
+        )}
       </div>
 
       {order.status === "PENDING_PAYMENT" && !order.paymentCompleted && (
@@ -104,7 +161,9 @@ export function ServiceOrderFulfillment({ order, canManage }: Props) {
                 <input type="hidden" name="id" value={order.id} />
                 <input type="hidden" name="status" value={target} />
                 <h3 className="font-semibold">{SERVICE_ORDER_ACTION_LABELS[target]}</h3>
-                {order.serviceType === "HOSTING" ? (
+                {order.serviceType === "LICENSE" ? (
+                  <LicenseFields details={details} prefix="complete" />
+                ) : order.serviceType === "HOSTING" ? (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="cpanelUrl">cPanel URL</Label>
@@ -169,7 +228,9 @@ export function ServiceOrderFulfillment({ order, canManage }: Props) {
       >
         <input type="hidden" name="id" value={order.id} />
         <h2 className="text-lg font-semibold">Админ тэмдэглэл</h2>
-        {order.serviceType === "HOSTING" ? (
+        {order.serviceType === "LICENSE" ? (
+          <LicenseFields details={details} prefix="note" />
+        ) : order.serviceType === "HOSTING" ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="note-cpanel-url">cPanel URL</Label>

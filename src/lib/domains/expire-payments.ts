@@ -113,7 +113,7 @@ export async function expireStalePayments(): Promise<ExpirePaymentsResult> {
       const subject = `Төлбөрийн хугацаа дууссан — ${order.orderNumber}`;
       const html = `
         <h2 style="font-family:sans-serif">Захиалгын хугацаа дууссан</h2>
-        <p style="font-family:sans-serif">Таны ${order.serviceType === "HOSTING" ? "хостинг" : "имэйл"} захиалга (${order.orderNumber}) 24 цагийн дотор төлбөргүй болсон тул цуцлагдлаа.</p>
+        <p style="font-family:sans-serif">Таны ${order.serviceType === "HOSTING" ? "хостинг" : order.serviceType === "LICENSE" ? "лицензийн" : "имэйл"} захиалга (${order.orderNumber}) 24 цагийн дотор төлбөргүй болсон тул цуцлагдлаа.</p>
         <p style="font-family:sans-serif">Дахин захиалах бол nuul.digital руу зочилно уу.</p>`;
 
       await sendEmail({ subject, replyTo: order.customerEmail, html });

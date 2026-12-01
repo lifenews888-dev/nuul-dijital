@@ -181,7 +181,8 @@ export function AppBillingPanel() {
             {subscriptions.map((sub) => {
               const statusKey = SUBSCRIPTION_STATUS_KEYS[sub.status] ?? "statusActive";
               const serviceLabel = SERVICE_TYPE_LABELS[sub.serviceType];
-              const planLabel = PLAN_KEY_LABELS[sub.planKey] ?? sub.planKey;
+              const planLabel = sub.planLabel ?? PLAN_KEY_LABELS[sub.planKey] ?? sub.planKey;
+              const isLicense = sub.serviceType === "LICENSE";
               return (
                 <li
                   key={sub.id}
@@ -196,7 +197,12 @@ export function AppBillingPanel() {
                         <p className="mt-1 text-sm text-muted-foreground">{sub.domainName}</p>
                       )}
                       <p className="mt-2 text-sm text-muted-foreground">
-                        {formatDomainPrice(sub.unitPriceMnt, locale)} / {t("perMonth")}
+                        {formatDomainPrice(sub.unitPriceMnt, locale)} /{" "}
+                        {isLicense
+                          ? sub.billingMonths === 12
+                            ? locale === "en" ? "year" : "жил"
+                            : `${sub.billingMonths} ${locale === "en" ? "mo" : "сар"}`
+                          : t("perMonth")}
                       </p>
                     </div>
                     <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">

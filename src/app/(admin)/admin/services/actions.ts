@@ -51,20 +51,17 @@ export async function updateServiceOrderStatus(formData: FormData) {
       updateData.provisionedBy = { connect: { id: provisionedById } };
     }
 
-    const details: Record<string, string | number> = {};
-    const cpanelUrl = optStr(formData, "cpanelUrl");
-    const cpanelUser = optStr(formData, "cpanelUser");
-    const mailboxCount = optStr(formData, "mailboxCount");
-    if (cpanelUrl) details.cpanelUrl = cpanelUrl;
-    if (cpanelUser) details.cpanelUser = cpanelUser;
-    if (mailboxCount) details.mailboxCount = Number(mailboxCount);
-
-    if (Object.keys(details).length > 0) {
-      updateData.provisionDetails = details as Prisma.InputJsonValue;
-    }
+    const merged = mergeProvisionDetails(order.provisionDetails, formData);
+    if (merged) updateData.provisionDetails = merged;
   }
 
-  await db.serviceOrder.update({ where: { id }, data: updateData });
+  const saved = await db.serviceOrder.update({ where: { id }, data: updateData });
+
+  // A delivered licence is announced to the buyer the moment it is marked
+  // done, with whatever activation details the admin entered.
+  if (nextStatus === "COMPLETED" && saved.serviceType === "LICENSE") {
+    await notifyLicenseDelivered(saved);
+  }
 
   await logActivity({
     action: "UPDATE",
@@ -88,20 +85,16 @@ export async function saveServiceProvisionDetails(formData: FormData) {
   await requirePermission("domains", "update");
   const id = str(formData, "id");
 
-  const cpanelUrl = optStr(formData, "cpanelUrl");
-  const cpanelUser = optStr(formData, "cpanelUser");
-  const mailboxCount = optStr(formData, "mailboxCount");
-  const details: Record<string, string | number> = {};
-  if (cpanelUrl) details.cpanelUrl = cpanelUrl;
-  if (cpanelUser) details.cpanelUser = cpanelUser;
-  if (mailboxCount) details.mailboxCount = Number(mailboxCount);
+  const current = await db.serviceOrder.findUnique({
+    where: { id },
+    select: { provisionDetails: true },
+  });
 
   await db.serviceOrder.update({
     where: { id },
     data: {
       adminNotes: optStr(formData, "adminNotes") ?? null,
-      provisionDetails:
-        Object.keys(details).length > 0 ? (details as Prisma.InputJsonValue) : undefined,
+      provisionDetails: mergeProvisionDetails(current?.provisionDetails ?? null, formData),
     },
   });
 
@@ -146,4 +139,67 @@ export async function adminMarkServiceOrderPaid(formData: FormData) {
   revalidatePath("/admin/services/orders");
   revalidatePath(`/admin/services/orders/${id}`);
   revalidatePath("/admin");
+}
+
+/**
+ * Merge the admin's provisioning fields into what the order already carries.
+ * Replacing the object outright would drop a licence order's `license` block —
+ * the record of what the customer actually bought.
+ */
+function mergeProvisionDetails(
+  existing: Prisma.JsonValue | null,
+  formData: FormData
+): Prisma.InputJsonValue | undefined {
+  const base =
+    existing && typeof existing === "object" && !Array.isArray(existing)
+      ? { ...(existing as Record<string, unknown>) }
+      : {};
+  let changed = false;
+  for (const key of ["cpanelUrl", "cpanelUser", "licenseKeys", "tenantDomain", "licenseNote"]) {
+    const v = optStr(formData, key);
+    if (v) {
+      base[key] = v;
+      changed = true;
+    }
+  }
+  const mailboxCount = optStr(formData, "mailboxCount");
+  if (mailboxCount) {
+    base.mailboxCount = Number(mailboxCount);
+    changed = true;
+  }
+  return changed ? (base as Prisma.InputJsonValue) : undefined;
+}
+
+async function notifyLicenseDelivered(order: {
+  orderNumber: string;
+  customerEmail: string;
+  customerName: string;
+  provisionDetails: Prisma.JsonValue | null;
+}) {
+  const { sendEmail, escapeHtml } = await import("@/lib/mail");
+  const { siteConfig } = await import("@/lib/site");
+  const { readLicenseDetails, licenseLine } = await import("@/lib/licensing/orders");
+  const pd = (order.provisionDetails ?? {}) as Record<string, unknown>;
+  const lic = readLicenseDetails(order);
+  const e = escapeHtml;
+  const extra = [
+    pd.tenantDomain ? `<p><strong>Tenant / бүртгэл:</strong> ${e(String(pd.tenantDomain))}</p>` : "",
+    pd.licenseKeys
+      ? `<p><strong>Лицензийн түлхүүр / идэвхжүүлэх мэдээлэл:</strong></p><pre style="background:#f4f4f5;padding:12px;border-radius:8px;white-space:pre-wrap">${e(String(pd.licenseKeys))}</pre>`
+      : "",
+    pd.licenseNote ? `<p>${e(String(pd.licenseNote))}</p>` : "",
+  ].join("");
+  await sendEmail({
+    to: order.customerEmail,
+    replyTo: siteConfig.email,
+    subject: `Лиценз идэвхжлээ — ${order.orderNumber}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:620px;color:#111">
+        <h2 style="color:#2563EB">Лиценз хүлээлгэн өглөө</h2>
+        <p>Сайн байна уу, ${e(order.customerName)}.</p>
+        <p>${lic ? `<strong>${e(licenseLine(lic))}</strong>` : "Таны лиценз"} (${e(order.orderNumber)}) бэлэн боллоо.</p>
+        ${extra}
+        <p style="color:#666;font-size:13px">Суулгах, тохируулахад тусламж хэрэгтэй бол энэ имэйлд хариулах эсвэл ${siteConfig.phone} дугаарт залгаарай.</p>
+      </div>`,
+  });
 }

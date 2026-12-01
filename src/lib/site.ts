@@ -105,6 +105,7 @@ export const footerNav = [
       { label: "Бизнес имэйл", href: "/business-email" },
       { label: "SSL баталгаажуулалт", href: "/ssl" },
       { label: "Программ хангамжийн лиценз", href: "/software" },
+      { label: "Лицензийн үнийн жагсаалт", href: "/software/pricing" },
       { label: "Захиалга харах", href: "/orders/lookup" },
     ],
   },

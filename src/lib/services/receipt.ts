@@ -18,14 +18,17 @@ type ServiceOrderReceipt = Pick<
 
 export function buildServiceBankTransferHtml(
   order: ServiceOrderReceipt,
-  bank: BankSettings
+  bank: BankSettings,
+  /** Human label for what was bought; defaults to the plan key. */
+  planLabel?: string
 ): string {
+  const plan = planLabel ?? order.planKey;
   const serviceLabel = SERVICE_TYPE_LABELS[order.serviceType];
   const priceLabel = formatDomainPrice(order.totalAmount, "mn");
 
   return `
     <h2 style="font-family:sans-serif">Банкны шилжүүлгийн заавар</h2>
-    <p style="font-family:sans-serif">${escapeHtml(serviceLabel)} — <strong>${escapeHtml(order.planKey)}</strong> багцын төлбөр <strong>${escapeHtml(priceLabel)}</strong>.</p>
+    <p style="font-family:sans-serif">${escapeHtml(serviceLabel)} — <strong>${escapeHtml(plan)}</strong> — төлбөр <strong>${escapeHtml(priceLabel)}</strong>.</p>
     <table style="font-family:sans-serif;border-collapse:collapse">
       ${row("Банк", bank.bankName)}
       ${row("Дансны дугаар", bank.bankAccountNumber)}
@@ -33,7 +36,7 @@ export function buildServiceBankTransferHtml(
       ${row("IBAN", bank.bankIban)}
       ${row("Гүйлгээний утга", order.orderNumber)}
       ${row("Дүн", priceLabel)}
-      ${row("Үйлчилгээ", `${serviceLabel} / ${order.planKey}`)}
+      ${row("Үйлчилгээ", `${serviceLabel} / ${plan}`)}
       ${row("Домэйн", order.domainName ?? undefined)}
     </table>
     <p style="font-family:sans-serif">Төлбөр баталгаажмагц бид танд имэйлээр мэдэгдэнэ. 24 цагийн дотор төлнө үү.</p>`;

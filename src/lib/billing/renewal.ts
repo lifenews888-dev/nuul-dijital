@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatDomainPrice } from "@/lib/domains/format";
 import { escapeHtml, row, sendEmail } from "@/lib/mail";
 import { PLAN_KEY_LABELS, SERVICE_TYPE_LABELS } from "@/lib/services/order-status";
+import { licenseLine, readLicenseDetails } from "@/lib/licensing/details";
 
 export const RENEWAL_LEAD_DAYS = 7;
 const DUNNING_REMINDER_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -20,7 +21,13 @@ function addDays(date: Date, days: number): Date {
   return result;
 }
 
-function renewalLineDescription(sub: Subscription, domainName?: string | null): string {
+function renewalLineDescription(
+  sub: Subscription,
+  domainName?: string | null,
+  provisionDetails?: Prisma.JsonValue | null
+): string {
+  const lic = sub.serviceType === "LICENSE" ? readLicenseDetails({ provisionDetails: provisionDetails ?? null }) : null;
+  if (lic) return `Лиценз сунгалт — ${licenseLine(lic)}`;
   const label = SERVICE_TYPE_LABELS[sub.serviceType];
   const plan = PLAN_KEY_LABELS[sub.planKey] ?? sub.planKey;
   const months = sub.billingMonths;
@@ -30,7 +37,7 @@ function renewalLineDescription(sub: Subscription, domainName?: string | null): 
 }
 
 type SubscriptionWithOrder = Subscription & {
-  serviceOrder?: { domainName: string | null } | null;
+  serviceOrder?: { domainName: string | null; provisionDetails?: Prisma.JsonValue } | null;
   organization: { billingEmail: string; name: string };
 };
 
@@ -76,7 +83,7 @@ export async function generateRenewalInvoices(
       currentPeriodEnd: { lte: windowEnd },
     },
     include: {
-      serviceOrder: { select: { domainName: true } },
+      serviceOrder: { select: { domainName: true, provisionDetails: true } },
       organization: { select: { billingEmail: true, name: true } },
     },
     take: 200,
@@ -101,8 +108,14 @@ export async function generateRenewalInvoices(
       continue;
     }
 
-    const amountMnt = sub.unitPriceMnt * sub.billingMonths;
-    const description = renewalLineDescription(sub, sub.serviceOrder?.domainName);
+    // Hosting stores a monthly price; a licence stores the whole term for all seats.
+    const isLicense = sub.serviceType === "LICENSE";
+    const amountMnt = isLicense ? sub.unitPriceMnt : sub.unitPriceMnt * sub.billingMonths;
+    const description = renewalLineDescription(
+      sub,
+      sub.serviceOrder?.domainName,
+      sub.serviceOrder?.provisionDetails
+    );
     const dueAt = sub.currentPeriodEnd;
 
     const invoice = await db.$transaction(async (tx) => {
@@ -121,7 +134,7 @@ export async function generateRenewalInvoices(
           lineItems: {
             create: {
               description,
-              quantity: sub.billingMonths,
+              quantity: isLicense ? 1 : sub.billingMonths,
               unitPriceMnt: sub.unitPriceMnt,
               amountMnt,
               sortOrder: 0,

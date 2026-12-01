@@ -107,6 +107,22 @@ export default async function SoftwareQuoteDetailPage({
           options={STATUS}
         />
         <DeleteButton action={deleteSoftwareQuote} id={q.id} />
+        {q.accessToken && (
+          <a
+            href={`/software/quote/${q.accessToken}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center rounded-full border border-accent/40 px-4 text-sm text-accent hover:bg-accent/10"
+          >
+            Автомат үнийн санал {q.quoteNumber} →
+          </a>
+        )}
+        {q.source && (
+          <span className="text-xs text-muted-foreground">
+            Эх сурвалж: {q.source === "instant" ? "сайтын шууд үнэ" : q.source === "chat" ? "AI чат" : "форм"}
+            {q.ackSentAt ? " · баталгаажуулах имэйл очсон" : ""}
+          </span>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">

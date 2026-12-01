@@ -60,6 +60,12 @@ export default async function AdminSoftwareQuotesPage() {
                 {q.regNumber && (
                   <div className="text-sm text-muted-foreground">ТТД: {q.regNumber}</div>
                 )}
+                {q.quoteNumber && (
+                  <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
+                    {q.source === "chat" ? "AI чат" : "Автомат санал"} · {q.quoteNumber}
+                    {q.totalMnt ? ` · ${q.totalMnt.toLocaleString("mn-MN")}₮` : ""}
+                  </div>
+                )}
               </td>
 
               <td className="px-4 py-3">

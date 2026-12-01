@@ -42,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/ssl",
     "/software",
     "/software/catalog",
+    "/software/pricing",
     "/legal/privacy",
     "/legal/terms",
     "/legal/domain-registration",

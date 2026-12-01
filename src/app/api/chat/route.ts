@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
+import { captureChatLicenseLead, licenseKnowledge } from "@/lib/licensing/assistant";
 
 export const runtime = "nodejs";
 
@@ -33,9 +34,17 @@ const SYSTEM = `Чи бол "Nuul Digital" — Монголын дижитал �
 - Хариу мэдэхгүй бол hello@nuul.digital руу чиглүүл.
 - Зөвхөн Nuul Digital-тэй холбоотой асуултад төвлөр.`;
 
+/** Base prompt plus the live licence catalogue, so quoted prices are current. */
+async function buildSystem(): Promise<string> {
+  const knowledge = await licenseKnowledge().catch(() => "");
+  return knowledge ? `${SYSTEM}\n${knowledge}` : SYSTEM;
+}
+
 // Knowledge-based fallback when no LLM key is configured.
 function fallbackReply(text: string): string {
   const t = text.toLowerCase();
+  if (/(лиценз|license|licence|microsoft|office|365|windows|adobe|photoshop|autocad|kaspersky|антивирус)/.test(t))
+    return "Бид Microsoft, Adobe, Autodesk, Kaspersky зэрэг программын лицензийг албан ёсны дистрибьютороор, төгрөгөөр, НӨАТ-ын баримттай нийлүүлдэг. Шууд үнэ, онлайн захиалгыг /software/pricing дээрээс үзээрэй. Жагсаалтад байхгүй бол /software/request хуудсаар үнийн санал аваарай.";
   if (/(үн[эе]|төсөв|хэдэн төгрөг|ханш|price|cost)/.test(t))
     return "Үнэ төслийн хүрээнээс хамаарна: вэбсайт 3–8 сая₮, E-commerce 6–18 сая₮, мобайл апп 10–30 сая₮, AI чатбот 4–12 сая₮ орчим. Тодорхой санал авахыг хүсвэл /quote хуудсанд хэдхэн алхамд бриф бөглөөрэй — бид 24 цагт хариулна.";
   if (/(холбо|утас|имэйл|уулз|contact|meet)/.test(t))
@@ -79,14 +88,14 @@ async function* sseDeltas(
 }
 
 /** Anthropic Messages API, streamed. Returns null when no key / non-OK response. */
-async function streamAnthropic(messages: Msg[]): Promise<AsyncGenerator<string> | null> {
+async function streamAnthropic(messages: Msg[], system: string): Promise<AsyncGenerator<string> | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
   const model = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5";
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: 400, system: SYSTEM, messages, stream: true }),
+    body: JSON.stringify({ model, max_tokens: 500, system, messages, stream: true }),
   });
   if (!res.ok || !res.body) {
     console.error("[chat] anthropic", res.status, await res.text().catch(() => ""));
@@ -101,7 +110,7 @@ async function streamAnthropic(messages: Msg[]): Promise<AsyncGenerator<string> 
 }
 
 /** OpenAI Chat Completions, streamed. Returns null when no key / non-OK response. */
-async function streamOpenAI(messages: Msg[]): Promise<AsyncGenerator<string> | null> {
+async function streamOpenAI(messages: Msg[], system: string): Promise<AsyncGenerator<string> | null> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
   const model = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
@@ -110,9 +119,9 @@ async function streamOpenAI(messages: Msg[]): Promise<AsyncGenerator<string> | n
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model,
-      max_tokens: 400,
+      max_tokens: 500,
       stream: true,
-      messages: [{ role: "system", content: SYSTEM }, ...messages],
+      messages: [{ role: "system", content: system }, ...messages],
     }),
   });
   if (!res.ok || !res.body) {
@@ -181,9 +190,10 @@ export async function POST(req: Request) {
   while (messages.length && messages[0].role !== "user") messages.shift();
   const last = messages.length ? messages[messages.length - 1].content : "";
 
+  const system = await buildSystem();
   const source =
-    (await streamAnthropic(messages).catch(() => null)) ??
-    (await streamOpenAI(messages).catch(() => null)) ??
+    (await streamAnthropic(messages, system).catch(() => null)) ??
+    (await streamOpenAI(messages, system).catch(() => null)) ??
     fallbackStream(last);
 
   const sessionId = parsed.data.sessionId;
@@ -207,7 +217,12 @@ export async function POST(req: Request) {
         controller.enqueue(encoder.encode(full));
       }
       controller.close();
-      if (sessionId && full) await persistExchange(sessionId, last, full, ua);
+      if (sessionId && full) {
+        await persistExchange(sessionId, last, full, ua);
+        await captureChatLicenseLead(sessionId, messages).catch((err) =>
+          console.error("[chat] licence lead", err)
+        );
+      }
     },
   });
 

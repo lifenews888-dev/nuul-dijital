@@ -6,6 +6,7 @@
     { "path": "/api/cron/billing/renewal-invoices", "schedule": "0 7 * * *" },
     { "path": "/api/cron/billing/dunning", "schedule": "0 8 * * *" },
     { "path": "/api/cron/billing/suspend-services", "schedule": "0 9 * * *" },
-    { "path": "/api/cron/domains/expiry-warnings", "schedule": "0 9 * * *" }
+    { "path": "/api/cron/domains/expiry-warnings", "schedule": "0 9 * * *" },
+    { "path": "/api/cron/licensing/follow-ups", "schedule": "0 1-12 * * *" }
   ]
 }

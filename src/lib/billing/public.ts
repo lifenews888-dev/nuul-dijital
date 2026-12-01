@@ -1,9 +1,10 @@
-import type { Invoice, InvoiceLineItem, Subscription } from "@prisma/client";
+import type { Invoice, InvoiceLineItem, Prisma, Subscription } from "@prisma/client";
+import { licenseLine, readLicenseDetails } from "@/lib/licensing/details";
 import type { PublicInvoiceSummary, PublicSubscriptionSummary } from "@/lib/billing/types";
 
 type InvoiceWithLines = Invoice & { lineItems: InvoiceLineItem[] };
 type SubscriptionWithOrder = Subscription & {
-  serviceOrder?: { domainName: string | null } | null;
+  serviceOrder?: { domainName: string | null; provisionDetails?: Prisma.JsonValue } | null;
 };
 
 export function toPublicSubscriptionSummary(
@@ -22,6 +23,11 @@ export function toPublicSubscriptionSummary(
     cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
     serviceOrderId: sub.serviceOrderId,
     domainName: sub.serviceOrder?.domainName ?? null,
+    planLabel: (() => {
+      if (sub.serviceType !== "LICENSE" || !sub.serviceOrder) return null;
+      const lic = readLicenseDetails({ provisionDetails: sub.serviceOrder.provisionDetails ?? null });
+      return lic ? licenseLine(lic) : null;
+    })(),
   };
 }
 

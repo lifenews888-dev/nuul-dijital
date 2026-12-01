@@ -3,6 +3,7 @@ import { softwareQuoteSchema } from "@/lib/validations";
 import { sendEmail, row } from "@/lib/mail";
 import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
+import { sendEnquiryAcknowledgement } from "@/lib/licensing/quotes";
 
 export async function POST(req: Request) {
   const { response } = await guardMutation(req, {
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
     // but drop it before it reaches the inbox or the database.
     if (website) return NextResponse.json({ ok: true });
 
-    await persist((db) =>
+    const saved = await persist((db) =>
       db.softwareQuote.create({
         data: {
           company: d.company,
@@ -68,6 +69,19 @@ export async function POST(req: Request) {
           ${row("Нэмэлт", d.message)}
         </table>`,
     });
+
+    // Tell the buyer straight away that a person has it — the silence between
+    // "submit" and a reply is where enquiries go cold.
+    if (saved) {
+      // Separate write: if the automation columns are not migrated yet, the
+      // enquiry itself is still saved above.
+      await persist((db) =>
+        db.softwareQuote.update({ where: { id: saved.id }, data: { source: "form" } })
+      );
+      await sendEnquiryAcknowledgement(saved).catch((err) =>
+        console.error("[software-quote] ack", err)
+      );
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -794,6 +794,8 @@ model OnboardingJourney {
 enum ServiceType {
   HOSTING
   EMAIL
+  /** Software licence sold from the priced catalogue (SoftwareProduct). */
+  LICENSE
 }
 
 model ServiceOrder {
@@ -1040,10 +1042,63 @@ model SoftwareQuote {
   neededBy        String?
   /** DIRECT | TENDER | RESEARCH — a tender needs documents a direct sale does not. */
   procurement     String?
+  /** form | instant | chat — where the enquiry came from. Null on rows older than this field. */
+  source          String?
+  /** NQ-YYYYMMDD-XXXX, set when the site priced the request itself. */
+  quoteNumber     String?    @unique
+  /** Unguessable key for the public quotation page /software/quote/[token]. */
+  accessToken     String?    @unique
+  /** Priced lines: [{ sku, name, vendor, seats, termMonths, unitMnt, amountMnt }] */
+  quotedItems     Json?
+  totalMnt        Int?
+  validUntil      DateTime?
+  /** Automation bookkeeping — each step runs once. */
+  ackSentAt       DateTime?
+  adminAlertedAt  DateTime?
+  followUpSentAt  DateTime?
   status      LeadStatus @default(NEW)
   createdAt   DateTime   @default(now())
 
   @@index([status, createdAt])
+}
+
+// ============================================================
+//  Priced licence catalogue (SKUs)
+//
+//  One row per thing a buyer can order: a product, an edition and a term.
+//  The selling price is derived, not typed: distributor cost × exchange rate
+//  × (1 + margin) × (1 + VAT), rounded up — so a new rate or a new price list
+//  reprices the whole catalogue at once. priceMntOverride pins a price when a
+//  promotion or a negotiated deal should not follow the formula.
+// ============================================================
+
+model SoftwareProduct {
+  id               String   @id @default(cuid())
+  sku              String   @unique
+  vendorSlug       String
+  name             String
+  edition          String?
+  description      String?  @db.Text
+  /** 1 = monthly, 12 = annual. The price below is per seat for this term. */
+  termMonths       Int      @default(12)
+  /** Distributor cost per seat per term, in costCurrency. */
+  costPrice        Float?
+  costCurrency     String   @default("USD")
+  /** Overrides the default margin from settings when set. */
+  marginPct        Float?
+  /** Final price per seat per term, VAT included — bypasses the formula. */
+  priceMntOverride Int?
+  minSeats         Int      @default(1)
+  maxSeats         Int      @default(1000)
+  /** false = show the price but route the buyer to a quote, not to checkout. */
+  instantBuy       Boolean  @default(true)
+  featured         Boolean  @default(false)
+  order            Int      @default(0)
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([vendorSlug, active, order])
 }
 
 // ============================================================

@@ -13,7 +13,10 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 /** Renders message text, turning known links/contacts into clickable elements. */
 function RichText({ text }: { text: string }) {
-  const parts = text.split(/(\/[a-z-]+(?:\/[a-z-]+)?|hello@nuul\.digital|\+976[\d\s]+)/g);
+  // Paths may carry digits and a query string (/software/microsoft?sku=m365-basic&seats=10).
+  const parts = text.split(
+    /(\/[a-z][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*(?:\?[a-z0-9=&%._-]+)?|hello@nuul\.digital|\+976[\d\s]+)/g
+  );
   return (
     <>
       {parts.map((p, i) => {

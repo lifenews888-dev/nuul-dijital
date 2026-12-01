@@ -1,0 +1,190 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
+import { db } from "@/lib/db";
+import { siteConfig } from "@/lib/site";
+import { getCompanyProfile } from "@/lib/company-profile";
+import { getBankSettings, isBankConfigured } from "@/lib/domains/bank-settings";
+import { readQuotedItems } from "@/lib/licensing/quotes";
+import { formatMnt, termLabel } from "@/lib/licensing/price";
+import { readPricingSettings } from "@/lib/licensing/pricing";
+import { LogoMark } from "@/components/shared/logo";
+import { PrintBar } from "@/components/admin/print-bar";
+import { Link } from "@/i18n/navigation";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Үнийн санал",
+  robots: { index: false, follow: false },
+};
+
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * The public quotation a buyer opens from their email: letterhead, numbered,
+ * dated, with an expiry and payment details. Prints to a clean PDF.
+ * Reached only through its unguessable token.
+ */
+export default async function LicenseQuotePage({
+  params,
+}: {
+  params: Promise<{ locale: string; token: string }>;
+}) {
+  const { locale, token } = await params;
+  setRequestLocale(locale);
+  if (!process.env.DATABASE_URL || !/^[\w-]{16,64}$/.test(token)) notFound();
+
+  const q = await db.softwareQuote.findUnique({ where: { accessToken: token } }).catch(() => null);
+  if (!q) notFound();
+
+  const [company, bank, pricing] = await Promise.all([
+    getCompanyProfile(),
+    getBankSettings(),
+    readPricingSettings(),
+  ]);
+  const items = readQuotedItems(q);
+  const total = q.totalMnt ?? items.reduce((s, i) => s + i.amountMnt, 0);
+  const vatRate = pricing.vatPct / 100;
+  const net = Math.round(total / (1 + vatRate));
+  const expired = q.validUntil ? q.validUntil < new Date() : false;
+  const single = items.length === 1 ? items[0] : null;
+
+  return (
+    <section className="container-wide py-10">
+      <div className="print-isolate print-doc mx-auto max-w-[820px] rounded-2xl bg-white p-8 text-zinc-900 shadow-2xl sm:p-10 print:rounded-none print:p-0 print:shadow-none">
+        <div className="flex flex-wrap items-start justify-between gap-6 border-b border-zinc-200 pb-6">
+          <div className="flex items-center gap-3">
+            <LogoMark size={44} />
+            <div>
+              <div className="text-xl font-extrabold tracking-tight">{company.legalName || siteConfig.name}</div>
+              <div className="text-xs text-zinc-500">
+                {[company.regNumber && `ТТД: ${company.regNumber}`, company.vatNumber && `НӨАТ: ${company.vatNumber}`]
+                  .filter(Boolean)
+                  .join(" · ") || siteConfig.tagline}
+              </div>
+            </div>
+          </div>
+          <div className="text-right text-xs leading-relaxed text-zinc-600">
+            <div>{siteConfig.address}</div>
+            <div>{siteConfig.phone}</div>
+            <div>{siteConfig.email}</div>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight">ҮНИЙН САНАЛ</h1>
+            <div className="mt-1 font-mono text-sm text-zinc-500">№ {q.quoteNumber}</div>
+          </div>
+          <div className="text-right text-sm text-zinc-600">
+            <div>Огноо: {day(q.createdAt)}</div>
+            {q.validUntil && (
+              <div className={expired ? "font-semibold text-red-600" : ""}>
+                Хүчинтэй: {day(q.validUntil)} хүртэл{expired ? " (хугацаа дууссан)" : ""}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Хүлээн авагч</div>
+            <div className="mt-1 font-semibold">{q.company}</div>
+            {q.regNumber && <div className="text-sm text-zinc-600">ТТД: {q.regNumber}</div>}
+            <div className="text-sm text-zinc-600">
+              {q.contactName}
+              {q.position ? `, ${q.position}` : ""}
+            </div>
+            <div className="text-sm text-zinc-600">
+              {q.phone} · {q.email}
+            </div>
+          </div>
+        </div>
+
+        <table className="mt-8 w-full text-sm">
+          <thead>
+            <tr className="border-b-2 border-zinc-900 text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th className="py-2 pr-2">#</th>
+              <th className="py-2 pr-2">Бүтээгдэхүүн</th>
+              <th className="py-2 pr-2">Хугацаа</th>
+              <th className="py-2 pr-2 text-right">Тоо</th>
+              <th className="py-2 pr-2 text-right">Нэгж үнэ</th>
+              <th className="py-2 text-right">Дүн</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((i, n) => (
+              <tr key={i.sku} className="border-b border-zinc-200">
+                <td className="py-2.5 pr-2 text-zinc-500">{n + 1}</td>
+                <td className="py-2.5 pr-2 font-medium">{i.name}</td>
+                <td className="py-2.5 pr-2">{termLabel(i.termMonths)}</td>
+                <td className="py-2.5 pr-2 text-right">{i.seats}</td>
+                <td className="py-2.5 pr-2 text-right">{formatMnt(i.unitMnt)}</td>
+                <td className="py-2.5 text-right font-medium">{formatMnt(i.amountMnt)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            {vatRate > 0 && (
+              <>
+                <tr>
+                  <td colSpan={5} className="pt-4 text-right text-zinc-600">НӨАТ-гүй дүн</td>
+                  <td className="pt-4 text-right">{formatMnt(net)}</td>
+                </tr>
+                <tr>
+                  <td colSpan={5} className="py-1 text-right text-zinc-600">НӨАТ ({pricing.vatPct}%)</td>
+                  <td className="py-1 text-right">{formatMnt(total - net)}</td>
+                </tr>
+              </>
+            )}
+            <tr>
+              <td colSpan={5} className="pt-2 text-right text-base font-bold">Нийт дүн</td>
+              <td className="pt-2 text-right text-base font-bold">{formatMnt(total)}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div className="mt-10 grid gap-8 sm:grid-cols-2">
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Нөхцөл</h2>
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-zinc-700">
+              <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлнэ.</li>
+              <li>Төлбөр төгрөгөөр; НӨАТ-ын баримтыг байгууллагын нэр дээр олгоно.</li>
+              <li>Төлбөр орсны дараа идэвхжүүлэх мэдээллийг имэйлээр хүлээлгэн өгнө.</li>
+              <li>Үнэ хүчинтэй хугацаандаа мөрдөгдөнө.</li>
+            </ul>
+          </div>
+          {isBankConfigured(bank) && (
+            <div>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Төлбөрийн данс</h2>
+              <dl className="mt-2 space-y-1 text-sm text-zinc-700">
+                <div>Банк: {bank.bankName}</div>
+                <div>Данс: <span className="font-mono">{bank.bankAccountNumber}</span></div>
+                <div>Хүлээн авагч: {bank.bankAccountName}</div>
+                <div>Гүйлгээний утга: <span className="font-mono">{q.quoteNumber}</span></div>
+              </dl>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-10 text-xs text-zinc-400">
+          Энэхүү үнийн саналыг {siteConfig.name}-ийн систем автоматаар үүсгэв. Дурдсан бүтээгдэхүүний нэр, барааны тэмдэг нь
+          эрх эзэмшигчийн өмч юм.
+        </p>
+      </div>
+
+      {!expired && single && (
+        <div className="no-print mx-auto mt-6 flex max-w-[820px] flex-wrap justify-center gap-3">
+          <Link
+            href={`/software/${single.vendorSlug}?sku=${encodeURIComponent(single.sku)}&seats=${single.seats}`}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#06B6D4] px-6 py-3 text-sm font-semibold text-white"
+          >
+            Онлайнаар захиалж төлөх
+          </Link>
+        </div>
+      )}
+      <PrintBar />
+    </section>
+  );
+}

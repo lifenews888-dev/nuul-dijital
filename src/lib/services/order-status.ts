@@ -3,6 +3,7 @@ import type { ServiceType } from "@prisma/client";
 export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
   HOSTING: "Хостинг",
   EMAIL: "Бизнес имэйл",
+  LICENSE: "Программын лиценз",
 };
 
 export const SERVICE_ORDER_ACTION_LABELS: Partial<Record<string, string>> = {

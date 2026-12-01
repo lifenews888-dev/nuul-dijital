@@ -11,6 +11,11 @@ import { Reveal } from "@/components/motion/reveal";
 import { MediaShowcase } from "@/components/shared/media-showcase";
 import { Button } from "@/components/ui/button";
 import { buildMetadata } from "@/lib/seo";
+import { getVendorOffers } from "@/lib/licensing/catalog";
+import { LicenseConfigurator } from "@/components/software/license-configurator";
+import { TrustStrip } from "@/components/software/trust-strip";
+import { JsonLd } from "@/components/shared/json-ld";
+import { siteConfig } from "@/lib/site";
 
 export async function generateStaticParams() {
   const { vendors } = await getSoftwareCatalogue();
@@ -45,6 +50,8 @@ export default async function SoftwareVendorPage({
   const v = findVendor(catalogue.vendors, vendor);
   if (!v) notFound();
   const categories = categoriesForVendor(catalogue.categories, v.slug);
+  const offers = await getVendorOffers(v.slug);
+  const priced = offers.filter((o) => o.unitMnt != null);
 
   return (
     <>
@@ -66,6 +73,40 @@ export default async function SoftwareVendorPage({
           <ArrowLeft className="size-4" /> Бүх үйлдвэрлэгч
         </Link>
       </section>
+
+      {offers.length > 0 && (
+        <section className="container-wide pt-10">
+          <LicenseConfigurator offers={offers} vendorName={v.name} />
+          <TrustStrip className="mt-6" />
+          {priced.length > 0 && (
+            <JsonLd
+              data={{
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: `${v.name} лиценз — үнэ`,
+                itemListElement: priced.map((o, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  item: {
+                    "@type": "Product",
+                    name: o.edition ? `${o.name} ${o.edition}` : o.name,
+                    brand: { "@type": "Brand", name: v.name },
+                    sku: o.sku,
+                    offers: {
+                      "@type": "Offer",
+                      price: o.unitMnt,
+                      priceCurrency: "MNT",
+                      availability: "https://schema.org/InStock",
+                      url: `${siteConfig.url}/software/${v.slug}?sku=${encodeURIComponent(o.sku)}`,
+                      seller: { "@type": "Organization", name: siteConfig.name },
+                    },
+                  },
+                })),
+              }}
+            />
+          )}
+        </section>
+      )}
 
       <section className="container-wide py-14">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">

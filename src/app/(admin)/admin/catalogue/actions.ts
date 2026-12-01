@@ -166,3 +166,129 @@ export async function deleteSoftwareCategory(formData: FormData) {
   revalidateTag(CONTENT_TAG);
   revalidatePath("/admin/catalogue/categories");
 }
+
+// ---------------- Priced licences (SKUs) ----------------
+
+function licenseData(formData: FormData) {
+  const term = num(formData, "termMonths", 12);
+  return {
+    sku: str(formData, "sku").replace(/\s+/g, "-").toLowerCase(),
+    vendorSlug: str(formData, "vendorSlug"),
+    name: str(formData, "name"),
+    edition: optStr(formData, "edition") ?? null,
+    description: optStr(formData, "description") ?? null,
+    termMonths: term === 1 ? 1 : Math.max(1, Math.round(term)),
+    costPrice: optNum(formData, "costPrice"),
+    costCurrency: str(formData, "costCurrency") === "MNT" ? "MNT" : "USD",
+    marginPct: optNum(formData, "marginPct"),
+    priceMntOverride: (() => {
+      const v = optNum(formData, "priceMntOverride");
+      return v == null ? null : Math.round(v);
+    })(),
+    minSeats: Math.max(1, num(formData, "minSeats", 1)),
+    maxSeats: Math.max(1, num(formData, "maxSeats", 1000)),
+    instantBuy: bool(formData, "instantBuy"),
+    featured: bool(formData, "featured"),
+    order: num(formData, "order", 0),
+    active: bool(formData, "active"),
+  };
+}
+
+export async function saveLicenseProduct(formData: FormData) {
+  await requirePermission("content", "update");
+  const id = optStr(formData, "id");
+  const data = licenseData(formData);
+  if (!data.sku || !data.vendorSlug || !data.name) throw new Error("SKU, үйлдвэрлэгч, нэр заавал");
+  const saved = id
+    ? await db.softwareProduct.update({ where: { id }, data })
+    : await db.softwareProduct.create({ data });
+  await logActivity({
+    action: id ? "UPDATE" : "CREATE",
+    entity: "SoftwareProduct",
+    entityId: saved.id,
+    summary: `Лиценз SKU: ${data.sku}`,
+  });
+  revalidateTag(CONTENT_TAG);
+  revalidatePath("/admin/catalogue/licenses");
+  redirect("/admin/catalogue/licenses");
+}
+
+export async function deleteLicenseProduct(formData: FormData) {
+  await requirePermission("content", "delete");
+  const id = str(formData, "id");
+  await db.softwareProduct.delete({ where: { id } });
+  await logActivity({ action: "DELETE", entity: "SoftwareProduct", entityId: id, summary: "Лиценз SKU устгасан" });
+  revalidateTag(CONTENT_TAG);
+  revalidatePath("/admin/catalogue/licenses");
+}
+
+/**
+ * Paste a distributor price list and update the whole catalogue in one go.
+ *
+ * One SKU per line, comma or tab separated:
+ *   sku, vendorSlug, name, termMonths, cost, currency[, edition]
+ * Existing SKUs get the new cost (name and term too); new ones are created
+ * active. Lines that do not parse are reported back, not guessed at.
+ */
+export async function importLicensePriceList(
+  _prev: { ok: number; errors: string[] } | null,
+  formData: FormData
+): Promise<{ ok: number; errors: string[] }> {
+  await requirePermission("content", "update");
+  const rows = str(formData, "rows")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#") && !/^sku[\s,\t]/i.test(l));
+
+  let ok = 0;
+  const errors: string[] = [];
+  for (const [i, line] of rows.entries()) {
+    const cells = line.split(/\t|,/).map((c) => c.trim());
+    const [sku, vendorSlug, name, termRaw, costRaw, currencyRaw, edition] = cells;
+    const termMonths = Number(termRaw);
+    const costPrice = Number(String(costRaw ?? "").replace(/[\s₮$]/g, ""));
+    const costCurrency = (currencyRaw || "USD").toUpperCase();
+    if (!sku || !vendorSlug || !name || !Number.isFinite(termMonths) || termMonths < 1 || !Number.isFinite(costPrice) || costPrice <= 0 || !["USD", "MNT"].includes(costCurrency)) {
+      errors.push(`${i + 1}-р мөр: "${line.slice(0, 80)}"`);
+      continue;
+    }
+    const key = sku.replace(/\s+/g, "-").toLowerCase();
+    await db.softwareProduct.upsert({
+      where: { sku: key },
+      update: { vendorSlug, name, termMonths, costPrice, costCurrency, ...(edition ? { edition } : {}) },
+      create: { sku: key, vendorSlug, name, termMonths, costPrice, costCurrency, edition: edition || null },
+    });
+    ok++;
+  }
+  if (ok) {
+    await logActivity({
+      action: "UPDATE",
+      entity: "SoftwareProduct",
+      summary: `Үнийн жагсаалт импортлосон: ${ok} SKU`,
+    });
+    revalidateTag(CONTENT_TAG);
+    revalidatePath("/admin/catalogue/licenses");
+  }
+  return { ok, errors };
+}
+
+export async function saveLicensePricing(formData: FormData) {
+  await requirePermission("settings", "update");
+  const { PRICING_KEYS } = await import("@/lib/licensing/pricing");
+  const { SETTINGS_TAG } = await import("@/lib/settings");
+  for (const [field, key] of Object.entries(PRICING_KEYS)) {
+    const raw = str(formData, field);
+    if (raw === "") continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) continue;
+    await db.siteSetting.upsert({
+      where: { key },
+      update: { value: String(n) },
+      create: { key, value: String(n) },
+    });
+  }
+  await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: "Лицензийн үнийн тохиргоо шинэчилсэн" });
+  revalidateTag(SETTINGS_TAG);
+  revalidateTag(CONTENT_TAG);
+  revalidatePath("/admin/catalogue/licenses");
+}

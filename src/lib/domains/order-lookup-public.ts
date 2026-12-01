@@ -1,3 +1,4 @@
+import { licenseLine, readLicenseDetails } from "@/lib/licensing/details";
 import type { DomainOrder, Payment, ServiceOrder, ServiceType } from "@prisma/client";
 
 export type PublicPaymentSummary = {
@@ -34,6 +35,8 @@ export type PublicServiceOrderSummary = {
   orderNumber: string;
   serviceType: ServiceType;
   planKey: string;
+  /** "Product × seats" for licence orders; null for hosting/email plans. */
+  planLabel: string | null;
   domainName: string | null;
   billingMonths: number;
   totalAmount: number;
@@ -100,6 +103,10 @@ export function toPublicServiceOrderSummary(order: ServiceOrderWithPayment): Pub
     orderNumber: order.orderNumber,
     serviceType: order.serviceType,
     planKey: order.planKey,
+    planLabel: (() => {
+      const lic = order.serviceType === "LICENSE" ? readLicenseDetails(order) : null;
+      return lic ? licenseLine(lic) : null;
+    })(),
     domainName: order.domainName,
     billingMonths: order.billingMonths,
     totalAmount: order.totalAmount,

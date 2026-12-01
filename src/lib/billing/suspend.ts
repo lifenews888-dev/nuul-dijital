@@ -43,6 +43,9 @@ export async function suspendOverdueServices(now = new Date()): Promise<SuspendS
   const subscriptions = await db.subscription.findMany({
     where: {
       status: "PAST_DUE",
+      // A licence cannot be switched off from here — an unpaid renewal is
+      // chased by dunning and simply not renewed with the distributor.
+      serviceType: { not: "LICENSE" },
       invoices: {
         some: {
           status: "OVERDUE",

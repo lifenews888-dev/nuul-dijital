@@ -364,4 +364,18 @@
   @page {
     margin: 14mm;
   }
+  /* A public document page (e.g. /software/quote/…) prints alone, without the
+     site navbar, footer or assistant around it. */
+  body:has(.print-isolate) * {
+    visibility: hidden;
+  }
+  .print-isolate,
+  .print-isolate * {
+    visibility: visible;
+  }
+  .print-isolate {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+  }
 }

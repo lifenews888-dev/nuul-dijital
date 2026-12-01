@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { formatDomainPrice } from "@/lib/domains/format";
 import { escapeHtml, row, sendEmail } from "@/lib/mail";
 import { SERVICE_TYPE_LABELS } from "@/lib/services/order-status";
+import { licenseLine, readLicenseDetails } from "@/lib/licensing/orders";
 
 export type MarkServicePaidOptions = {
   transactionId?: string | null;
@@ -89,6 +90,8 @@ export async function markServiceOrderPaid(
 
   const serviceLabel = SERVICE_TYPE_LABELS[order.serviceType];
   const priceLabel = formatDomainPrice(payment.amount, "mn");
+  const lic = order.serviceType === "LICENSE" ? readLicenseDetails(order) : null;
+  const planText = lic ? licenseLine(lic) : order.planKey;
 
   await sendEmail({
     subject: `${serviceLabel} төлбөр хүлээн авлаа — ${order.orderNumber}`,
@@ -98,7 +101,7 @@ export async function markServiceOrderPaid(
       <table style="font-family:sans-serif;border-collapse:collapse">
         ${row("Захиалгын дугаар", order.orderNumber)}
         ${row("Үйлчилгээ", serviceLabel)}
-        ${row("Багц", order.planKey)}
+        ${row(lic ? "Лиценз" : "Багц", planText)}
         ${row("Дүн", priceLabel)}
         ${row("Нэр", order.customerName)}
         ${row("Имэйл", order.customerEmail)}
@@ -108,13 +111,13 @@ export async function markServiceOrderPaid(
 
   await sendEmail({
     to: order.customerEmail,
-    subject: `Төлбөр амжилттай — ${serviceLabel} ${order.planKey}`,
+    subject: `Төлбөр амжилттай — ${serviceLabel} ${planText}`,
     html: `
       <h2 style="font-family:sans-serif">Төлбөр амжилттай!</h2>
-      <p style="font-family:sans-serif"><strong>${escapeHtml(serviceLabel)}</strong> (${escapeHtml(order.planKey)}) төлбөр хүлээн авлаа.</p>
+      <p style="font-family:sans-serif"><strong>${escapeHtml(serviceLabel)}</strong> (${escapeHtml(planText)}) төлбөр хүлээн авлаа.</p>
       <p style="font-family:sans-serif">Захиалгын дугаар: <strong>${escapeHtml(order.orderNumber)}</strong></p>
       <p style="font-family:sans-serif">Нийт дүн: <strong>${escapeHtml(priceLabel)}</strong></p>
-      <p style="font-family:sans-serif">Бид 24 цагийн дотор таны үйлчилгээг идэвхжүүлнэ.</p>`,
+      <p style="font-family:sans-serif">${lic ? "Лицензийг дистрибьютороос захиалж, идэвхжүүлэх мэдээллийг имэйлээр илгээнэ." : "Бид 24 цагийн дотор таны үйлчилгээг идэвхжүүлнэ."}</p>`,
   });
 
   await logActivity({

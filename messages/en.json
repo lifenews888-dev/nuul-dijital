@@ -323,9 +323,9 @@
     "description": "Quick answers to the questions we hear most. Can't find yours? Get in touch."
   },
   "assistant": {
-    "welcome": "Hi! 👋 I'm Nuul Digital's AI assistant. Ask me about our services, pricing or your project.",
+    "welcome": "Hi! 👋 I'm Nuul Digital's AI assistant. Ask me about our services, software licences or pricing — I can quote prices and help you order.",
     "quick1": "What services do you offer?",
-    "quick2": "How much is a website?",
+    "quick2": "How much is Microsoft 365?",
     "quick3": "Contact",
     "title": "Nuul AI Assistant",
     "online": "Online",
@@ -942,7 +942,8 @@
     "billingMonths": "{count, plural, one {# month} other {# months}}",
     "serviceType": {
       "HOSTING": "Hosting",
-      "EMAIL": "Business email"
+      "EMAIL": "Business email",
+      "LICENSE": "Software licence"
     },
     "statusService": {
       "FULFILLING": "Setting up",

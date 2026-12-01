@@ -16,8 +16,13 @@ export function SoftwareQuoteForm({
   vendor,
   categoryTitle,
   vendors,
+  product,
+  seats,
 }: {
   vendor?: string;
+  /** Prefill from a priced SKU the buyer was looking at. */
+  product?: string;
+  seats?: number;
   /**
    * A category link lands here with the need already named, so the textarea
    * starts as a sentence the visitor edits rather than an empty box.
@@ -129,7 +134,7 @@ export function SoftwareQuoteForm({
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="seats">Хэрэглэгчийн тоо</Label>
-          <Input id="seats" name="seats" type="number" min={1} placeholder="10" />
+          <Input id="seats" name="seats" type="number" min={1} placeholder="10" defaultValue={seats} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="term">Хугацаа</Label>
@@ -186,7 +191,7 @@ export function SoftwareQuoteForm({
           name="products"
           required
           rows={3}
-          defaultValue={categoryTitle ? `${categoryTitle} чиглэлийн шийдэл` : undefined}
+          defaultValue={product ?? (categoryTitle ? `${categoryTitle} чиглэлийн шийдэл` : undefined)}
           placeholder="Жишээ: Photoshop, Illustrator — 5 дизайнерт; Acrobat Pro — 3 хүнд"
         />
       </div>

@@ -6,7 +6,7 @@ export async function fetchOrganizationBilling(orgId: string): Promise<PublicBil
   const [subscriptions, invoices] = await Promise.all([
     db.subscription.findMany({
       where: { orgId },
-      include: { serviceOrder: { select: { domainName: true } } },
+      include: { serviceOrder: { select: { domainName: true, provisionDetails: true } } },
       orderBy: { currentPeriodEnd: "desc" },
       take: 50,
     }),
