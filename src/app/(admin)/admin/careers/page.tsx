@@ -18,7 +18,7 @@ export default async function AdminCareersPage() {
 
   return (
     <div>
-      <AdminHeader title="Ажлын байр" description="Нээлттэй ажлын байрыг удирдах" newHref="/admin/careers/new" />
+      <AdminHeader title="Ажлын байр" description="«Ажлын байр» хуудсанд гарах нээлттэй орон тоо." newHref="/admin/careers/new" />
       {jobs.length === 0 ? (
         <EmptyState message="Ажлын байр алга байна." />
       ) : (

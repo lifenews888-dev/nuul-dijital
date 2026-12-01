@@ -17,7 +17,7 @@ export default async function AdminContactsPage() {
 
   return (
     <div>
-      <AdminHeader title="Холбоо барих хүсэлт" description="Холбоо барих формоор ирсэн зурвасууд" />
+      <AdminHeader title="Холбоо барих зурвас" description="«Холбоо барих» хуудасны формоор ирсэн зурвас. Уншаагүй нь хажуу цэсэнд тоогоор харагдана." />
       {messages.length === 0 ? (
         <EmptyState message="Зурвас алга байна." />
       ) : (

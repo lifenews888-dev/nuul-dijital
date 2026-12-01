@@ -17,7 +17,7 @@ export default async function AdminTestimonialsPage() {
 
   return (
     <div>
-      <AdminHeader title="Сэтгэгдэл" description="Үйлчлүүлэгчдийн сэтгэгдэл" newHref="/admin/testimonials/new" />
+      <AdminHeader title="Харилцагчийн сэтгэгдэл" description="Нүүр хуудсанд гарах харилцагчийн үнэлгээ. Зөвшөөрөл авсан бодит харилцагчийнхыг л нэмнэ; хоосон бол хэсэг харагдахгүй." newHref="/admin/testimonials/new" />
       {items.length === 0 ? (
         <EmptyState message="Сэтгэгдэл алга байна." />
       ) : (

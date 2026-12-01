@@ -47,7 +47,7 @@ export default async function AdminSoftwareQuotesPage({
     <div>
       <AdminHeader
         title="Лицензийн хүсэлт"
-        description="Программ хангамжийн үнийн санал хүссэн байгууллагууд"
+        description="Microsoft, Kaspersky, Adobe, Autodesk зэрэг лицензийн үнийн санал хүссэн байгууллагууд. Шатаар нь шүүж, дистрибьютороос үнэ авч санал илгээнэ."
       />
       <div className="mb-6 flex flex-wrap gap-2 text-sm">
         <Link

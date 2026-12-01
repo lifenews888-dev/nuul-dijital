@@ -25,7 +25,7 @@ export default async function AdminSoftwareCategoriesPage() {
     <div>
       <AdminHeader
         title="Программын ангилал"
-        description="Каталогийн ангиллууд. Хоосон бол кодын жагсаалт харагдана."
+        description="Программ хангамжийн хуудасны шүүлтүүр (оффис, аюулгүй байдал, дизайн…). Энд бүртгэл байхгүй бол анхны ангиллууд харагдана."
         newHref="/admin/catalogue/categories/new"
       />
       {categories.length === 0 ? (

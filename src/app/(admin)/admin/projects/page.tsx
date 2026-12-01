@@ -19,7 +19,7 @@ export default async function AdminProjectsPage() {
 
   return (
     <div>
-      <AdminHeader title="Төслүүд" description="Портфолио төслүүдийг удирдах" newHref="/admin/projects/new" />
+      <AdminHeader title="Төслүүд" description="Сайтын «Төслүүд» хэсэгт гарах хийсэн ажлууд. «Онцлох» гэж тэмдэглэсэн нь нүүр хуудсанд гарна." newHref="/admin/projects/new" />
       <form action={importFromVercel} className="mb-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-card p-4">
         <Button type="submit" variant="outline" size="sm">
           <DownloadCloud className="size-4" /> Vercel-ээс импорт

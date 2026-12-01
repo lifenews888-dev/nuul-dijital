@@ -24,7 +24,7 @@ export default async function AdminChatsPage() {
 
   return (
     <div>
-      <AdminHeader title="AI чатууд" description="Зочдын AI туслахтай хийсэн харилцаа" />
+      <AdminHeader title="AI чатын яриа" description="Сайтын AI туслахтай зочдын хийсэн яриа. Лицензийн сонирхол илэрвэл автоматаар хүсэлт үүснэ." />
       {sessions.length === 0 ? (
         <EmptyState message="Чат бүртгэгдээгүй байна." />
       ) : (

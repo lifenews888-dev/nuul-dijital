@@ -738,15 +738,14 @@ export async function sendQuoteEmail(formData: FormData) {
   await requirePermission("leads", "update");
   const { sendEmail, escapeHtml } = await import("@/lib/mail");
   const { siteConfig } = await import("@/lib/site");
-  const { formatMnt } = await import("@/lib/estimate");
+  const { formatMnt, estimateBrief } = await import("@/lib/estimate");
+  const { readEstimateRates } = await import("@/lib/estimate-rates");
   const id = str(formData, "id");
   const b = await db.projectBrief.findUnique({ where: { id } });
   if (!b) return;
 
-  const amount =
-    b.finalQuote != null
-      ? formatMnt(b.finalQuote)
-      : `${formatMnt(b.estimateMin)} – ${formatMnt(b.estimateMax)}`;
+  const live = b.finalQuote == null ? estimateBrief(b, await readEstimateRates()) : null;
+  const amount = live ? `${formatMnt(live.min)} – ${formatMnt(live.max)}` : formatMnt(b.finalQuote);
 
   await sendEmail({
     to: b.email,

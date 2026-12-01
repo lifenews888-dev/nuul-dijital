@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Printer, Mail, Calculator, Check } from "lucide-react";
+import { ArrowLeft, Printer, Mail, Calculator, Check, Terminal, AlertTriangle, CircleCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser, safe } from "@/lib/admin";
 import { saveQuote, sendQuoteEmail, setBriefStatus, deleteBrief } from "@/app/(admin)/admin/actions";
-import { estimateBrief, formatMnt } from "@/lib/estimate";
+import { estimateBrief, budgetFit, phaseOnePlan, formatMnt } from "@/lib/estimate";
+import { readEstimateRates } from "@/lib/estimate-rates";
+import { buildDevPrompt, parseSpec, promptGaps, SPEC_FIELDS } from "@/lib/dev-prompt";
+import { CopyPrompt } from "@/components/admin/copy-prompt";
 import { AdminHeader } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { StatusSelect } from "@/components/admin/status-select";
@@ -41,10 +44,21 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
   const b = await safe(() => db.projectBrief.findUnique({ where: { id } }), null);
   if (!b) notFound();
 
-  const est = estimateBrief(b);
+  const rates = await readEstimateRates();
+  const est = estimateBrief(b, rates);
+  const fit = budgetFit(est, b.budget);
+  const phase = phaseOnePlan(b, b.budget, rates);
+  const { spec, rest: otherNotes } = parseSpec(b.notes);
+  const gaps = promptGaps(b);
+  const prompt = buildDevPrompt(b);
+  const fitTone =
+    fit.status === "fits" ? "border-success/30 bg-success/10 text-success"
+    : fit.status === "tight" ? "border-warning/30 bg-warning/10 text-warning"
+    : fit.status === "over" ? "border-error/30 bg-error/10 text-error"
+    : "border-white/10 bg-white/[0.03] text-muted-foreground";
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl">
       <Link href="/admin/briefs" className="mb-4 inline-flex items-center gap-1.5 text-sm text-accent hover:underline">
         <ArrowLeft className="size-4" /> Бүх хүсэлт
       </Link>
@@ -70,7 +84,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Brief details */}
         <div className="rounded-2xl border border-white/10 bg-card p-6">
-          <h2 className="mb-4 text-lg font-semibold">Брифийн мэдээлэл</h2>
+          <h2 className="mb-4 text-lg font-semibold">Харилцагчийн хүсэлт</h2>
           <div className="flex flex-col gap-4">
             <Field label="Үйлчилгээ">{b.services.join(", ")}</Field>
             <Field label="Танилцуулга">{b.about}</Field>
@@ -92,7 +106,23 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
                 ))}
               </Field>
             )}
-            <Field label="Тэмдэглэл">{b.notes}</Field>
+            <Field label="Тэмдэглэл"><span className="whitespace-pre-line">{otherNotes}</span></Field>
+          </div>
+          {/* Customer's own description of the system */}
+          <div className="mt-6 border-t border-white/10 pt-5">
+            <h3 className="mb-3 text-sm font-semibold">Системийн тайлбар (харилцагчийн үгээр)</h3>
+            <div className="flex flex-col gap-3">
+              {SPEC_FIELDS.map((f) => (
+                <div key={f.key}>
+                  <div className="text-xs uppercase tracking-wide text-muted-foreground">{f.label}</div>
+                  {spec[f.key] ? (
+                    <div className="mt-0.5 whitespace-pre-line text-sm">{spec[f.key]}</div>
+                  ) : (
+                    <div className="mt-0.5 text-sm text-warning/80">— хариулаагүй{f.required ? " (шаардлагатай)" : ""}</div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -108,13 +138,31 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
             <div className="mt-4 divide-y divide-white/5 text-sm">
               {est.items.map((it, i) => (
                 <div key={i} className="flex items-center justify-between py-1.5">
-                  <span className="text-muted-foreground">{it.label}</span>
-                  <span>{formatMnt(it.min)} – {formatMnt(it.max)}</span>
+                  <span className="min-w-0 text-muted-foreground">
+                    {it.label}
+                    {it.note && <span className="ml-1 text-xs text-accent-cyan">({it.note})</span>}
+                  </span>
+                  <span className="shrink-0 pl-3">{it.max ? `${formatMnt(it.min)} – ${formatMnt(it.max)}` : "0₮"}</span>
                 </div>
               ))}
             </div>
+            <div className={`mt-4 rounded-xl border px-3 py-2 text-sm ${fitTone}`}>
+              <span className="font-medium">Төсөв: {b.budget || "заагаагүй"}</span> — {fit.message}
+            </div>
+            {phase && (
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-sm">
+                <div className="font-medium">1-р үе шатны санал: {formatMnt(phase.estimate.min)} – {formatMnt(phase.estimate.max)}</div>
+                <div className="mt-1 text-muted-foreground">Одоо: {phase.now.length ? phase.now.join(", ") : "зөвхөн үндсэн багц"}</div>
+                {phase.later.length > 0 && <div className="text-muted-foreground">Дараагийн шатанд: {phase.later.join(", ")}</div>}
+                {phase.baseOverBudget && (
+                  <div className="mt-1 text-warning">Үндсэн багц өөрөө төсвөөс их — жижиг багц (жишээ нь энгийн вэб + QPay) санал болгох эсвэл төсвийг тодруулна.</div>
+                )}
+              </div>
+            )}
             <p className="mt-3 text-xs text-muted-foreground">
-              * Энэ нь системийн автомат тооцоолол. Доор эцсийн үнэлгээгээ баталгаажуулна уу.
+              Багцад багтсан функцийг дахин тооцохгүй. Тарифыг{" "}
+              <Link href="/admin/catalogue/estimate-rates" className="text-accent hover:underline">Үнэлгээний тариф</Link>
+              {" "}хэсгээс өөрчилнө. Эцсийн дүнг доор баталгаажуулна.
             </p>
           </div>
 
@@ -165,6 +213,31 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
             </p>
           </div>
         </div>
+      </div>
+      {/* Development prompt built from the customer's answers */}
+      <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6">
+        <div className="mb-1 flex items-center gap-2">
+          <Terminal className="size-5 text-accent" />
+          <h2 className="text-lg font-semibold">Хөгжүүлэлтийн промпт</h2>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Харилцагчийн хариултаас автоматаар бүрдсэн даалгавар — Claude Code эсвэл хөгжүүлэгчид шууд өгнө.
+        </p>
+        {gaps.length > 0 ? (
+          <div className="mb-4 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm">
+            <div className="mb-2 flex items-center gap-2 font-medium text-warning">
+              <AlertTriangle className="size-4" /> Харилцагчаас тодруулах {gaps.length} зүйл
+            </div>
+            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+              {gaps.map((g) => <li key={g.label}>{g.question}</li>)}
+            </ul>
+          </div>
+        ) : (
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-4 py-2 text-sm text-success">
+            <CircleCheck className="size-4" /> Промпт бүрэн — хөгжүүлэлт эхлүүлэхэд бэлэн.
+          </div>
+        )}
+        <CopyPrompt text={prompt} />
       </div>
     </div>
   );

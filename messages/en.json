@@ -131,7 +131,7 @@
       "title": "The <accent>builders</accent> of Mongolia's digital future",
       "description": "We combine technology, design and strategy to bring Mongolian businesses up to world standards.",
       "missionTitle": "Our <accent>mission</accent>",
-      "missionP1": "Since our founding in 2018, we've successfully delivered 120+ projects and become the digital partner of leading organizations across many industries in Mongolia.",
+      "missionP1": "We build and run our own products every day — the BizPrint printing platform, the eseller.mn marketplace, the Yria AI chatbot, MenuGo QR menus and Bizco.mn. As an official Microsoft partner we also supply software and licences from one place.",
       "missionP2": "We don't just build websites and apps. We solve real business problems with smart technology and create measurable growth.",
       "valuesTitle": "Our values",
       "teamTitle": "Our <accent>team</accent>",
@@ -432,7 +432,11 @@
     "addonsHint": "One contract, one invoice — in MNT with VAT.",
     "supportTitle": "Who runs it after launch?",
     "supportHint": "Most systems stall after launch. We can run yours.",
-    "error": "Something went wrong. Please retry or call 8080-1677."
+    "error": "Something went wrong. Please retry or call 8080-1677.",
+    "stepSpec": "Your system",
+    "specTitle": "Describe the system in your own words",
+    "specHint": "We write the development brief straight from your answers — the clearer they are, the more accurate the price and timeline.",
+    "specLater": "I'd rather explain this in a meeting"
   },
   "checkoutAuth": {
     "title": "Sign in required",

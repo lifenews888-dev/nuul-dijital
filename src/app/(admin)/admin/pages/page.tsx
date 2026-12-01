@@ -18,7 +18,7 @@ export default async function AdminPagesPage() {
 
   return (
     <div>
-      <AdminHeader title="Хуудаснууд" description="Статик хуудсуудыг удирдах" newHref="/admin/pages/new" />
+      <AdminHeader title="Хуудаснууд" description="Нэмэлт хуудсууд (нууцлалын бодлого, үйлчилгээний нөхцөл гэх мэт)." newHref="/admin/pages/new" />
       {pages.length === 0 ? (
         <EmptyState message="Хуудас алга байна." />
       ) : (

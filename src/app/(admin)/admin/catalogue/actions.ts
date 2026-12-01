@@ -293,3 +293,49 @@ export async function saveLicensePricing(formData: FormData) {
   revalidateTag(CONTENT_TAG);
   revalidatePath("/admin/catalogue/licenses");
 }
+
+/** Saves the project-estimate rate card (admin → Үнэлгээний тариф). */
+export async function saveEstimateRates(formData: FormData) {
+  await requirePermission("settings", "update");
+  const { DEFAULT_RATES, normalizeRates } = await import("@/lib/estimate");
+  const { ESTIMATE_RATES_KEY, readEstimateRates } = await import("@/lib/estimate-rates");
+  const { SETTINGS_TAG } = await import("@/lib/settings");
+  if (str(formData, "reset") === "1") {
+    await db.siteSetting.deleteMany({ where: { key: ESTIMATE_RATES_KEY } });
+  } else {
+    const current = await readEstimateRates();
+    const n = (field: string, fallback: number) => {
+      const v = Number(str(formData, field).replace(/[,\s]/g, ""));
+      return Number.isFinite(v) && v >= 0 ? v : fallback;
+    };
+    const services = Object.fromEntries(
+      Object.entries(current.services).map(([name, s], i) => [
+        name,
+        { base: n(`svc_${i}_base`, s.base), includes: formData.getAll(`svc_${i}_inc`).map(String) },
+      ])
+    );
+    const next = normalizeRates({
+      ...current,
+      services,
+      lightFeature: n("lightFeature", current.lightFeature),
+      heavyFeature: n("heavyFeature", current.heavyFeature),
+      heavyFeatures: formData.getAll("heavy").map(String),
+      extraPage: n("extraPage", current.extraPage),
+      pagesIncluded: n("pagesIncluded", current.pagesIncluded),
+      branding: n("branding", current.branding),
+      bundleDiscountPct: n("bundleDiscountPct", current.bundleDiscountPct),
+      spreadPct: n("spreadPct", current.spreadPct),
+      roundTo: n("roundTo", current.roundTo) || DEFAULT_RATES.roundTo,
+    });
+    const value = JSON.stringify(next);
+    await db.siteSetting.upsert({
+      where: { key: ESTIMATE_RATES_KEY },
+      update: { value },
+      create: { key: ESTIMATE_RATES_KEY, value },
+    });
+  }
+  await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: "Төслийн үнэлгээний тариф шинэчилсэн" });
+  revalidateTag(SETTINGS_TAG);
+  revalidatePath("/admin/catalogue/estimate-rates");
+  revalidatePath("/admin/briefs");
+}

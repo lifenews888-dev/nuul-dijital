@@ -3,7 +3,8 @@ import { briefSchema } from "@/lib/validations";
 import { sendEmail, row } from "@/lib/mail";
 import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
-import { estimateBrief, formatMnt } from "@/lib/estimate";
+import { estimateBrief, budgetFit, formatMnt } from "@/lib/estimate";
+import { readEstimateRates } from "@/lib/estimate-rates";
 
 const yn = (v: boolean | null | undefined) => (v === true ? "Тийм" : v === false ? "Үгүй" : "—");
 const domainLabel: Record<string, string> = {
@@ -23,7 +24,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid input" }, { status: 400 });
     }
     const d = parsed.data;
-    const estimate = estimateBrief(d);
+    const estimate = estimateBrief(d, await readEstimateRates());
+    const fit = budgetFit(estimate, d.budget);
 
     const brief = await persist((db) =>
       db.projectBrief.create({
@@ -79,7 +81,8 @@ export async function POST(req: Request) {
         <h2 style="font-family:sans-serif">Шинэ төслийн бриф</h2>
         <p style="font-family:sans-serif;font-size:16px"><strong>Автомат урьдчилсан үнэлгээ:</strong>
           ${formatMnt(estimate.min)} – ${formatMnt(estimate.max)}
-          <em style="color:#888">(админд батлуулна)</em></p>
+          <em style="color:#888">(админд батлуулна)</em><br/>
+          <span style="font-size:14px">${fit.message}</span></p>
         <table style="font-family:sans-serif;border-collapse:collapse">
           ${row("Нэр", d.name)}
           ${row("Утас", d.phone)}

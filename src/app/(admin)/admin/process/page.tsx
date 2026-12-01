@@ -17,7 +17,7 @@ export default async function AdminProcessPage() {
   );
   return (
     <div>
-      <AdminHeader title="Ажлын явц" description="«Санаанаас үр дүн хүртэл» алхмууд" newHref="/admin/process/new" />
+      <AdminHeader title="Ажлын явц" description="Нүүр хуудасны «Санаанаас үр дүн хүртэл» хэсгийн алхмууд." newHref="/admin/process/new" />
       {steps.length === 0 ? (
         <EmptyState message="Алхам алга байна." />
       ) : (

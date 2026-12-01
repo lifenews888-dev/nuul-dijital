@@ -21,7 +21,7 @@ export default async function AdminMediaPage() {
 
   return (
     <div>
-      <AdminHeader title="Медиа сан" description="Зураг, видео, PDF файл" />
+      <AdminHeader title="Медиа сан" description="Сайтад ашиглах зураг, видео, PDF. Энд байршуулсан файлыг бусад хэсгээс сонгож болно." />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         {/* Upload + register */}

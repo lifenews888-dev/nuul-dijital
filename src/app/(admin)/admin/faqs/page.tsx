@@ -18,7 +18,7 @@ export default async function AdminFaqsPage() {
 
   return (
     <div>
-      <AdminHeader title="Түгээмэл асуултууд" description="FAQ-уудыг удирдах" newHref="/admin/faqs/new" />
+      <AdminHeader title="Түгээмэл асуултууд" description="Сайтын «Түгээмэл асуулт» хэсэг болон AI туслахын мэдлэг." newHref="/admin/faqs/new" />
       {faqs.length === 0 ? (
         <EmptyState message="FAQ алга байна." />
       ) : (

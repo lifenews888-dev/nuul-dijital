@@ -17,7 +17,7 @@ export default async function AdminValuesPage() {
   );
   return (
     <div>
-      <AdminHeader title="Үнэт зүйлс" description="«Яагаад Nuul» хэсгийн үнэт зүйлс" newHref="/admin/values/new" />
+      <AdminHeader title="Үнэт зүйлс" description="Нүүр болон «Бидний тухай» хуудасны «Яагаад Нүүл» хэсгийн давуу талууд." newHref="/admin/values/new" />
       {values.length === 0 ? (
         <EmptyState message="Үнэт зүйл алга байна." />
       ) : (

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser, safe } from "@/lib/admin";
 import { estimateBrief, formatMnt } from "@/lib/estimate";
+import { readEstimateRates } from "@/lib/estimate-rates";
 import { siteConfig } from "@/lib/site";
 import { LogoMark } from "@/components/shared/logo";
 import { PrintBar } from "@/components/admin/print-bar";
@@ -15,7 +16,7 @@ export default async function BriefPrintPage({ params }: { params: Promise<{ id:
   const b = await safe(() => db.projectBrief.findUnique({ where: { id } }), null);
   if (!b) notFound();
 
-  const est = estimateBrief(b);
+  const est = estimateBrief(b, await readEstimateRates());
   const ref = `NUUL-${b.id.slice(-6).toUpperCase()}`;
   const hasFinal = b.finalQuote != null;
 
@@ -82,7 +83,7 @@ export default async function BriefPrintPage({ params }: { params: Promise<{ id:
             <tr key={i} className="border-b border-zinc-100">
               <td className="py-2 text-zinc-700">{it.label}</td>
               <td className="py-2 text-right text-zinc-700">
-                {formatMnt(it.min)} – {formatMnt(it.max)}
+                {it.max ? `${formatMnt(it.min)} – ${formatMnt(it.max)}` : "Багцад багтсан"}
               </td>
             </tr>
           ))}

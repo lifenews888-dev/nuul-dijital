@@ -18,7 +18,7 @@ export default async function AdminPostsPage() {
 
   return (
     <div>
-      <AdminHeader title="Нийтлэл" description="Блогийн нийтлэлүүдийг удирдах" newHref="/admin/posts/new" />
+      <AdminHeader title="Нийтлэл" description="Блог хуудсанд гарах нийтлэл. Нийтэлсэн төлөвтэй нь л сайтад харагдана." newHref="/admin/posts/new" />
       {posts.length === 0 ? (
         <EmptyState message="Нийтлэл алга байна." />
       ) : (

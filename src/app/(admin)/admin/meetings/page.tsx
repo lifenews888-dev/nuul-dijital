@@ -24,7 +24,7 @@ export default async function AdminMeetingsPage() {
 
   return (
     <div>
-      <AdminHeader title="Уулзалтууд" description="Уулзалт захиалгын хүсэлтүүд" />
+      <AdminHeader title="Уулзалт" description="Сайтаас цаг товлож уулзах хүсэлт. Шинэ хүсэлтийг товлоод төлөвийг нь шинэчилнэ." />
       {meetings.length === 0 ? (
         <EmptyState message="Уулзалтын хүсэлт алга байна." />
       ) : (

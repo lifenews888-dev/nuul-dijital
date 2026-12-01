@@ -25,8 +25,8 @@ export default async function AdminDomainPricingPage() {
   return (
     <div>
       <AdminHeader
-        title="TLD үнэ"
-        description="Домэйн TLD каталог — үнэ, төлөв, онцлох тохиргоо. Өөрчлөлт шууд хайлт болон checkout-д тусгагдана."
+        title="Домэйны үнэ (TLD)"
+        description=".mn, .com зэрэг өргөтгөл бүрийн бүртгэх, сунгах үнэ. Өөрчилсөн даруйд домэйн хайлт болон төлбөрт тусна."
         newHref="/admin/domains/pricing/new"
         newLabel="TLD нэмэх"
       />

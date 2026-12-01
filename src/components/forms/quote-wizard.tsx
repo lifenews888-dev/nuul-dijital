@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import type { Service } from "@/data/services";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { SPEC_FIELDS, specToNotes, type Spec } from "@/lib/dev-prompt";
 
 /*
  * Nuul Digital project planner.
@@ -101,6 +102,8 @@ type FormData = {
   company: string;
   about: string;
   notes: string;
+  spec: Spec;
+  specLater: boolean;
 };
 
 /* Fields other pages may pre-fill through the URL (domain search → brief). */
@@ -118,6 +121,7 @@ const empty: FormData = {
   outcomes: [], industry: "", start: "", currentUrl: "", services: [], features: {},
   domainStatus: "", domainName: "", hosting: null, hasLogo: null, addons: [], support: "",
   budget: "", timeline: "", name: "", email: "", phone: "", company: "", about: "", notes: "",
+  spec: {}, specLater: false,
 };
 
 function normalizeDomain(raw: string): string {
@@ -133,7 +137,7 @@ function buildInitialState(o?: InitialOverrides): FormData {
   return merged;
 }
 
-const STEP_KEYS = ["step0", "step1", "step2", "step3", "step4"] as const;
+const STEP_KEYS = ["step0", "step1", "stepSpec", "step2", "step3", "step4"] as const;
 
 const pill = (active: boolean) =>
   cn(
@@ -208,9 +212,10 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
   const canNext =
     (step === 0 && data.outcomes.length > 0 && !!data.start) ||
     (step === 1 && data.services.length > 0) ||
-    (step === 2 && !!data.domainStatus) ||
-    (step === 3 && !!data.support && !!data.budget && !!data.timeline) ||
-    step === 4;
+    (step === 2 && (data.specLater || SPEC_FIELDS.every((f) => !f.required || (data.spec[f.key]?.trim().length ?? 0) >= 3))) ||
+    (step === 3 && !!data.domainStatus) ||
+    (step === 4 && !!data.support && !!data.budget && !!data.timeline) ||
+    step === 5;
 
   const last = STEP_KEYS.length - 1;
 
@@ -220,6 +225,7 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
     const later = Object.entries(data.features).filter(([, p]) => p === "later").map(([f]) => f);
     const startLabel = STARTING_POINT.find((s) => s.value === data.start)?.label ?? "";
     const notes = [
+      data.specLater ? "## Системийн тайлбар: уулзалтаар тайлбарлана" : specToNotes(data.spec),
       later.length ? `Дараагийн үе шатанд: ${later.join(", ")}` : "",
       data.addons.length ? `Нэмэлт үйлчилгээ: ${data.addons.join(", ")}` : "",
       data.support ? `Ашиглалтын дараах дэмжлэг: ${data.support}` : "",
@@ -361,8 +367,34 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
             </div>
           )}
 
-          {/* STEP 2 — what runs it: domain, hosting, add-ons */}
+          {/* STEP 2 — the customer describes the system in their own words */}
           {step === 2 && (
+            <div className="flex flex-col gap-6">
+              <Section title={t("specTitle")} hint={t("specHint")}>
+                <div className="flex flex-col gap-5">
+                  {SPEC_FIELDS.map((f) => (
+                    <div key={f.key} className="flex flex-col gap-2">
+                      <Label htmlFor={`spec-${f.key}`}>{f.label}{f.required && !data.specLater ? " *" : ""}</Label>
+                      <Textarea
+                        id={`spec-${f.key}`}
+                        rows={f.key === "flows" ? 4 : 2}
+                        value={data.spec[f.key] ?? ""}
+                        onChange={(e) => up("spec", { ...data.spec, [f.key]: e.target.value })}
+                        placeholder={f.hint}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </Section>
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                <input type="checkbox" checked={data.specLater} onChange={(e) => up("specLater", e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
+                {t("specLater")}
+              </label>
+            </div>
+          )}
+
+          {/* STEP 3 — what runs it: domain, hosting, add-ons */}
+          {step === 3 && (
             <div className="flex flex-col gap-8">
               <Section title={t("domainTitle")}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -388,8 +420,8 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
             </div>
           )}
 
-          {/* STEP 3 — support after launch, budget, timeline */}
-          {step === 3 && (
+          {/* STEP 4 — support after launch, budget, timeline */}
+          {step === 4 && (
             <div className="flex flex-col gap-8">
               <Section title={t("supportTitle")} hint={t("supportHint")}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -418,8 +450,8 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
             </div>
           )}
 
-          {/* STEP 4 — contact */}
-          {step === 4 && (
+          {/* STEP 5 — contact */}
+          {step === 5 && (
             <div className="flex flex-col gap-5">
               <h3 className="text-lg font-semibold sm:text-xl">{t("contactTitle")}</h3>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

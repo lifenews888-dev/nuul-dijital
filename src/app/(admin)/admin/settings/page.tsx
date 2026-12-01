@@ -20,7 +20,7 @@ export default async function AdminSettingsPage() {
   ]);
   return (
     <div className="space-y-8">
-      <AdminHeader title="Тохиргоо" description="Сайтын брэнд ба ерөнхий тохиргоо" />
+      <AdminHeader title="Тохиргоо" description="Лого, компанийн мэдээлэл, банк, сошиал холбоос, Vercel зэрэг ерөнхий тохиргоо." />
       <LogoSettings current={logoUrl} />
       <CompanyProfileForm initial={company} />
       <BankSettingsForm initial={bank} />

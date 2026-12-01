@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { siteConfig } from "@/lib/site";
 
-export async function ContactSection() {
+export async function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" } = {}) {
   const t = await getTranslations("home.contact");
   const details = [
     { icon: Mail, label: t("email"), value: siteConfig.email, href: `mailto:${siteConfig.email}` },
@@ -20,6 +20,7 @@ export async function ContactSection() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div>
             <SectionHeading
+              as={headingAs}
               label={t("label")}
               title={t.rich("title", {
                 accent: (c) => <span className="text-gradient-accent">{c}</span>,

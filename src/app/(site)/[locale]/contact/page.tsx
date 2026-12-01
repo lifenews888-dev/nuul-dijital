@@ -18,7 +18,7 @@ export default async function ContactPage({
   setRequestLocale(locale);
   return (
     <div className="pt-24 lg:pt-28">
-      <ContactSection />
+      <ContactSection headingAs="h1" />
       <FaqSection />
     </div>
   );

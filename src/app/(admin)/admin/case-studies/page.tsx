@@ -17,7 +17,7 @@ export default async function AdminCaseStudiesPage() {
 
   return (
     <div>
-      <AdminHeader title="Кейс судалгаа" description="Кейс судалгаануудыг удирдах" newHref="/admin/case-studies/new" />
+      <AdminHeader title="Кейс судалгаа" description="Төсөл бүрийн асуудал → шийдэл → үр дүнг дэлгэрэнгүй өгүүлэх хуудас." newHref="/admin/case-studies/new" />
       {items.length === 0 ? (
         <EmptyState message="Кейс судалгаа алга байна." />
       ) : (

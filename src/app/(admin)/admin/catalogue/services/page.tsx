@@ -20,8 +20,8 @@ export default async function AdminServicesCataloguePage() {
   return (
     <div>
       <AdminHeader
-        title="Үйлчилгээ"
-        description="Нийтийн сайтын үйлчилгээний каталог. Хоосон бол кодын жагсаалт харагдана."
+        title="Үйлчилгээнүүд"
+        description="«Үйлчилгээ» хуудсанд гарах чиглэлүүд (вэб, AI чатбот, e-commerce…). Энд нэг ч бүртгэл байхгүй бол сайтад анхны жагсаалт харагдана."
         newHref="/admin/catalogue/services/new"
       />
       {services.length === 0 ? (

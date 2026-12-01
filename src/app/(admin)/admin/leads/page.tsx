@@ -25,7 +25,7 @@ export default async function AdminLeadsPage() {
 
   return (
     <div>
-      <AdminHeader title="Лидүүд" description="Үнийн санал хүсэлтүүд (quote requests)" />
+      <AdminHeader title="Үнийн санал хүсэлт" description="Сайтын товч «Үнийн санал авах» формоор ирсэн хүсэлт. Дэлгэрэнгүй төслийн хүсэлт «Төслийн хүсэлт» хэсэгт байна." />
       {leads.length === 0 ? (
         <EmptyState message="Лид алга байна." />
       ) : (

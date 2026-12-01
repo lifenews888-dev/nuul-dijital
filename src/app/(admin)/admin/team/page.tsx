@@ -19,7 +19,7 @@ export default async function AdminTeamPage() {
 
   return (
     <div>
-      <AdminHeader title="Баг" description="Багийн гишүүдийг удирдах" newHref="/admin/team/new" />
+      <AdminHeader title="Баг" description="«Бидний тухай» хуудсанд гарах хамт олон." newHref="/admin/team/new" />
       {members.length === 0 ? (
         <EmptyState message="Багийн гишүүн алга байна." />
       ) : (

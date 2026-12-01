@@ -7,6 +7,8 @@ type SectionHeadingProps = {
   description?: React.ReactNode;
   align?: "left" | "center";
   className?: string;
+  /** Use "h1" when the section is the page's main heading. */
+  as?: "h1" | "h2";
 };
 
 export function SectionHeading({
@@ -15,6 +17,7 @@ export function SectionHeading({
   description,
   align = "left",
   className,
+  as: Tag = "h2",
 }: SectionHeadingProps) {
   return (
     <div
@@ -33,9 +36,9 @@ export function SectionHeading({
         </Reveal>
       )}
       <Reveal delay={0.05}>
-        <h2 className="max-w-3xl text-display-lg font-bold tracking-tight text-foreground">
+        <Tag className="max-w-3xl text-display-lg font-bold tracking-tight text-foreground">
           {title}
-        </h2>
+        </Tag>
       </Reveal>
       {description && (
         <Reveal delay={0.1}>

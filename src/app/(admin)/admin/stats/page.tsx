@@ -17,7 +17,7 @@ export default async function AdminStatsPage() {
   );
   return (
     <div>
-      <AdminHeader title="Статистик" description="Нүүрний тоон үзүүлэлтүүд" newHref="/admin/stats/new" />
+      <AdminHeader title="Нүүрний тоо баримт" description="Нүүр хуудасны дээд хэсэгт гарах тоонууд (жишээ: хэрэгжүүлсэн төсөл). Зөвхөн баталж чадах бодит тоо оруулна; хоосон бол хэсэг харагдахгүй." newHref="/admin/stats/new" />
       {stats.length === 0 ? (
         <EmptyState message="Статистик алга байна." />
       ) : (

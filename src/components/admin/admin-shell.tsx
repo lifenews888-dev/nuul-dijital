@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   LayoutDashboard,
+  Mail,
+  Calculator,
+  ChevronDown,
   FileText,
   FileStack,
   Briefcase,
@@ -46,51 +49,100 @@ type NavItem = {
   icon: typeof LayoutDashboard;
   exact?: boolean;
   section: keyof ReturnType<typeof visibleSections>;
+  /** Key into the badge counts (new / waiting items) */
+  badge?: string;
 };
 
-const NAV: NavItem[] = [
-  { href: "/admin", label: "Хяналтын самбар", icon: LayoutDashboard, exact: true, section: "dashboard" },
-  { href: "/admin/pages", label: "Хуудаснууд", icon: FileStack, section: "content" },
-  { href: "/admin/posts", label: "Нийтлэл", icon: FileText, section: "content" },
-  { href: "/admin/projects", label: "Төслүүд", icon: FolderKanban, section: "content" },
-  { href: "/admin/case-studies", label: "Кейс судалгаа", icon: Briefcase, section: "content" },
-  { href: "/admin/catalogue/services", label: "Үйлчилгээ", icon: Sparkles, section: "content" },
-  { href: "/admin/catalogue/software", label: "Программ хангамж", icon: AppWindow, section: "content" },
-  { href: "/admin/catalogue/categories", label: "Программын ангилал", icon: Tags, section: "content" },
-  { href: "/admin/catalogue/licenses", label: "Лицензийн үнэ", icon: BadgeDollarSign, section: "content" },
-  { href: "/admin/testimonials", label: "Сэтгэгдэл", icon: Quote, section: "testimonials" },
-  { href: "/admin/team", label: "Баг", icon: UserCog, section: "team" },
-  { href: "/admin/faqs", label: "FAQ", icon: HelpCircle, section: "faqs" },
-  { href: "/admin/stats", label: "Статистик", icon: BarChart3, section: "site" },
-  { href: "/admin/values", label: "Үнэт зүйлс", icon: Gem, section: "site" },
-  { href: "/admin/process", label: "Ажлын явц", icon: Workflow, section: "site" },
-  { href: "/admin/careers", label: "Ажлын байр", icon: Users, section: "jobs" },
-  { href: "/admin/media", label: "Медиа сан", icon: ImageIcon, section: "media" },
-  { href: "/admin/domains/orders", label: "Домэйн захиалга", icon: Globe, section: "domains" },
-  { href: "/admin/services/orders", label: "Үйлчилгээ захиалга", icon: Server, section: "domains" },
-  { href: "/admin/domains/pricing", label: "TLD үнэ", icon: Tags, section: "domainsManage" },
-  { href: "/admin/support", label: "Дэмжлэг", icon: LifeBuoy, section: "leads" },
-  { href: "/admin/leads", label: "Лидүүд", icon: Inbox, section: "leads" },
-  { href: "/admin/licensing", label: "Лицензийн удирдлага", icon: Gauge, section: "leads" },
-  { href: "/admin/software-quotes", label: "Лицензийн хүсэлт", icon: KeyRound, section: "leads" },
-  { href: "/admin/briefs", label: "Загвар хүсэлт", icon: ClipboardList, section: "leads" },
-  { href: "/admin/contacts", label: "Холбоо барих", icon: Inbox, section: "leads" },
-  { href: "/admin/meetings", label: "Уулзалтууд", icon: CalendarCheck, section: "leads" },
-  { href: "/admin/chats", label: "AI чат", icon: Bot, section: "leads" },
-  { href: "/admin/activity", label: "Үйл ажиллагаа", icon: History, section: "activity" },
-  { href: "/admin/settings", label: "Тохиргоо", icon: Settings, section: "settings" },
+type NavGroup = { title?: string; collapsible?: boolean; items: NavItem[] };
+
+/*
+ * Grouped by what the admin is doing, not by database table:
+ * answer customers → fulfil what was paid → set prices → edit the site.
+ */
+const GROUPS: NavGroup[] = [
+  {
+    items: [{ href: "/admin", label: "Хяналтын самбар", icon: LayoutDashboard, exact: true, section: "dashboard" }],
+  },
+  {
+    title: "Хүсэлт ба борлуулалт",
+    items: [
+      { href: "/admin/briefs", label: "Төслийн хүсэлт", icon: ClipboardList, section: "leads", badge: "briefs" },
+      { href: "/admin/software-quotes", label: "Лицензийн хүсэлт", icon: KeyRound, section: "leads", badge: "softwareQuotes" },
+      { href: "/admin/leads", label: "Үнийн санал хүсэлт", icon: Inbox, section: "leads", badge: "leads" },
+      { href: "/admin/contacts", label: "Холбоо барих зурвас", icon: Mail, section: "leads", badge: "contacts" },
+      { href: "/admin/meetings", label: "Уулзалт", icon: CalendarCheck, section: "leads", badge: "meetings" },
+      { href: "/admin/chats", label: "AI чатын яриа", icon: Bot, section: "leads" },
+      { href: "/admin/licensing", label: "Лицензийн автоматжуулалт", icon: Gauge, section: "leads" },
+    ],
+  },
+  {
+    title: "Захиалга ба дэмжлэг",
+    items: [
+      { href: "/admin/services/orders", label: "Үйлчилгээ, лицензийн захиалга", icon: Server, section: "domains", badge: "serviceOrders" },
+      { href: "/admin/domains/orders", label: "Домэйн захиалга", icon: Globe, section: "domains", badge: "domainOrders" },
+      { href: "/admin/support", label: "Дэмжлэгийн хүсэлт", icon: LifeBuoy, section: "leads", badge: "support" },
+    ],
+  },
+  {
+    title: "Бүтээгдэхүүн ба үнэ",
+    items: [
+      { href: "/admin/catalogue/estimate-rates", label: "Төслийн үнэлгээний тариф", icon: Calculator, section: "settings" },
+      { href: "/admin/catalogue/licenses", label: "Лицензийн үнэ (SKU)", icon: BadgeDollarSign, section: "content" },
+      { href: "/admin/catalogue/software", label: "Программ хангамж", icon: AppWindow, section: "content" },
+      { href: "/admin/catalogue/categories", label: "Программын ангилал", icon: Tags, section: "content" },
+      { href: "/admin/catalogue/services", label: "Үйлчилгээнүүд", icon: Sparkles, section: "content" },
+      { href: "/admin/domains/pricing", label: "Домэйны үнэ (TLD)", icon: Tags, section: "domainsManage" },
+    ],
+  },
+  {
+    title: "Сайтын агуулга",
+    collapsible: true,
+    items: [
+      { href: "/admin/pages", label: "Хуудаснууд", icon: FileStack, section: "content" },
+      { href: "/admin/posts", label: "Нийтлэл", icon: FileText, section: "content" },
+      { href: "/admin/projects", label: "Төслүүд (портфолио)", icon: FolderKanban, section: "content" },
+      { href: "/admin/case-studies", label: "Кейс судалгаа", icon: Briefcase, section: "content" },
+      { href: "/admin/testimonials", label: "Харилцагчийн сэтгэгдэл", icon: Quote, section: "testimonials" },
+      { href: "/admin/team", label: "Баг", icon: UserCog, section: "team" },
+      { href: "/admin/faqs", label: "Түгээмэл асуулт", icon: HelpCircle, section: "faqs" },
+      { href: "/admin/stats", label: "Нүүрний тоо баримт", icon: BarChart3, section: "site" },
+      { href: "/admin/values", label: "Үнэт зүйлс", icon: Gem, section: "site" },
+      { href: "/admin/process", label: "Ажлын явц", icon: Workflow, section: "site" },
+      { href: "/admin/careers", label: "Ажлын байр", icon: Users, section: "jobs" },
+      { href: "/admin/media", label: "Медиа сан", icon: ImageIcon, section: "media" },
+    ],
+  },
+  {
+    title: "Систем",
+    items: [
+      { href: "/admin/activity", label: "Үйлдлийн түүх", icon: History, section: "activity" },
+      { href: "/admin/settings", label: "Тохиргоо", icon: Settings, section: "settings" },
+    ],
+  },
 ];
+
+const isActive = (item: NavItem, pathname: string) =>
+  item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 
 export function AdminShell({
   children,
   user,
+  counts = {},
 }: {
   children: React.ReactNode;
   user: { name?: string | null; email?: string | null; role?: string };
+  counts?: Record<string, number>;
 }) {
   const pathname = usePathname();
   const sections = visibleSections(user.role);
-  const nav = NAV.filter((item) => sections[item.section]);
+  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((item) => sections[item.section]) })).filter(
+    (g) => g.items.length > 0
+  );
+  const contentActive = groups.some((g) => g.collapsible && g.items.some((i) => isActive(i, pathname)));
+  const [contentOpen, setContentOpen] = useState(contentActive);
+  useEffect(() => {
+    if (contentActive) setContentOpen(true);
+  }, [contentActive]);
   const roleLabel = ROLE_LABELS[(user.role as Role) ?? "USER"] ?? user.role;
   const [open, setOpen] = useState(false);
 
@@ -98,8 +150,6 @@ export function AdminShell({
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
-  const SIDEBAR_W = 256; // px
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,23 +169,53 @@ export function AdminShell({
           </span>
         </Link>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-          {nav.map((item) => {
-            const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto p-3">
+          {groups.map((group, gi) => {
+            const expanded = !group.collapsible || contentOpen;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-accent/10 text-accent"
-                    : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-                )}
-              >
-                <item.icon className="size-4 shrink-0" />
-                {item.label}
-              </Link>
+              <div key={group.title ?? gi} className="flex flex-col gap-0.5">
+                {group.title &&
+                  (group.collapsible ? (
+                    <button
+                      type="button"
+                      onClick={() => setContentOpen((o) => !o)}
+                      aria-expanded={expanded}
+                      className="flex items-center justify-between px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 hover:text-foreground"
+                    >
+                      {group.title}
+                      <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
+                    </button>
+                  ) : (
+                    <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                      {group.title}
+                    </div>
+                  ))}
+                {expanded &&
+                  group.items.map((item) => {
+                    const active = isActive(item, pathname);
+                    const count = item.badge ? counts[item.badge] ?? 0 : 0;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                          active
+                            ? "bg-accent/10 text-accent"
+                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                        )}
+                      >
+                        <item.icon className="size-4 shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        {count > 0 && (
+                          <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                            {count > 99 ? "99+" : count}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+              </div>
             );
           })}
         </nav>
@@ -164,7 +244,7 @@ export function AdminShell({
       )}
 
       {/* ---- Content (offset by sidebar width on desktop) ---- */}
-      <div className="lg:pl-64">
+      <div className="min-w-0 overflow-x-clip lg:pl-64">
         {/* Mobile top bar with hamburger */}
         <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-card/90 px-4 py-3 backdrop-blur lg:hidden">
           <button

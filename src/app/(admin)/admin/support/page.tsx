@@ -35,8 +35,8 @@ export default async function AdminSupportPage() {
   return (
     <div>
       <AdminHeader
-        title="Дэмжлэг"
-        description="Үйлчлүүлэгчийн тикет, SLA, хариу өгөх"
+        title="Дэмжлэгийн хүсэлт"
+        description="Үйлчлүүлэгчийн асуудал, засварын хүсэлт. Шинэ хүсэлтийг хариуцагчид хуваарилж, хугацаанд нь хариулна."
       />
       {tickets.length === 0 ? (
         <EmptyState message="Тикет алга байна." />

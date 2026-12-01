@@ -25,7 +25,7 @@ export default async function AdminActivityPage() {
 
   return (
     <div>
-      <AdminHeader title="Үйл ажиллагааны түүх" description="Аудит лог — сүүлийн 200 бичлэг" />
+      <AdminHeader title="Үйлдлийн түүх" description="Админд хэн, хэзээ, юу өөрчилсөн — сүүлийн 200 бичлэг." />
       {logs.length === 0 ? (
         <EmptyState message="Бүртгэл алга байна." />
       ) : (

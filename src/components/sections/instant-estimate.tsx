@@ -7,7 +7,7 @@ import { motion, useSpring, useTransform, AnimatePresence } from "framer-motion"
 import { Sparkles, Zap, ArrowRight, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Service } from "@/data/services";
-import { estimateBrief, formatMnt } from "@/lib/estimate";
+import { estimateBrief, formatMnt, DEFAULT_RATES, type EstimateRates } from "@/lib/estimate";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,14 +30,14 @@ function AnimatedMnt({ value }: { value: number }) {
   return <motion.span>{text}</motion.span>;
 }
 
-export function InstantEstimate({ services }: { services: Service[] }) {
+export function InstantEstimate({ services, rates = DEFAULT_RATES }: { services: Service[]; rates?: EstimateRates }) {
   const t = useTranslations("home.estimate");
   const [selServices, setSelServices] = useState<string[]>(["Вэб хөгжүүлэлт"]);
   const [selFeatures, setSelFeatures] = useState<string[]>([]);
 
   const est = useMemo(
-    () => estimateBrief({ services: selServices, features: selFeatures, pages: [] }),
-    [selServices, selFeatures]
+    () => estimateBrief({ services: selServices, features: selFeatures, pages: [] }, rates),
+    [selServices, selFeatures, rates]
   );
 
   const toggle = (arr: string[], set: (v: string[]) => void, item: string) =>

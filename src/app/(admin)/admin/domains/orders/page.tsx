@@ -73,7 +73,7 @@ export default async function AdminDomainOrdersPage({
         description={
           actionCount > 0
             ? `${actionCount} захиалга бүртгэл хүлээгдэж байна (Төлсөн + Бүртгэж байна).`
-            : "Зочин checkout, QPay төлбөр, гараар бүртгэх workflow."
+            : "Сайтаас домэйн худалдаж авсан захиалга. Төлбөр орсны дараа бүртгэгч дээр бүртгээд «Дууссан» болгоно."
         }
       />
 

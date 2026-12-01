@@ -8,6 +8,7 @@ import { PortfolioShowcase } from "@/components/sections/portfolio-showcase";
 import { AISolutions } from "@/components/sections/ai-solutions";
 import { IndustriesTabs } from "@/components/sections/industries-tabs";
 import { InstantEstimate } from "@/components/sections/instant-estimate";
+import { getEstimateRates } from "@/lib/estimate-rates";
 import { TestimonialsSection } from "@/components/sections/testimonials-section";
 import { ProcessSection } from "@/components/sections/process-section";
 import { FaqSection } from "@/components/sections/faq-section";
@@ -28,13 +29,14 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [testimonials, allProjects, stats, values, steps, services] = await Promise.all([
+  const [testimonials, allProjects, stats, values, steps, services, estimateRates] = await Promise.all([
     getTestimonials(),
     getProjects(),
     getStats(),
     getValues(),
     getProcessSteps(),
     getServices(),
+    getEstimateRates(),
   ]);
   const featured = allProjects.filter((p) => p.featured);
   const showcaseProjects = featured.length ? featured : allProjects.slice(0, 3);
@@ -65,7 +67,7 @@ export default async function HomePage({
       {/* How the work runs, before what it costs: the estimate is easier to
           accept once the visitor knows what they get for it. */}
       <ProcessSection steps={steps} />
-      <InstantEstimate services={services} />
+      <InstantEstimate services={services} rates={estimateRates} />
 
       {/* Objections answered last, immediately before the ask. The JSON-LD is
           left to /contact so three pages do not all claim to be the FAQ. */}

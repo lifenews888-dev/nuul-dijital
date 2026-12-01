@@ -7,7 +7,9 @@ import { AdminHeader, EmptyState } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { StatusSelect } from "@/components/admin/status-select";
 import { Badge } from "@/components/ui/badge";
-import { formatMnt } from "@/lib/estimate";
+import { estimateBrief, budgetFit, formatMnt } from "@/lib/estimate";
+import { readEstimateRates } from "@/lib/estimate-rates";
+import { promptGaps } from "@/lib/dev-prompt";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -28,15 +30,20 @@ export default async function AdminBriefsPage() {
     () => db.projectBrief.findMany({ orderBy: { createdAt: "desc" } }),
     [] as Awaited<ReturnType<typeof db.projectBrief.findMany>>
   );
+  const rates = await readEstimateRates();
 
   return (
     <div>
-      <AdminHeader title="Загвар сайт хүсэлтүүд" description="Дэлгэрэнгүй төслийн брифүүд" />
+      <AdminHeader title="Төслийн хүсэлтүүд" description="Сайт, систем, апп хийлгэх хүсэлт. Үнэлгээ нь одоогийн тарифаар автоматаар бодогдоно; дэлгэрэнгүйд эцсийн үнэ болон хөгжүүлэлтийн промпт гарна." />
       {briefs.length === 0 ? (
         <EmptyState message="Бриф хүсэлт алга байна." />
       ) : (
         <div className="flex flex-col gap-4">
-          {briefs.map((b) => (
+          {briefs.map((b) => {
+            const est = estimateBrief(b, rates);
+            const fit = budgetFit(est, b.budget);
+            const gaps = promptGaps(b).length;
+            return (
             <div key={b.id} className="rounded-2xl border border-white/10 bg-card p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
@@ -55,12 +62,21 @@ export default async function AdminBriefsPage() {
                     {b.location ? ` · ${b.location}` : ""}
                   </div>
                   <div className="mt-1 text-sm">
-                    <span className="text-muted-foreground">Үнэлгээ:</span>{" "}
+                    <span className="text-muted-foreground">{b.finalQuote != null ? "Эцсийн үнэ:" : "Үнэлгээ:"}</span>{" "}
                     <span className="font-semibold text-accent-cyan">
                       {b.finalQuote != null
                         ? formatMnt(b.finalQuote)
-                        : `${formatMnt(b.estimateMin)} – ${formatMnt(b.estimateMax)}`}
+                        : `${formatMnt(est.min)} – ${formatMnt(est.max)}`}
                     </span>
+                    {b.finalQuote == null && fit.status === "over" && (
+                      <Badge className="ml-2 border-error/40 text-error">Төсвөөс давсан</Badge>
+                    )}
+                    {b.finalQuote == null && fit.status === "fits" && (
+                      <Badge className="ml-2 border-success/40 text-success">Төсөвт багтана</Badge>
+                    )}
+                    <Badge className={`ml-2 ${gaps ? "border-warning/40 text-warning" : "border-success/40 text-success"}`}>
+                      {gaps ? `Промпт: ${gaps} зүйл дутуу` : "Промпт бүрэн"}
+                    </Badge>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -106,11 +122,12 @@ export default async function AdminBriefsPage() {
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{formatDate(b.createdAt)}</span>
                 <Link href={`/admin/briefs/${b.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
-                  Үнэлгээ / Хэвлэх <ArrowRight className="size-4" />
+                  Үнэлгээ ба промпт <ArrowRight className="size-4" />
                 </Link>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

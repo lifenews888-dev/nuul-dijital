@@ -25,7 +25,7 @@ export default async function AdminSoftwareVendorsPage() {
     <div>
       <AdminHeader
         title="Программ хангамж"
-        description="Үйлдвэрлэгчид. Хоосон бол кодын каталог харагдана."
+        description="Сайтын «Программ хангамж» хуудсанд гарах үйлдвэрлэгчид (Microsoft, Adobe…). Үнийг «Лицензийн үнэ (SKU)» хэсэгт оруулна. Энд бүртгэл байхгүй бол анхны жагсаалт харагдана."
         newHref="/admin/catalogue/software/new"
       />
       {vendors.length === 0 ? (

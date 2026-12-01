@@ -76,7 +76,7 @@ export default async function LicensingControlPage() {
   return (
     <div className="space-y-8">
       <AdminHeader
-        title="Лицензийн удирдлага"
+        title="Лицензийн автоматжуулалт"
         description="Хүсэлт → дистрибьютор → үнийн санал → төлбөр → хүлээлгэн өгөх → сунгалт. Бүх алхам нэг дор."
       />
 
