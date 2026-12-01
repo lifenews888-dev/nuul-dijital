@@ -645,7 +645,7 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
         <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#666;margin:24px 0 8px">Нөхцөл</h3>
         <ul style="font-size:14px;line-height:1.7;padding-left:18px;margin:0">
           <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлнэ.</li>
-          <li>Гэрээ байгуулж, НӨАТ-ын нэхэмжлэх олгоно. Төлбөр төгрөгөөр.</li>
+          <li>Гэрээ байгуулж, нэхэмжлэх ба И-баримт олгоно. Төлбөр төгрөгөөр.</li>
           <li>Лицензийн гэрчилгээ, идэвхжүүлэлтийн мэдээллийг хүлээлгэн өгнө.</li>
           <li>Дурдсан бүтээгдэхүүний нэр, барааны тэмдэг нь эрх эзэмшигчийн өмч юм.</li>
         </ul>

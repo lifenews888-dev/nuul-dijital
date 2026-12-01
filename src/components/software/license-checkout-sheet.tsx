@@ -246,7 +246,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
                   details={[
                     { label: "Захиалгын дугаар", value: order.orderNumber, mono: true },
                     { label: "Лиценз", value: order.label },
-                    { label: "Нийт (НӨАТ орсон)", value: formatMnt(order.totalAmount), highlight: true },
+                    { label: "Нийт", value: formatMnt(order.totalAmount), highlight: true },
                   ]}
                   tips={
                     paid
@@ -307,7 +307,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
                       <Input id="lic-reg" inputMode="numeric" value={regNumber} onChange={(e) => setRegNumber(e.target.value)} />
                     </div>
                   </div>
-                  <p className="-mt-2 text-xs text-muted-foreground">ТТД оруулбал НӨАТ-ын баримтыг байгууллагын нэр дээр гаргана.</p>
+                  <p className="-mt-2 text-xs text-muted-foreground">ТТД оруулбал И-баримтыг байгууллагын нэр дээр гаргана.</p>
 
                   <div className="space-y-2">
                     <span className="text-sm font-medium">Төлбөрийн хэлбэр</span>

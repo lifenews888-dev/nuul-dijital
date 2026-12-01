@@ -429,7 +429,7 @@
     "now": "Now",
     "later": "Later",
     "addonsTitle": "Add-on services",
-    "addonsHint": "One contract, one invoice — in MNT with VAT.",
+    "addonsHint": "One contract, one invoice — in MNT.",
     "supportTitle": "Who runs it after launch?",
     "supportHint": "Most systems stall after launch. We can run yours.",
     "error": "Something went wrong. Please retry or call 8080-1677.",
@@ -1025,7 +1025,7 @@
     "cta": "Learn more →",
     "software": {
       "title": "Software licences",
-      "short": "Adobe, Microsoft, Autodesk, Kaspersky — billed in MNT with a VAT invoice."
+      "short": "Adobe, Microsoft, Autodesk, Kaspersky — billed in MNT with an invoice."
     },
     "domains": {
       "title": "Domains",

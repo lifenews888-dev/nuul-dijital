@@ -51,7 +51,7 @@ export function LicenseConfigurator({ offers, vendorName }: { offers: LicenseOff
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Шууд үнэ</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight">{vendorName} — сонгоод захиал</h2>
         </div>
-        <p className="text-xs text-muted-foreground">Үнэ НӨАТ орсон, нэг хэрэглэгч / хугацаанд</p>
+        <p className="text-xs text-muted-foreground">Эцсийн үнэ, нэг хэрэглэгч / хугацаанд</p>
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">

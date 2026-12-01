@@ -33,9 +33,9 @@ export async function licenseKnowledge(): Promise<string> {
     .join("\n");
 
   return `
-ПРОГРАММ ХАНГАМЖИЙН ЛИЦЕНЗ (албан ёсны дистрибьютороор, төгрөгөөр, НӨАТ-ын баримттай; Nuul Digital нь Microsoft AI Cloud Partner Program-ийн гишүүн):
+ПРОГРАММ ХАНГАМЖИЙН ЛИЦЕНЗ (албан ёсны дистрибьютороор, төгрөгөөр, нэхэмжлэх ба И-баримттай; Нүүл Дижитал НӨАТ төлөгч биш тул "НӨАТ" гэж бүү хэл; Nuul Digital нь Microsoft AI Cloud Partner Program-ийн гишүүн):
 Үйлдвэрлэгчид: ${vendorLine || "Microsoft, Adobe, Autodesk, Kaspersky гэх мэт"}.
-${priceLines ? `ШУУД ҮНЭ (НӨАТ орсон):\n${priceLines}\nБүх үнэ: /software/pricing` : "Одоогоор шууд үнэ тавигдаагүй — бүх лицензийг үнийн саналаар."}
+${priceLines ? `ШУУД ҮНЭ (эцсийн үнэ):\n${priceLines}\nБүх үнэ: /software/pricing` : "Одоогоор шууд үнэ тавигдаагүй — бүх лицензийг үнийн саналаар."}
 
 ЛИЦЕНЗИЙН ДҮРЭМ:
 - Үнэ асуувал дээрх жагсаалтаас яг тэр үнийг хэл; хэрэглэгчийн тоо хэлсэн бол нийт дүнг тооцоод хэл (нэгж үнэ × тоо).

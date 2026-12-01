@@ -13,7 +13,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Программ хангамжийн лицензийн үнэ",
   description:
-    "Microsoft 365, Kaspersky болон бусад лицензийн шууд үнэ — НӨАТ орсон, төгрөгөөр. Онлайнаар захиалж QPay-ээр төлөх, эсвэл албан үнийн санал татах.",
+    "Microsoft 365, Kaspersky болон бусад лицензийн шууд үнэ — эцсийн үнэ, төгрөгөөр. Онлайнаар захиалж QPay-ээр төлөх, эсвэл албан үнийн санал татах.",
   path: "/software/pricing",
   keywords: ["лицензийн үнэ", "Microsoft 365 үнэ", "Kaspersky үнэ", "программ хангамж үнэ Монгол"],
 });
@@ -45,7 +45,7 @@ export default async function SoftwarePricingPage({ params }: { params: Promise<
             Лицензийн <span className="text-gradient-accent">шууд үнэ</span>
           </>
         }
-        description="Үнэ НӨАТ орсон, нэг хэрэглэгч (төхөөрөмж) нэг хугацаанд. Сонгоод шууд захиалах, эсвэл албан үнийн санал татаж аваарай. Жагсаалтад байхгүй бүтээгдэхүүнд 24 цагийн дотор үнийн санал илгээнэ."
+        description="Эцсийн үнэ, нэг хэрэглэгч (төхөөрөмж) нэг хугацаанд. Сонгоод шууд захиалах, эсвэл албан үнийн санал татаж аваарай. Жагсаалтад байхгүй бүтээгдэхүүнд 24 цагийн дотор үнийн санал илгээнэ."
       />
 
       <section className="container-wide">

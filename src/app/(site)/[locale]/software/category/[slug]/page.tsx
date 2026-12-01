@@ -33,7 +33,7 @@ export async function generateMetadata({
     .join(", ");
   return buildMetadata({
     title: `${c.title} — лиценз Монголд`,
-    description: `${c.description} Шийдлүүд: ${names}. Байгууллагын лиценз төгрөгөөр, НӨАТ-ын нэхэмжлэхтэй.`,
+    description: `${c.description} Шийдлүүд: ${names}. Байгууллагын лиценз төгрөгөөр, нэхэмжлэх ба И-баримттай.`,
     path: `/software/category/${c.slug}`,
     keywords: [c.title, `${c.title} Монгол`, ...c.vendors.map((s) => findVendor(vendors, s)?.name ?? s)],
   });

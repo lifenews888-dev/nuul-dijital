@@ -160,7 +160,7 @@ export default async function LicensingControlPage() {
               </dd>
             </div>
             <div className="col-span-2 text-xs text-muted-foreground">
-              {fx.date ? `${fx.source ?? ""} · ${fx.date}` : "Автоматаар татаж амжаагүй"} · ашиг {pricing.marginPct}% · НӨАТ {pricing.vatPct}%
+              {fx.date ? `${fx.source ?? ""} · ${fx.date}` : "Автоматаар татаж амжаагүй"} · ашиг {pricing.marginPct}% · татварын нэмэгдэл {pricing.vatPct}%
             </div>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">

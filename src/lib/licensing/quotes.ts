@@ -175,7 +175,7 @@ export async function sendQuotationEmails(
         <table style="border-collapse:collapse;font-size:14px;margin:12px 0">
           <tr style="color:#666"><th style="padding:6px 12px;text-align:left">Бүтээгдэхүүн</th><th style="padding:6px 12px">Тоо</th><th style="padding:6px 12px;text-align:left">Хугацаа</th><th style="padding:6px 12px;text-align:right">Дүн</th></tr>
           ${lines}
-          <tr><td colspan="3" style="padding:8px 12px;font-weight:700">Нийт (НӨАТ орсон)</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
+          <tr><td colspan="3" style="padding:8px 12px;font-weight:700">Нийт</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
         </table>
         <p>Хүчинтэй хугацаа: <strong>${validUntil.toISOString().slice(0, 10)}</strong> хүртэл.</p>
         <p><a href="${link}" style="display:inline-block;background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Үнийн санал нээх / PDF хадгалах</a></p>

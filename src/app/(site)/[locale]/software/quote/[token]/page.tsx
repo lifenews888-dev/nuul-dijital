@@ -126,7 +126,7 @@ export default async function LicenseQuotePage({
             ))}
           </tbody>
           <tfoot>
-            {vatRate > 0 && (
+            {vatRate > 0 && company.vatNumber && (
               <>
                 <tr>
                   <td colSpan={5} className="pt-4 text-right text-zinc-600">НӨАТ-гүй дүн</td>
@@ -150,7 +150,7 @@ export default async function LicenseQuotePage({
             <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Нөхцөл</h2>
             <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-zinc-700">
               <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлнэ.</li>
-              <li>Төлбөр төгрөгөөр; НӨАТ-ын баримтыг байгууллагын нэр дээр олгоно.</li>
+              <li>Төлбөр төгрөгөөр; И-баримтыг байгууллагын нэр дээр олгоно.</li>
               <li>Төлбөр орсны дараа идэвхжүүлэх мэдээллийг имэйлээр хүлээлгэн өгнө.</li>
               <li>Үнэ хүчинтэй хугацаандаа мөрдөгдөнө.</li>
             </ul>

@@ -42,7 +42,7 @@ export default async function AdminLicensesPage() {
     <div className="space-y-8">
       <AdminHeader
         title="Лицензийн үнэ (SKU)"
-        description="Дистрибьюторын өртөг × ханш × (1 + ашиг) × (1 + НӨАТ) — сайт дээр шууд үнэ, онлайн захиалга, автомат үнийн санал болно."
+        description="Дистрибьюторын өртөг × ханш × (1 + ашиг) × (1 + татварын нэмэгдэл) — сайт дээр шууд үнэ, онлайн захиалга, автомат үнийн санал болно."
         newHref="/admin/catalogue/licenses/new"
       />
 
@@ -60,7 +60,7 @@ export default async function AdminLicensesPage() {
           <Input name="marginPct" type="number" step="0.1" defaultValue={settings.marginPct} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">НӨАТ %</span>
+          <span className="font-medium" title="НӨАТ төлөгч биш үед: дистрибьюторт төлөх НӨАТ буцаагдахгүй тул зардал болж үнэд шингэнэ. Харилцагчид НӨАТ гэж харагдахгүй.">Татварын нэмэгдэл %</span>
           <Input name="vatPct" type="number" step="0.1" defaultValue={settings.vatPct} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
@@ -93,7 +93,7 @@ export default async function AdminLicensesPage() {
             <Input name="bulkSeats" type="number" defaultValue={settings.bulkSeats} />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">Нэг үнийн саналын доод ашиг (₮, НӨАТ-гүй)</span>
+            <span className="font-medium">Нэг үнийн саналын доод ашиг (₮, татварын нэмэгдэлгүй)</span>
             <Input name="minProfitMnt" type="number" step="5000" defaultValue={settings.minProfitMnt} />
           </label>
           <p className="text-xs text-muted-foreground sm:col-span-3">

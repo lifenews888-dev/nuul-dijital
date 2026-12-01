@@ -56,7 +56,7 @@ export function DistributorPriceForm({
       <div>
         <h2 className="text-lg font-semibold">Дистрибьюторын үнэ → харилцагчид санал</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          MONT TECH-ээс ирсэн <strong>нэг хэрэглэгчийн дилерийн үнийг</strong> оруулна. Ханшийн нэмэгдэл, ашиг, НӨАТ автоматаар нэмэгдэнэ.
+          MONT TECH-ээс ирсэн <strong>нэг хэрэглэгчийн дилерийн үнийг</strong> оруулна. Ханшийн нэмэгдэл, ашиг, татварын нэмэгдэл автоматаар нэмэгдэнэ.
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export function DistributorPriceForm({
           Каталогт хадгалах (дараагийн хүнд шууд үнэ гарна)
         </label>
         <div className="ml-auto text-right">
-          <div className="text-xs text-muted-foreground">Нийт (НӨАТ орсон)</div>
+          <div className="text-xs text-muted-foreground">Нийт</div>
           <div className="text-2xl font-bold text-accent">{fmt(total || null)}</div>
         </div>
       </div>

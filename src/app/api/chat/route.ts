@@ -44,7 +44,7 @@ async function buildSystem(): Promise<string> {
 function fallbackReply(text: string): string {
   const t = text.toLowerCase();
   if (/(лиценз|license|licence|microsoft|office|365|windows|adobe|photoshop|autocad|kaspersky|антивирус)/.test(t))
-    return "Бид Microsoft, Adobe, Autodesk, Kaspersky зэрэг программын лицензийг албан ёсны дистрибьютороор, төгрөгөөр, НӨАТ-ын баримттай нийлүүлдэг. Шууд үнэ, онлайн захиалгыг /software/pricing дээрээс үзээрэй. Жагсаалтад байхгүй бол /software/request хуудсаар үнийн санал аваарай.";
+    return "Бид Microsoft, Adobe, Autodesk, Kaspersky зэрэг программын лицензийг албан ёсны дистрибьютороор, төгрөгөөр, нэхэмжлэх ба И-баримттай нийлүүлдэг. Шууд үнэ, онлайн захиалгыг /software/pricing дээрээс үзээрэй. Жагсаалтад байхгүй бол /software/request хуудсаар үнийн санал аваарай.";
   if (/(үн[эе]|төсөв|хэдэн төгрөг|ханш|price|cost)/.test(t))
     return "Үнэ төслийн хүрээнээс хамаарна: вэбсайт 3–8 сая₮, E-commerce 6–18 сая₮, мобайл апп 10–30 сая₮, AI чатбот 4–12 сая₮ орчим. Тодорхой санал авахыг хүсвэл /quote хуудсанд хэдхэн алхамд бриф бөглөөрэй — бид 24 цагт хариулна.";
   if (/(холбо|утас|имэйл|уулз|contact|meet)/.test(t))
