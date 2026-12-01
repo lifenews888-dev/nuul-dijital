@@ -347,44 +347,60 @@ export const getSoftwareCatalogue = unstable_cache(
     const fallback = { vendors: staticVendors, categories: staticCategories };
     if (!process.env.DATABASE_URL) return fallback;
     try {
-      const [vendorRows, categoryRows] = await Promise.all([
+      const [vendorRows, categoryRows, knownSlugs] = await Promise.all([
         db.softwareVendor.findMany({ where: { active: true }, orderBy: { priority: "asc" } }),
         db.softwareCategory.findMany({
           where: { active: true },
           orderBy: { order: "asc" },
           include: { vendors: { select: { slug: true } } },
         }),
+        // Every slug the database knows, active or not — a vendor the admin
+        // switched off must stay off, not come back from the static file.
+        db.softwareVendor.findMany({ select: { slug: true } }),
       ]);
       // Both halves have to be present: vendors without categories would render
       // a catalogue with every coverage count at zero.
       if (!vendorRows.length || !categoryRows.length) return fallback;
 
+      // Vendors added to the bundled catalogue after the database was seeded
+      // show up straight away (with their category links) instead of 404-ing
+      // until someone re-runs scripts/seed-catalogue.ts.
+      const known = new Set(knownSlugs.map((r) => r.slug));
+      const extraVendors = staticVendors.filter((v) => !known.has(v.slug));
+      const extraSlugs = new Set(extraVendors.map((v) => v.slug));
+      const staticLinks = new Map(
+        staticCategories.map((c) => [c.slug, c.vendors.filter((s) => extraSlugs.has(s))])
+      );
+
       return {
-        vendors: vendorRows.map((r) => ({
-          slug: r.slug,
-          name: r.name,
-          icon: r.icon as SoftwareVendor["icon"],
-          tagline: r.tagline,
-          description: r.description,
-          products: r.products,
-          editions: r.editions.length ? r.editions : undefined,
-          audience: r.audience,
-          focus: r.focus as SoftwareVendor["focus"],
-          featured: r.featured,
-          priority: r.priority,
-          accent: (r.accent as SoftwareVendor["accent"]) ?? undefined,
-          image: r.image ?? undefined,
-          gallery: r.gallery,
-          videoUrl: r.videoUrl ?? undefined,
-          priceMnt: r.priceMnt ?? undefined,
-          priceNote: r.priceNote ?? undefined,
-        })),
+        vendors: [
+          ...vendorRows.map((r) => ({
+            slug: r.slug,
+            name: r.name,
+            icon: r.icon as SoftwareVendor["icon"],
+            tagline: r.tagline,
+            description: r.description,
+            products: r.products,
+            editions: r.editions.length ? r.editions : undefined,
+            audience: r.audience,
+            focus: r.focus as SoftwareVendor["focus"],
+            featured: r.featured,
+            priority: r.priority,
+            accent: (r.accent as SoftwareVendor["accent"]) ?? undefined,
+            image: r.image ?? undefined,
+            gallery: r.gallery,
+            videoUrl: r.videoUrl ?? undefined,
+            priceMnt: r.priceMnt ?? undefined,
+            priceNote: r.priceNote ?? undefined,
+          })),
+          ...extraVendors,
+        ],
         categories: categoryRows.map((r) => ({
           slug: r.slug,
           title: r.title,
           description: r.description,
           group: r.group as SoftwareCategory["group"],
-          vendors: r.vendors.map((v) => v.slug),
+          vendors: [...r.vendors.map((v) => v.slug), ...(staticLinks.get(r.slug) ?? [])],
         })),
       };
     } catch {
