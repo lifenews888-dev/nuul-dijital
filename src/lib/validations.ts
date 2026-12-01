@@ -84,7 +84,8 @@ export const softwareQuoteSchema = z.object({
   email: z.string().email(),
   phone: z.string().min(6),
   vendor: z.string().optional(),
-  products: z.string().min(2),
+  /** Free-text fallback; filled from `items` when the picker is used. */
+  products: z.string().optional(),
   /* Coercion turns "" into 0, which then fails .positive() -- so leaving this
      optional field blank rejected the entire enquiry with a 400. */
   seats: emptyToUndefined(z.coerce.number().int().positive()),
@@ -101,6 +102,23 @@ export const softwareQuoteSchema = z.object({
   position: z.string().optional(),
   neededBy: z.string().optional(),
   procurement: emptyToUndefined(z.enum(["DIRECT", "TENDER", "RESEARCH"])),
+  orgType: emptyToUndefined(z.enum(["COMMERCIAL", "GOVERNMENT", "EDUCATION", "NONPROFIT"])),
+  /** Structured lines from the product picker (see src/data/license-guide.ts). */
+  items: z
+    .array(
+      z.object({
+        vendor: z.string().max(80),
+        vendorName: z.string().max(120).optional(),
+        product: z.string().max(200),
+        edition: z.string().max(200).optional(),
+        model: z.string().max(80).optional(),
+        qty: emptyToUndefined(z.coerce.number().int().positive().max(100000)),
+        purchase: emptyToUndefined(z.enum(["NEW", "RENEWAL"])),
+        note: z.string().max(500).optional(),
+      })
+    )
+    .max(20)
+    .optional(),
   /** Honeypot — accepted by the schema so the route can drop bots quietly. */
   website: z.string().optional(),
 });

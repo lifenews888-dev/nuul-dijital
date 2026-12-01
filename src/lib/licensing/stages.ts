@@ -1,6 +1,7 @@
 /** Licence sales stages, in order. Pure — safe for client and server. */
 export const STAGES = [
   { value: "NEW", label: "Шинэ" },
+  { value: "CLARIFY", label: "Харилцагчаас тодруулж байна" },
   { value: "RFQ_SENT", label: "Дистрибьютороос асуусан" },
   { value: "QUOTED", label: "Санал илгээсэн" },
   { value: "WON", label: "Төлсөн / хожсон" },

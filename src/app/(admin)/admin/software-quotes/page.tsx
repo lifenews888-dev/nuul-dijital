@@ -11,6 +11,7 @@ import { StatusSelect } from "@/components/admin/status-select";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { STAGES, effectiveStage, stageLabel } from "@/lib/licensing/stages";
+import { assessRequest } from "@/data/license-guide";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,12 @@ export default async function AdminSoftwareQuotesPage({
                   <div className="text-sm text-muted-foreground">ТТД: {q.regNumber}</div>
                 )}
                 <div className="mt-1 text-xs text-muted-foreground">{stageLabel(effectiveStage(q))}</div>
+                {!["QUOTED", "WON", "LOST"].includes(effectiveStage(q)) &&
+                  (assessRequest(q).ready ? (
+                    <div className="mt-1 text-xs text-success">✓ Бүтээгдэхүүн тодорхой</div>
+                  ) : (
+                    <div className="mt-1 text-xs text-warning">⚠ {assessRequest(q).questions.length} зүйл тодруулах</div>
+                  ))}
                 {q.quoteNumber && (
                   <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
                     {q.source === "chat" ? "AI чат" : "Автомат санал"} · {q.quoteNumber}

@@ -8,6 +8,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
+import { LicenseItemsEditor } from "@/components/software/license-items-editor";
+import { ORG_TYPES, emptyItem, guideFor, itemGaps, itemsSummary, type RequestedItem } from "@/data/license-guide";
+
+/** Turns a "?product=" prefill into a picker row when the guide knows it. */
+function initialItem(vendor?: string, product?: string, seats?: number): RequestedItem {
+  const item = { ...emptyItem(vendor ?? ""), qty: seats };
+  const g = guideFor(vendor);
+  if (!product) return item;
+  if (g) {
+    for (const f of g.families) {
+      const ed = f.editions.find((e) => product.toLowerCase().includes(e.name.toLowerCase()));
+      if (ed) return { ...item, vendorName: g.name, product: f.name, edition: ed.name };
+    }
+  }
+  return { ...item, product };
+}
 
 const SELECT_CLASS =
   "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-foreground outline-none transition-colors focus:border-accent";
@@ -33,13 +49,34 @@ export function SoftwareQuoteForm({
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   // Licence numbers are only meaningful for a renewal, so the field appears
   // when they say it is one rather than sitting there confusing new buyers.
-  const [purchaseType, setPurchaseType] = useState("");
+  const [items, setItems] = useState<RequestedItem[]>(() => [initialItem(vendor, product, seats)]);
+  const [showGaps, setShowGaps] = useState(false);
+  const hasRenewal = items.some((i) => i.purchase === "RENEWAL");
+  const vendorOptions = vendors.map((v) => ({ slug: v.slug, name: v.name }));
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    // Every line must be priceable before it leaves — otherwise it would sit
+    // with the distributor as "Microsoft 365, some users".
+    if (items.some((i) => itemGaps(i).length > 0)) {
+      setShowGaps(true);
+      return;
+    }
     setState("loading");
-    const data = Object.fromEntries(new FormData(form).entries());
+    const named = items.map((i) => ({
+      ...i,
+      vendorName: i.vendorName || vendors.find((v) => v.slug === i.vendor)?.name || "",
+    }));
+    const data = {
+      ...Object.fromEntries(new FormData(form).entries()),
+      items: named,
+      products: [itemsSummary(named), categoryTitle ? `(${categoryTitle})` : ""].filter(Boolean).join(" "),
+      vendor: [...new Set(named.map((i) => i.vendor).filter((v) => v && v !== "other"))].join(","),
+      seats: named.reduce((n, i) => n + (i.qty ?? 0), 0) || "",
+      term: [...new Set(named.map((i) => i.model).filter(Boolean))].join(", "),
+      purchaseType: named.every((i) => i.purchase === "RENEWAL") ? "RENEWAL" : hasRenewal ? "BOTH" : "NEW",
+    };
     try {
       const res = await fetch("/api/software-quote", {
         method: "POST",
@@ -50,6 +87,8 @@ export function SoftwareQuoteForm({
         setState("done");
         track("software_quote_submit");
         form.reset();
+        setItems([emptyItem()]);
+        setShowGaps(false);
       } else {
         setState("error");
       }
@@ -120,49 +159,41 @@ export function SoftwareQuoteForm({
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="vendor">Үйлдвэрлэгч</Label>
-          <select id="vendor" name="vendor" defaultValue={vendor ?? ""} className={SELECT_CLASS}>
-            <option value="">Сонгох…</option>
-            {vendors.map((v) => (
-              <option key={v.slug} value={v.slug}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="seats">Хэрэглэгчийн тоо</Label>
-          <Input id="seats" name="seats" type="number" min={1} placeholder="10" defaultValue={seats} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="term">Хугацаа</Label>
-          <select id="term" name="term" defaultValue="" className={SELECT_CLASS}>
-            <option value="">Сонгох…</option>
-            <option value="Сар бүр">Сар бүр</option>
-            <option value="1 жил">1 жил</option>
-            <option value="3 жил">3 жил</option>
-          </select>
-        </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="orgType">Байгууллагын төрөл *</Label>
+        <select id="orgType" name="orgType" required defaultValue="" className={SELECT_CLASS}>
+          <option value="">Сонгох…</option>
+          {ORG_TYPES.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+        <p className="text-xs text-muted-foreground">Төрийн болон боловсролын байгууллагад тусгай үнэ байдаг.</p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="flex flex-col gap-2">
+        <Label>Ямар лиценз хэрэгтэй вэ? *</Label>
+        <LicenseItemsEditor value={items} onChange={setItems} vendors={vendorOptions} showGaps={showGaps} />
+        {showGaps && (
+          <p className="flex items-center gap-2 text-sm text-warning">
+            <AlertCircle className="size-4" /> Тэмдэглэсэн мэдээллийг бөглөнө үү — дистрибьютор яг энэ мэдээллээр үнэ гаргадаг.
+          </p>
+        )}
+      </div>
+
+      {hasRenewal && (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="purchaseType">Худалдан авалт</Label>
-          <select
-            id="purchaseType"
-            name="purchaseType"
-            value={purchaseType}
-            onChange={(e) => setPurchaseType(e.target.value)}
-            className={SELECT_CLASS}
-          >
-            <option value="">Сонгох…</option>
-            <option value="NEW">Шинээр авах</option>
-            <option value="RENEWAL">Сунгах</option>
-            <option value="BOTH">Хоёулаа</option>
-          </select>
+          <Label htmlFor="existingLicense">Сунгах лицензийн дугаар, дуусах огноо *</Label>
+          <Textarea
+            id="existingLicense"
+            name="existingLicense"
+            required
+            rows={2}
+            placeholder="Сериал / гэрээний дугаар, жишээ: 1A2B-..., 2027-01-15-нд дуусна"
+          />
         </div>
+      )}
+
+      <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="neededBy">Хэзээ шаардлагатай</Label>
           <select id="neededBy" name="neededBy" defaultValue="" className={SELECT_CLASS}>
@@ -185,32 +216,8 @@ export function SoftwareQuoteForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="products">Ямар программ хэрэгтэй вэ? *</Label>
-        <Textarea
-          id="products"
-          name="products"
-          required
-          rows={3}
-          defaultValue={product ?? (categoryTitle ? `${categoryTitle} чиглэлийн шийдэл` : undefined)}
-          placeholder="Жишээ: Photoshop, Illustrator — 5 дизайнерт; Acrobat Pro — 3 хүнд"
-        />
-      </div>
-
-      {(purchaseType === "RENEWAL" || purchaseType === "BOTH") && (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="existingLicense">Одоогийн лицензийн дугаар</Label>
-          <Textarea
-            id="existingLicense"
-            name="existingLicense"
-            rows={2}
-            placeholder="Сериал / гэрээний дугаар — сунгалтад шаардлагатай"
-          />
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2">
         <Label htmlFor="message">Нэмэлт тайлбар</Label>
-        <Textarea id="message" name="message" rows={3} />
+        <Textarea id="message" name="message" rows={3} placeholder="Ашиглах зорилго, одоогийн программ, тусгай шаардлага…" />
       </div>
 
       <Button type="submit" variant="gradient" size="lg" disabled={state === "loading"}>

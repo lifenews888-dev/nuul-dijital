@@ -36,7 +36,7 @@ export async function setQuoteStage(formData: FormData) {
   await requirePermission("leads", "update");
   const id = str(formData, "id");
   const stage = str(formData, "stage");
-  if (!["NEW", "RFQ_SENT", "QUOTED", "WON", "LOST"].includes(stage)) return;
+  if (!["NEW", "CLARIFY", "RFQ_SENT", "QUOTED", "WON", "LOST"].includes(stage)) return;
   await db.softwareQuote.update({
     where: { id },
     data: {
@@ -109,4 +109,47 @@ export async function syncRateNow() {
   revalidateTag(CONTENT_TAG);
   revalidatePath("/admin/licensing");
   revalidatePath("/admin/catalogue/licenses");
+}
+
+/** Email the buyer the exact questions the distributor needs answered. */
+export async function adminSendClarify(formData: FormData) {
+  await requirePermission("leads", "update");
+  requireMail();
+  const id = str(formData, "id");
+  const { sendClarificationRequest } = await import("@/lib/licensing/clarify");
+  await sendClarificationRequest(id, { by: "admin" });
+  revalidatePath(`/admin/software-quotes/${id}`);
+  revalidatePath("/admin/software-quotes");
+}
+
+/** Admin fills in the exact lines (e.g. after the buyer answered by phone or email). */
+export async function adminSaveRequestItems(formData: FormData) {
+  await requirePermission("leads", "update");
+  const { softwareQuoteSchema } = await import("@/lib/validations");
+  const { itemsSummary } = await import("@/data/license-guide");
+  const id = str(formData, "id");
+  let raw: unknown = [];
+  try {
+    raw = JSON.parse(str(formData, "items") || "[]");
+  } catch {
+    return;
+  }
+  const parsed = softwareQuoteSchema.shape.items.safeParse(raw);
+  if (!parsed.success || !parsed.data?.length) return;
+  const items = parsed.data;
+  const orgType = softwareQuoteSchema.shape.orgType.safeParse(str(formData, "orgType"));
+  const existingLicense = str(formData, "existingLicense").trim();
+  await db.softwareQuote.update({
+    where: { id },
+    data: {
+      requestedItems: items,
+      products: itemsSummary(items).slice(0, 2000),
+      seats: items.reduce((n, i) => n + (i.qty ?? 0), 0) || undefined,
+      ...(orgType.success && orgType.data ? { orgType: orgType.data } : {}),
+      ...(existingLicense ? { existingLicense } : {}),
+    },
+  });
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: "Лицензийн мөрүүдийг тодорхой болгосон" });
+  revalidatePath(`/admin/software-quotes/${id}`);
+  revalidatePath("/admin/software-quotes");
 }

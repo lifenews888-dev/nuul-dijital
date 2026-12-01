@@ -1,0 +1,87 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import type { SoftwareQuote } from "@prisma/client";
+import { db } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
+import { escapeHtml, sendEmail } from "@/lib/mail";
+import { siteConfig } from "@/lib/site";
+import { assessRequest } from "@/data/license-guide";
+
+/**
+ * Holding back vague requests.
+ *
+ * The distributor can only price an exact line: product, edition, licence
+ * model, quantity (and for renewals, the licence being renewed). When a
+ * request is missing any of that, it does not go to the distributor. The
+ * buyer gets the exact questions and a link to a page where they pick the
+ * missing pieces; once complete, the request is sent on automatically.
+ */
+
+function secret(): string {
+  return process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "nuul-clarify";
+}
+
+/** Signed link token — no extra column, cannot be guessed from the id. */
+export function clarifyToken(id: string): string {
+  const sig = createHmac("sha256", secret()).update(`clarify:${id}`).digest("base64url").slice(0, 22);
+  return `${id}.${sig}`;
+}
+
+export function idFromClarifyToken(token: string): string | null {
+  const [id, sig] = token.split(".");
+  if (!id || !sig) return null;
+  const expected = clarifyToken(id).split(".")[1];
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b) ? id : null;
+}
+
+export function clarifyUrl(id: string): string {
+  return `${siteConfig.url}/software/clarify/${clarifyToken(id)}`;
+}
+
+export function assessQuote(q: SoftwareQuote) {
+  return assessRequest(q);
+}
+
+/** Emails the buyer the exact questions and marks the request CLARIFY. */
+export async function sendClarificationRequest(
+  quoteId: string,
+  opts: { by?: "auto" | "admin" } = {}
+): Promise<{ sent: boolean; questions: string[] }> {
+  const q = await db.softwareQuote.findUnique({ where: { id: quoteId } });
+  if (!q) return { sent: false, questions: [] };
+  const { questions } = assessRequest(q);
+  if (!questions.length) return { sent: false, questions };
+  const e = escapeHtml;
+  const link = clarifyUrl(q.id);
+
+  await sendEmail({
+    to: q.email,
+    replyTo: siteConfig.email,
+    subject: `Үнийн санал гаргахад ${questions.length} зүйл тодруулах хэрэгтэй — ${siteConfig.name}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;color:#111">
+        <p>Сайн байна уу, ${e(q.contactName)}.</p>
+        <p>${e(q.company)}-ийн лицензийн хүсэлтийг хүлээн авлаа. Дистрибьютороос яг тохирох үнийг авахын тулд дараах мэдээлэл дутуу байна:</p>
+        <ol style="padding-left:20px;line-height:1.6">
+          ${questions.map((x) => `<li>${e(x)}</li>`).join("")}
+        </ol>
+        <p style="margin:24px 0">
+          <a href="${link}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Сонгоод илгээх (2 минут)</a>
+        </p>
+        <p style="color:#666;font-size:13px">Эсвэл энэ имэйлд хариу бичих, ${siteConfig.phone} дугаарт залгаж болно. Хариу ирмэгц үнийн саналыг бэлтгэнэ.</p>
+      </div>`,
+  });
+
+  await db.softwareQuote.update({
+    where: { id: q.id },
+    data: { stage: "CLARIFY", clarifySentAt: new Date() },
+  });
+  await logActivity({
+    action: "UPDATE",
+    entity: "SoftwareQuote",
+    entityId: q.id,
+    summary: `${opts.by === "admin" ? "Гараар" : "Автоматаар"} харилцагчаас ${questions.length} зүйл тодруулахаар асуусан`,
+  });
+  return { sent: true, questions };
+}

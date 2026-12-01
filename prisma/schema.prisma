@@ -1042,6 +1042,12 @@ model SoftwareQuote {
   neededBy        String?
   /** DIRECT | TENDER | RESEARCH — a tender needs documents a direct sale does not. */
   procurement     String?
+  /** COMMERCIAL | GOVERNMENT | EDUCATION | NONPROFIT — vendors price these differently. */
+  orgType         String?
+  /** Structured lines: [{ vendor, product, edition, model, qty, purchase, note }] */
+  requestedItems  Json?
+  /** When the buyer was asked for the details the distributor needs. */
+  clarifySentAt   DateTime?
   /** form | instant | chat — where the enquiry came from. Null on rows older than this field. */
   source          String?
   /** NQ-YYYYMMDD-XXXX, set when the site priced the request itself. */

@@ -6,6 +6,8 @@ import { persist } from "@/lib/persist";
 import { sendEnquiryAcknowledgement } from "@/lib/licensing/quotes";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { sendDistributorRfq } from "@/lib/licensing/rfq";
+import { sendClarificationRequest } from "@/lib/licensing/clarify";
+import { assessRequest, itemsSummary, orgTypeLabel } from "@/data/license-guide";
 
 export async function POST(req: Request) {
   const { response } = await guardMutation(req, {
@@ -25,6 +27,9 @@ export async function POST(req: Request) {
     // A filled honeypot means a bot: accept the request so it stops retrying,
     // but drop it before it reaches the inbox or the database.
     if (website) return NextResponse.json({ ok: true });
+    const items = d.items ?? [];
+    const products = (d.products?.trim() || itemsSummary(items)).slice(0, 2000);
+    if (products.length < 2) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
     const saved = await persist((db) =>
       db.softwareQuote.create({
@@ -35,7 +40,7 @@ export async function POST(req: Request) {
           email: d.email,
           phone: d.phone,
           vendor: d.vendor,
-          products: d.products,
+          products,
           seats: d.seats,
           term: d.term,
           message: d.message,
@@ -60,7 +65,8 @@ export async function POST(req: Request) {
           ${row("Имэйл", d.email)}
           ${row("Утас", d.phone)}
           ${row("Үйлдвэрлэгч", d.vendor)}
-          ${row("Бүтээгдэхүүн", d.products)}
+          ${row("Байгууллагын төрөл", orgTypeLabel(d.orgType))}
+          ${row("Бүтээгдэхүүн", products)}
           ${row("Хэрэглэгчийн тоо", d.seats ? String(d.seats) : undefined)}
           ${row("Хугацаа", d.term)}
           ${row("Худалдан авалт", d.purchaseType)}
@@ -80,17 +86,33 @@ export async function POST(req: Request) {
       await persist((db) =>
         db.softwareQuote.update({ where: { id: saved.id }, data: { source: "form", stage: "NEW" } })
       );
+      // The structured lines live in newer columns; same reasoning.
+      const updated = await persist((db) =>
+        db.softwareQuote.update({
+          where: { id: saved.id },
+          data: { orgType: d.orgType, requestedItems: items.length ? items : undefined },
+        })
+      );
+      const assessment = assessRequest(updated ?? { ...saved, requestedItems: items, orgType: d.orgType ?? null });
       const auto = await getAutomationSettings();
-      if (auto.ackEmail) {
+      // The clarification email already acknowledges the request — one email, not two.
+      if (auto.ackEmail && (assessment.ready || !auto.autoRfq)) {
         await sendEnquiryAcknowledgement(saved).catch((err) =>
           console.error("[software-quote] ack", err)
         );
       }
-      // Anything we cannot price ourselves goes straight to the distributor.
+      // A request the distributor can price goes straight to them; one that
+      // is still vague goes back to the buyer with the exact questions first.
       if (auto.autoRfq) {
-        await sendDistributorRfq(saved.id, { by: "auto" }).catch((err) =>
-          console.error("[software-quote] rfq", err)
-        );
+        if (assessment.ready) {
+          await sendDistributorRfq(saved.id, { by: "auto" }).catch((err) =>
+            console.error("[software-quote] rfq", err)
+          );
+        } else {
+          await sendClarificationRequest(saved.id, { by: "auto" }).catch((err) =>
+            console.error("[software-quote] clarify", err)
+          );
+        }
       }
     }
 

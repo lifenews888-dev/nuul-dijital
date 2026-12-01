@@ -21,7 +21,10 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { RequestItemsForm } from "@/components/admin/request-items-form";
+import { assessRequest, emptyItem, guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
+import { clarifyUrl } from "@/lib/licensing/clarify";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
 
@@ -82,9 +85,21 @@ export default async function SoftwareQuoteDetailPage({
   const vendorGuess =
     vendors.find((v) => q.vendor?.toLowerCase().includes(v.slug) || q.vendor?.toLowerCase().includes(v.name.toLowerCase()))?.slug ??
     "other";
+  const requested = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
+  const assessment = assessRequest(q);
+  const termMonths = (model?: string) => (model?.includes("3 жил") ? 36 : model?.includes("2 жил") ? 24 : 12);
   const initialLines: DistributorLine[] = Array.isArray(q.distributorItems)
     ? (q.distributorItems as unknown as DistributorLine[])
-    : [{ name: q.products.slice(0, 200), seats: q.seats ?? 1, termMonths: 12, cost: 0, currency: "USD", marginPct: null }];
+    : requested.length
+      ? requested.map((r) => ({
+          name: [guideFor(r.vendor)?.name ?? r.vendorName, r.edition || r.product].filter(Boolean).join(" ").slice(0, 200),
+          seats: r.qty ?? 1,
+          termMonths: termMonths(r.model),
+          cost: 0,
+          currency: "USD" as const,
+          marginPct: null,
+        }))
+      : [{ name: q.products.slice(0, 200), seats: q.seats ?? 1, termMonths: 12, cost: 0, currency: "USD", marginPct: null }];
   const profileComplete = isProfileComplete(company);
   const ref = `NUUL-SW-${q.id.slice(-6).toUpperCase()}`;
   const validUntil = new Date(Date.now() + company.quoteValidDays * 86_400_000)
@@ -142,6 +157,70 @@ export default async function SoftwareQuoteDetailPage({
         )}
       </div>
 
+      {/* What exactly they want — the distributor can only price exact lines */}
+      <div className={`mb-6 rounded-2xl border p-6 ${assessment.ready ? "border-success/30 bg-card" : "border-warning/40 bg-warning/[0.04]"}`}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Яг юу хүсэж байна</h2>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${assessment.ready ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>
+            {assessment.ready ? "Бүрэн — дистрибьютор үнэлэх боломжтой" : `${assessment.questions.length} зүйл тодорхойгүй`}
+          </span>
+        </div>
+        {requested.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr><th className="py-2 pr-3">Үйлдвэрлэгч</th><th className="py-2 pr-3">Бүтээгдэхүүн / хувилбар</th><th className="py-2 pr-3">Хэлбэр</th><th className="py-2 pr-3 text-right">Тоо</th><th className="py-2">Төрөл</th></tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {requested.map((r, n) => (
+                  <tr key={n}>
+                    <td className="py-2 pr-3">{guideFor(r.vendor)?.name ?? r.vendorName ?? r.vendor}</td>
+                    <td className="py-2 pr-3"><span className="font-medium">{r.edition || "— хувилбар сонгоогүй"}</span><div className="text-xs text-muted-foreground">{r.product}{r.note ? ` · ${r.note}` : ""}</div></td>
+                    <td className="py-2 pr-3">{r.model || "—"}</td>
+                    <td className="py-2 pr-3 text-right">{r.qty ?? "—"}</td>
+                    <td className="py-2">{r.purchase === "RENEWAL" ? "Сунгалт" : "Шинэ"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm">Харилцагч чөлөөт текстээр бичсэн: <span className="font-medium">«{q.products}»</span></p>
+        )}
+        <p className="mt-2 text-sm text-muted-foreground">Байгууллагын төрөл: {orgTypeLabel(q.orgType) || "—"}</p>
+        {!assessment.ready && (
+          <div className="mt-4">
+            <div className="mb-2 text-sm font-medium text-warning">Харилцагчаас асуух:</div>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {assessment.questions.map((x) => <li key={x}>{x}</li>)}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <form action={adminSendClarify}>
+                <input type="hidden" name="id" value={q.id} />
+                <Button type="submit" size="sm" variant="gradient" disabled={!mailConfigured}>
+                  <Mail className="size-4" /> {q.clarifySentAt ? "Асуултыг дахин илгээх" : "Асуултыг харилцагч руу илгээх"}
+                </Button>
+              </form>
+              {q.clarifySentAt && <span className="text-xs text-muted-foreground">Асуусан: {formatDate(q.clarifySentAt)}</span>}
+              <a href={clarifyUrl(q.id)} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">Харилцагчийн бөглөх хуудас →</a>
+            </div>
+          </div>
+        )}
+        <details className="mt-5">
+          <summary className="cursor-pointer text-sm font-medium text-accent">Мөрүүдийг гараар засах (утсаар/имэйлээр тодруулсан бол)</summary>
+          <div className="mt-4">
+            <RequestItemsForm
+              id={q.id}
+              initial={requested.length ? requested : [{ ...emptyItem(q.vendor?.split(",")[0]?.trim() ?? ""), qty: q.seats ?? undefined }]}
+              orgType={q.orgType ?? ""}
+              existingLicense={q.existingLicense ?? ""}
+              vendors={vendors.map((v) => ({ slug: v.slug, name: v.name }))}
+              action={adminSaveRequestItems}
+            />
+          </div>
+        </details>
+      </div>
+
       {/* Sales pipeline: where this enquiry stands and the next automatic step */}
       <div className="mb-6 space-y-4 rounded-2xl border border-white/10 bg-card p-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -174,6 +253,9 @@ export default async function SoftwareQuoteDetailPage({
               <Mail className="size-4" /> {q.rfqSentAt ? "MONT TECH-ээс дахин асуух" : "MONT TECH-ээс үнэ асуух"}
             </Button>
           </form>
+          {!assessment.ready && (
+            <span className="text-xs text-warning">Хүсэлт тодорхойгүй хэвээр — эхлээд харилцагчаас тодруулахыг зөвлөж байна.</span>
+          )}
         </div>
       </div>
 

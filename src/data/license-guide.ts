@@ -1,0 +1,363 @@
+/**
+ * What a distributor needs to price a licence, per vendor.
+ *
+ * A request like "Microsoft 365, 20 people" cannot be priced: Business Basic
+ * and E5 differ tenfold. The request form walks the buyer through
+ * product → edition → licence model, and a short "not sure" helper maps their
+ * need to an edition. Anything not covered here is entered as free text and
+ * the request is held for clarification instead of going to the distributor.
+ *
+ * Pure data — used by the public form, the API and the admin.
+ */
+
+export type Edition = { name: string; hint?: string };
+export type ProductFamily = {
+  name: string;
+  editions: Edition[];
+  /** Licence models the distributor quotes for this family. */
+  models: string[];
+  /** What one licence covers — user, device, core… */
+  unit?: string;
+};
+export type NeedOption = { label: string; family: string; edition: string };
+export type NeedQuestion = { question: string; options: NeedOption[] };
+export type VendorGuide = {
+  slug: string;
+  name: string;
+  unit: string;
+  families: ProductFamily[];
+  /** "Not sure which one" helper: answer one question → suggested edition. */
+  need?: NeedQuestion;
+};
+
+const SUB_TERMS = ["1 жил (жилээр төлөх)", "1 жил (сар бүр төлөх)", "3 жил", "Сар бүр (цуцлах боломжтой)"];
+
+export const LICENSE_GUIDES: VendorGuide[] = [
+  {
+    slug: "microsoft",
+    name: "Microsoft",
+    unit: "хэрэглэгч",
+    families: [
+      {
+        name: "Microsoft 365 (бизнес, 300 хүртэл хэрэглэгч)",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Microsoft 365 Business Basic", hint: "Имэйл, Teams, OneDrive, веб/утасны Office — компьютерт суулгах Office байхгүй" },
+          { name: "Microsoft 365 Business Standard", hint: "Basic + компьютерт суулгах Word, Excel, PowerPoint, Outlook" },
+          { name: "Microsoft 365 Business Premium", hint: "Standard + төхөөрөмж удирдлага, вирус/халдлагын хамгаалалт" },
+          { name: "Microsoft 365 Apps for business", hint: "Зөвхөн компьютерийн Office программ, имэйлгүй" },
+        ],
+        models: SUB_TERMS,
+      },
+      {
+        name: "Microsoft 365 / Office 365 Enterprise (300+ хэрэглэгч)",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Microsoft 365 E3" },
+          { name: "Microsoft 365 E5" },
+          { name: "Microsoft 365 F3", hint: "Үйлдвэр, худалдааны ажилтан — утас/планшет" },
+          { name: "Office 365 E1", hint: "Веб Office + имэйл" },
+          { name: "Office 365 E3" },
+        ],
+        models: SUB_TERMS,
+      },
+      {
+        name: "Exchange Online (зөвхөн имэйл)",
+        unit: "хэрэглэгч",
+        editions: [{ name: "Exchange Online Plan 1", hint: "50 GB шуудан" }, { name: "Exchange Online Plan 2", hint: "100 GB, архив" }],
+        models: SUB_TERMS,
+      },
+      {
+        name: "Office (нэг удаа худалдан авах)",
+        unit: "компьютер",
+        editions: [
+          { name: "Office Home & Business 2024" },
+          { name: "Office LTSC Standard 2024" },
+          { name: "Office LTSC Professional Plus 2024" },
+        ],
+        models: ["Байнгын (нэг удаагийн) лиценз"],
+      },
+      {
+        name: "Windows",
+        unit: "компьютер",
+        editions: [{ name: "Windows 11 Pro (шинэчлэл)" }, { name: "Windows 11 Enterprise E3" }],
+        models: ["Байнгын (нэг удаагийн) лиценз", ...SUB_TERMS],
+      },
+      {
+        name: "Windows Server",
+        unit: "сервер (цөмийн тоог тайлбарт)",
+        editions: [
+          { name: "Windows Server 2025 Standard", hint: "2 хүртэл виртуал машин" },
+          { name: "Windows Server 2025 Datacenter", hint: "Хязгааргүй виртуал машин" },
+          { name: "Windows Server CAL (хэрэглэгч/төхөөрөмж)" },
+          { name: "Remote Desktop Services CAL" },
+        ],
+        models: ["Байнгын (нэг удаагийн) лиценз", "1 жил", "3 жил"],
+      },
+      {
+        name: "SQL Server",
+        unit: "сервер (цөмийн тоог тайлбарт)",
+        editions: [{ name: "SQL Server 2022 Standard" }, { name: "SQL Server 2022 Enterprise" }, { name: "SQL Server CAL" }],
+        models: ["Байнгын (нэг удаагийн) лиценз", "1 жил", "3 жил"],
+      },
+      {
+        name: "Visio / Project",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Visio Plan 1" },
+          { name: "Visio Plan 2" },
+          { name: "Project Plan 1" },
+          { name: "Project Plan 3" },
+          { name: "Project Plan 5" },
+        ],
+        models: SUB_TERMS,
+      },
+    ],
+    need: {
+      question: "Юунд хэрэгтэй вэ?",
+      options: [
+        { label: "Байгууллагын имэйл, Teams л хэрэгтэй", family: "Microsoft 365 (бизнес, 300 хүртэл хэрэглэгч)", edition: "Microsoft 365 Business Basic" },
+        { label: "Имэйл + компьютерт Word, Excel суулгах", family: "Microsoft 365 (бизнес, 300 хүртэл хэрэглэгч)", edition: "Microsoft 365 Business Standard" },
+        { label: "Дээрх + төхөөрөмж, мэдээллийн хамгаалалт", family: "Microsoft 365 (бизнес, 300 хүртэл хэрэглэгч)", edition: "Microsoft 365 Business Premium" },
+        { label: "Зөвхөн Office программ (имэйлгүй)", family: "Microsoft 365 (бизнес, 300 хүртэл хэрэглэгч)", edition: "Microsoft 365 Apps for business" },
+        { label: "Office-ийг нэг удаа худалдаж авах", family: "Office (нэг удаа худалдан авах)", edition: "Office LTSC Standard 2024" },
+      ],
+    },
+  },
+  {
+    slug: "adobe",
+    name: "Adobe",
+    unit: "хэрэглэгч",
+    families: [
+      {
+        name: "Creative Cloud (байгууллагын)",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Creative Cloud Pro (бүх апп)", hint: "Photoshop, Illustrator, InDesign, Premiere Pro… бүгд" },
+          { name: "Photoshop" },
+          { name: "Illustrator" },
+          { name: "InDesign" },
+          { name: "Premiere Pro" },
+          { name: "After Effects" },
+          { name: "Lightroom" },
+        ],
+        models: ["1 жил (Teams/VIP)", "3 жил (VIP 3YC)"],
+      },
+      {
+        name: "Acrobat (PDF)",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Acrobat Pro", hint: "Засах, хөрвүүлэх, харьцуулах, гарын үсэг" },
+          { name: "Acrobat Standard", hint: "Засах, гарын үсэг — Pro-гоос цөөн боломжтой" },
+        ],
+        models: ["1 жил (Teams/VIP)", "3 жил (VIP 3YC)"],
+      },
+      {
+        name: "Substance 3D / бусад",
+        unit: "хэрэглэгч",
+        editions: [{ name: "Substance 3D Collection" }, { name: "Adobe Express (Teams)" }],
+        models: ["1 жил (Teams/VIP)"],
+      },
+    ],
+    need: {
+      question: "Ямар ажил хийх вэ?",
+      options: [
+        { label: "График дизайн, хэвлэл (олон программ)", family: "Creative Cloud (байгууллагын)", edition: "Creative Cloud Pro (бүх апп)" },
+        { label: "Зөвхөн зураг засвар", family: "Creative Cloud (байгууллагын)", edition: "Photoshop" },
+        { label: "Видео эвлүүлэг", family: "Creative Cloud (байгууллагын)", edition: "Premiere Pro" },
+        { label: "PDF засах, гарын үсэг зурах", family: "Acrobat (PDF)", edition: "Acrobat Pro" },
+      ],
+    },
+  },
+  {
+    slug: "autodesk",
+    name: "Autodesk",
+    unit: "хэрэглэгч",
+    families: [
+      {
+        name: "AutoCAD",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "AutoCAD LT", hint: "Зөвхөн 2D зураг" },
+          { name: "AutoCAD (бүрэн)", hint: "2D + 3D, салбарын хэрэгслүүд" },
+        ],
+        models: ["1 жил", "3 жил", "Сар бүр"],
+      },
+      {
+        name: "Барилга, BIM",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Revit" },
+          { name: "Revit LT" },
+          { name: "Civil 3D" },
+          { name: "AEC Collection", hint: "Revit + AutoCAD + Civil 3D + Navisworks… багц" },
+        ],
+        models: ["1 жил", "3 жил", "Сар бүр"],
+      },
+      {
+        name: "Үйлдвэрлэл, 3D",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Inventor Professional" },
+          { name: "Fusion" },
+          { name: "3ds Max" },
+          { name: "Maya" },
+          { name: "Product Design & Manufacturing Collection" },
+          { name: "Media & Entertainment Collection" },
+        ],
+        models: ["1 жил", "3 жил", "Сар бүр"],
+      },
+    ],
+    need: {
+      question: "Ямар ажил хийх вэ?",
+      options: [
+        { label: "Зөвхөн 2D зураг төсөл", family: "AutoCAD", edition: "AutoCAD LT" },
+        { label: "2D + 3D зураг", family: "AutoCAD", edition: "AutoCAD (бүрэн)" },
+        { label: "Барилгын BIM загвар", family: "Барилга, BIM", edition: "Revit" },
+        { label: "Барилга, зам, инженерийн олон программ", family: "Барилга, BIM", edition: "AEC Collection" },
+        { label: "Интерьер/экстерьер 3D дүрслэл", family: "Үйлдвэрлэл, 3D", edition: "3ds Max" },
+      ],
+    },
+  },
+  {
+    slug: "kaspersky",
+    name: "Kaspersky",
+    unit: "төхөөрөмж",
+    families: [
+      {
+        name: "Жижиг байгууллага (25 хүртэл төхөөрөмж)",
+        unit: "төхөөрөмж",
+        editions: [{ name: "Kaspersky Small Office Security", hint: "Компьютер, утас + 1 файл сервер" }],
+        models: ["1 жил", "2 жил", "3 жил"],
+      },
+      {
+        name: "Байгууллагын хамгаалалт",
+        unit: "төхөөрөмж",
+        editions: [
+          { name: "Kaspersky Next EDR Foundations", hint: "Үндсэн хамгаалалт + халдлагын шалтгаан" },
+          { name: "Kaspersky Next EDR Optimum", hint: "+ халдлагыг илрүүлж хариу арга хэмжээ авах" },
+          { name: "Kaspersky Next XDR Expert", hint: "Том байгууллага, SOC баг" },
+          { name: "Endpoint Security for Business Select" },
+          { name: "Endpoint Security for Business Advanced" },
+        ],
+        models: ["1 жил", "2 жил", "3 жил"],
+      },
+    ],
+    need: {
+      question: "Хэдэн төхөөрөмжийг хамгаалах вэ?",
+      options: [
+        { label: "25 хүртэл компьютер/утас", family: "Жижиг байгууллага (25 хүртэл төхөөрөмж)", edition: "Kaspersky Small Office Security" },
+        { label: "25-аас олон, IT ажилтан байгаа", family: "Байгууллагын хамгаалалт", edition: "Kaspersky Next EDR Optimum" },
+        { label: "25-аас олон, энгийн хамгаалалт хангалттай", family: "Байгууллагын хамгаалалт", edition: "Kaspersky Next EDR Foundations" },
+      ],
+    },
+  },
+];
+
+export const ORG_TYPES = [
+  { value: "COMMERCIAL", label: "Арилжааны байгууллага" },
+  { value: "GOVERNMENT", label: "Төрийн байгууллага" },
+  { value: "EDUCATION", label: "Сургууль, боловсрол" },
+  { value: "NONPROFIT", label: "Төрийн бус байгууллага" },
+] as const;
+
+export const orgTypeLabel = (v: string | null | undefined) => ORG_TYPES.find((o) => o.value === v)?.label ?? v ?? "";
+
+export function guideFor(vendor: string | null | undefined): VendorGuide | undefined {
+  if (!vendor) return undefined;
+  const v = vendor.toLowerCase().trim();
+  return LICENSE_GUIDES.find((g) => g.slug === v || g.name.toLowerCase() === v);
+}
+
+/* ------------- Requested lines and their completeness ------------- */
+
+export type RequestedItem = {
+  vendor: string;
+  /** Display name of the vendor (slug alone reads badly in an email). */
+  vendorName?: string;
+  /** Product family from the guide, or free text for other vendors */
+  product: string;
+  edition?: string;
+  model?: string;
+  qty?: number;
+  /** NEW | RENEWAL */
+  purchase?: string;
+  note?: string;
+};
+
+export function itemLabel(i: RequestedItem): string {
+  const g = guideFor(i.vendor);
+  const vendor = g?.name ?? (i.vendorName || (i.vendor === "other" ? "" : i.vendor));
+  const name = i.edition || i.product;
+  // "Microsoft 365 Business Standard" already says who makes it.
+  if (vendor && name?.toLowerCase().startsWith(vendor.toLowerCase())) return name;
+  return [vendor, name].filter(Boolean).join(" ");
+}
+
+export function emptyItem(vendor = ""): RequestedItem {
+  return { vendor, product: "", edition: "", model: "", qty: undefined, purchase: "NEW", note: "" };
+}
+
+/** Questions to put to the buyer for one line; empty when the line can be priced. */
+export function itemGaps(i: RequestedItem): string[] {
+  const gaps: string[] = [];
+  const g = guideFor(i.vendor);
+  const fam = g?.families.find((f) => f.name === i.product);
+  const label = itemLabel(i);
+  if (!i.vendor) gaps.push("Аль үйлдвэрлэгчийн программ вэ?");
+  else if (i.vendor === "other" && !/\s/.test(i.product.trim())) gaps.push("Аль үйлдвэрлэгчийн, ямар нэртэй программ вэ? (бүтэн нэрээр)");
+  if (!i.product?.trim()) gaps.push(`${g?.name ?? "Энэ"} — ямар бүтээгдэхүүн хэрэгтэй вэ?`);
+  else if (g && fam && !i.edition) {
+    gaps.push(`${i.product} — аль хувилбар вэ? (${fam.editions.map((e) => e.name).join(" / ")})`);
+  } else if (!g && !i.edition && (i.product.trim().split(/\s+/).length < 2)) {
+    gaps.push(`${label} — яг ямар хувилбар/багц вэ? (нэр нь бүтнээрээ)`);
+  }
+  if (!i.qty || i.qty < 1) gaps.push(`${label} — хэдэн ${fam?.unit ?? g?.unit ?? "лиценз"} вэ?`);
+  if (!i.model) gaps.push(`${label} — лицензийн хэлбэр, хугацаа? (${(fam?.models ?? ["1 жил", "3 жил"]).join(" / ")})`);
+  if (fam?.unit?.includes("цөм") && !/цөм|core/i.test(i.note ?? "")) {
+    gaps.push(`${label} — серверийн физик цөмийн (core) тоо хэд вэ?`);
+  }
+  return gaps;
+}
+
+export type RequestAssessment = { ready: boolean; questions: string[] };
+
+/**
+ * Can the distributor price this request as it stands?
+ * Older requests carry only free text, which is never enough.
+ */
+export function assessRequest(q: {
+  requestedItems?: unknown;
+  purchaseType?: string | null;
+  existingLicense?: string | null;
+  orgType?: string | null;
+  products?: string | null;
+}): RequestAssessment {
+  const items = Array.isArray(q.requestedItems) ? (q.requestedItems as RequestedItem[]) : [];
+  const questions: string[] = [];
+  if (!items.length) {
+    questions.push(
+      `Та "${(q.products ?? "").trim().slice(0, 80) || "программ"}" гэж бичсэн байна — яг аль бүтээгдэхүүн, аль хувилбар (жишээ нь Microsoft 365 Business Standard), хэдэн хэрэглэгч, ямар хугацаагаар хэрэгтэйг бичнэ үү.`
+    );
+  }
+  for (const i of items) questions.push(...itemGaps(i));
+  const renewal = q.purchaseType === "RENEWAL" || q.purchaseType === "BOTH" || items.some((i) => i.purchase === "RENEWAL");
+  if (renewal && !q.existingLicense?.trim()) {
+    questions.push("Сунгах лицензийн сериал / гэрээний дугаар, дуусах огноо?");
+  }
+  if (!q.orgType) questions.push("Байгууллагын төрөл: арилжааны, төрийн, боловсрол эсвэл ТББ? (үнэ үүнээс хамаарна)");
+  return { ready: questions.length === 0, questions };
+}
+
+/** Plain-text summary kept in `products` for lists, search and older code. */
+export function itemsSummary(items: RequestedItem[]): string {
+  return items
+    .map((i) => {
+      const parts = [itemLabel(i)];
+      if (i.qty) parts.push(`× ${i.qty}`);
+      if (i.model) parts.push(`(${i.model})`);
+      if (i.purchase === "RENEWAL") parts.push("— сунгалт");
+      return parts.join(" ");
+    })
+    .join("; ");
+}

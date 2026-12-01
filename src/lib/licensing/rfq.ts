@@ -9,6 +9,7 @@ import { getAutomationSettings } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { priceProduct } from "@/lib/licensing/price";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
+import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
 
 /**
  * Distributor price requests — for everything the catalogue cannot price on
@@ -53,6 +54,32 @@ export async function sendDistributorRfq(
   const line = (label: string, value?: string | number | null) =>
     value ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${label}</td><td style="padding:4px 0">${e(String(value))}</td></tr>` : "";
 
+  const items = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
+  const td = "padding:6px 10px;border:1px solid #ddd;vertical-align:top";
+  const itemsTable = items.length
+    ? `<table style="font-size:14px;border-collapse:collapse;margin:12px 0;width:100%">
+        <thead><tr style="background:#f3f4f6">
+          <th style="${td};text-align:left">#</th><th style="${td};text-align:left">Үйлдвэрлэгч</th>
+          <th style="${td};text-align:left">Бүтээгдэхүүн / хувилбар</th><th style="${td};text-align:left">Лицензийн хэлбэр</th>
+          <th style="${td};text-align:right">Тоо</th><th style="${td};text-align:left">Төрөл</th>
+        </tr></thead>
+        <tbody>${items
+          .map((it, n) => {
+            const g = guideFor(it.vendor);
+            const unit = g?.families.find((f) => f.name === it.product)?.unit ?? g?.unit ?? "";
+            const product = it.edition && g ? it.edition : [it.product, it.edition].filter(Boolean).join(" — ");
+            return `<tr>
+              <td style="${td}">${n + 1}</td>
+              <td style="${td}">${e(g?.name ?? it.vendorName ?? it.vendor)}</td>
+              <td style="${td}"><strong>${e(product)}</strong>${g ? `<br/><span style="color:#666;font-size:12px">${e(it.product)}</span>` : ""}${it.note ? `<br/><span style="color:#666;font-size:12px">${e(it.note)}</span>` : ""}</td>
+              <td style="${td}">${e(it.model ?? "")}</td>
+              <td style="${td};text-align:right">${it.qty ?? ""} ${e(unit)}</td>
+              <td style="${td}">${it.purchase === "RENEWAL" ? "Сунгалт" : "Шинэ"}</td>
+            </tr>`;
+          })
+          .join("")}</tbody></table>`
+    : "";
+
   await sendEmail({
     to: auto.distributorEmails,
     cc: RFQ_REPLY_TO,
@@ -62,12 +89,14 @@ export async function sendDistributorRfq(
       <div style="font-family:sans-serif;max-width:640px;color:#111">
         <p>Сайн байна уу,</p>
         <p>${e(company.legalName || "Нүүл Дижитал ХХК")} (дилерийн код ${DEALER_CODE}) дараах лицензийн дилерийн үнийг ирүүлнэ үү.</p>
+        ${itemsTable}
         <table style="font-size:14px;border-collapse:collapse;margin:12px 0">
           ${line("Лавлах дугаар", ref)}
-          ${line("Бүтээгдэхүүн", q.products)}
-          ${line("Үйлдвэрлэгч", q.vendor)}
-          ${line("Хэрэглэгч / төхөөрөмжийн тоо", q.seats)}
-          ${line("Хугацаа", q.term)}
+          ${items.length ? "" : line("Бүтээгдэхүүн", q.products)}
+          ${items.length ? "" : line("Үйлдвэрлэгч", q.vendor)}
+          ${items.length ? "" : line("Хэрэглэгч / төхөөрөмжийн тоо", q.seats)}
+          ${items.length ? "" : line("Хугацаа", q.term)}
+          ${line("Байгууллагын төрөл", orgTypeLabel(q.orgType))}
           ${line("Худалдан авалт", q.purchaseType ? PURCHASE[q.purchaseType] ?? q.purchaseType : null)}
           ${line("Одоогийн лиценз", q.existingLicense)}
           ${line("Хэзээ хэрэгтэй", q.neededBy)}
