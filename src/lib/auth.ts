@@ -6,12 +6,13 @@ import {
 } from "@/lib/domains/order-lookup";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
+import { verifyAdminCredentials } from "@/lib/admin-auth";
 import { bootstrapCustomerAccount, ensurePersonalOrganization } from "@/lib/organizations";
 
 /**
  * Auth.js (NextAuth v5) configuration.
  *
- * - `admin` provider: env-based credentials for /admin
+ * - `admin` provider: DB staff users (resettable) with env ADMIN_EMAIL/ADMIN_PASSWORD fallback
  * - `customer-magic-link` provider: one-time email link for /app
  * - `customer-password` provider: email + password for /app
  */
@@ -26,18 +27,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      authorize(credentials) {
+      async authorize(credentials) {
         const email = credentials?.email as string | undefined;
         const password = credentials?.password as string | undefined;
-        if (
-          email &&
-          password &&
-          email === process.env.ADMIN_EMAIL &&
-          password === process.env.ADMIN_PASSWORD
-        ) {
-          return { id: "admin", name: "Super Admin", email, role: "SUPER_ADMIN" } as const;
-        }
-        return null;
+        if (!email || !password) return null;
+        return verifyAdminCredentials(email, password);
       },
     }),
     Credentials({

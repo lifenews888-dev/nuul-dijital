@@ -1,19 +1,22 @@
 "use client";
 
 import { useState, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Loader2, Lock, AlertCircle } from "lucide-react";
+import { Loader2, Lock, AlertCircle, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/shared/logo";
 import { GradientMesh } from "@/components/shared/gradient-mesh";
+import { safeCallbackUrl } from "@/lib/auth-callback";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const callbackUrl = params.get("callbackUrl") ?? "/admin";
+  const callbackUrl = safeCallbackUrl(params.get("callbackUrl"), "/admin");
+  const justReset = params.get("reset") === "1";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -23,13 +26,15 @@ function LoginForm() {
     setError(false);
     const fd = new FormData(e.currentTarget);
     const res = await signIn("admin", {
-      email: String(fd.get("email")),
+      email: String(fd.get("email")).trim(),
       password: String(fd.get("password")),
       redirect: false,
     });
     setLoading(false);
-    if (res?.ok) router.push(callbackUrl);
-    else setError(true);
+    if (res?.ok && !res.error) {
+      router.push(callbackUrl);
+      router.refresh();
+    } else setError(true);
   }
 
   return (
@@ -46,12 +51,36 @@ function LoginForm() {
       <div className="mt-8 flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <Label htmlFor="email">Имэйл</Label>
-          <Input id="email" name="email" type="email" required placeholder="admin@nuul.digital" />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            placeholder="admin@nuul.digital"
+          />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Нууц үг</Label>
-          <Input id="password" name="password" type="password" required placeholder="••••••••" />
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Нууц үг</Label>
+            <Link href="/admin/forgot-password" className="text-xs text-accent hover:underline">
+              Нууц үг мартсан уу?
+            </Link>
+          </div>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            placeholder="••••••••"
+          />
         </div>
+        {justReset && !error && (
+          <p className="flex items-center gap-2 text-sm text-accent">
+            <Check className="size-4" /> Нууц үг шинэчлэгдлээ. Шинэ нууц үгээрээ нэвтэрнэ үү.
+          </p>
+        )}
         {error && (
           <p className="flex items-center gap-2 text-sm text-error">
             <AlertCircle className="size-4" /> Имэйл эсвэл нууц үг буруу байна.

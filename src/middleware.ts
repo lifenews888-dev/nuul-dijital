@@ -21,7 +21,13 @@ export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname.startsWith("/admin")) {
-    if (pathname.startsWith("/admin/login")) return NextResponse.next();
+    if (
+      pathname.startsWith("/admin/login") ||
+      pathname.startsWith("/admin/forgot-password") ||
+      pathname.startsWith("/admin/reset-password")
+    ) {
+      return NextResponse.next();
+    }
     const hasSession = SESSION_COOKIES.some((name) => req.cookies.has(name));
     if (!hasSession) {
       const url = req.nextUrl.clone();
