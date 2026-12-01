@@ -57,8 +57,10 @@ export async function sendDistributorRfq(
 
   const allItems = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
   // Microsoft and Kaspersky are priced from the MONT portal — only the rest
-  // goes out as a price request.
-  const items = rfqItems(allItems);
+  // goes out as a price request automatically. When the admin presses the
+  // button, everything goes (e.g. a volume discount to ask about, or the
+  // portal SKU is not loaded yet).
+  const items = opts.by === "admin" ? allItems : rfqItems(allItems);
   if (allItems.length && !items.length) {
     await logActivity({
       action: "UPDATE",
