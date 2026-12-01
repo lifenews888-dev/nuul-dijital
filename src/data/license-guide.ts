@@ -289,16 +289,20 @@ function buildGuides(): VendorGuide[] {
       bySlug.set(p.slug, { slug: p.slug, name: p.vendor.replace(/\s*\(.*\)$/, ""), unit: "лиценз", families: [fam] });
       continue;
     }
-    // Attach the discovery question to a curated family covering the same line,
-    // otherwise add the catalogue line as a new family.
-    const curatedHit = existing.families.find((f) =>
-      fam.editions.some((e) => f.editions.some((ce) => ce.name.toLowerCase().includes(e.name.toLowerCase())))
-    );
+    // Catalogue lines a curated family already covers only lend it their
+    // discovery question; every line nobody covers yet stays selectable.
+    const covers = (a: string, b: string) => a.toLowerCase().includes(b.toLowerCase()) || b.toLowerCase().includes(a.toLowerCase());
+    const covered = (name: string) => existing.families.some((f) => f.editions.some((ce) => covers(ce.name, name)));
+    const curatedHit = existing.families.find((f) => fam.editions.some((e) => f.editions.some((ce) => covers(ce.name, e.name))));
     if (curatedHit) {
       curatedHit.question ??= fam.question;
       curatedHit.watch ??= fam.watch;
-    } else if (!existing.families.some((f) => f.name === fam.name)) {
-      existing.families.push(fam);
+    }
+    const missing = fam.editions.filter((e) => !covered(e.name));
+    if (missing.length) {
+      const same = existing.families.find((f) => f.name === fam.name);
+      if (same) same.editions = [...same.editions, ...missing];
+      else existing.families.push({ ...fam, editions: missing });
     }
   }
   return [...bySlug.values()];
