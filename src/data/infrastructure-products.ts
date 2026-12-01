@@ -1,4 +1,4 @@
-import { AppWindow, Globe, Mail, Server, Shield, type LucideIcon } from "lucide-react";
+import { AppWindow, Globe, type LucideIcon } from "lucide-react";
 
 export type InfrastructureProduct = {
   id: "domains" | "hosting" | "email" | "ssl" | "software";
@@ -8,9 +8,7 @@ export type InfrastructureProduct = {
 };
 
 export const infrastructureProducts: InfrastructureProduct[] = [
+  // Hosting, business email and SSL return here once they actually open.
   { id: "domains", href: "/domains", icon: Globe, accent: "blue" },
-  { id: "hosting", href: "/hosting", icon: Server, accent: "blue" },
-  { id: "email", href: "/business-email", icon: Mail, accent: "cyan" },
-  { id: "ssl", href: "/ssl", icon: Shield, accent: "cyan" },
   { id: "software", href: "/software", icon: AppWindow, accent: "blue" },
 ];

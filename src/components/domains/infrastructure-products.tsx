@@ -33,7 +33,7 @@ export function InfrastructureProducts({ className, showDomains = true }: Props)
       <div
         className={cn(
           "grid gap-4",
-          items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3"
+          items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : items.length <= 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
         )}
       >
         {items.map((product, i) => {

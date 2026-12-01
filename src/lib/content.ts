@@ -10,7 +10,6 @@ import {
   type SoftwareCatalogue,
 } from "@/data/software";
 import {
-  team as staticTeam,
   stats as staticStats,
   values as staticValues,
   processSteps as staticProcessSteps,
@@ -55,10 +54,11 @@ export type PublicTestimonial = {
 
 export const getTeam = unstable_cache(
   async (): Promise<PublicTeamMember[]> => {
-    if (!process.env.DATABASE_URL) return staticTeam;
+    // No fallback: the team section shows only members the admin has added
+    // and switched on, never a placeholder list.
+    if (!process.env.DATABASE_URL) return [];
     try {
       const rows = await db.teamMember.findMany({ where: { active: true }, orderBy: { order: "asc" } });
-      if (!rows.length) return staticTeam;
       return rows.map((r) => ({
         name: r.name,
         role: r.role,
@@ -69,7 +69,7 @@ export const getTeam = unstable_cache(
             : undefined,
       }));
     } catch {
-      return staticTeam;
+      return [];
     }
   },
   ["public-team"],

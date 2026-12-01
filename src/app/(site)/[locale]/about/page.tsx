@@ -86,7 +86,8 @@ export default async function AboutPage({
         </Stagger>
       </section>
 
-      {/* Team */}
+      {/* Team — only when the admin has added members and switched them on */}
+      {team.length > 0 && (
       <section className="container-wide py-16">
         <Reveal>
           <h2 className="text-display-lg font-bold tracking-tight">
@@ -113,6 +114,7 @@ export default async function AboutPage({
           ))}
         </Stagger>
       </section>
+      )}
 
       <CTASection />
     </>

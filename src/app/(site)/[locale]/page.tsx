@@ -6,7 +6,6 @@ import { ServicesSection } from "@/components/sections/services-section";
 import { WhyNuul } from "@/components/sections/why-nuul";
 import { PortfolioShowcase } from "@/components/sections/portfolio-showcase";
 import { AISolutions } from "@/components/sections/ai-solutions";
-import { IndustriesTabs } from "@/components/sections/industries-tabs";
 import { InstantEstimate } from "@/components/sections/instant-estimate";
 import { getEstimateRates } from "@/lib/estimate-rates";
 import { TestimonialsSection } from "@/components/sections/testimonials-section";
@@ -54,10 +53,6 @@ export default async function HomePage({
       <InfrastructureProducts className="container-wide py-24 lg:py-32" />
       <ServicesSection services={services} />
       <AISolutions />
-
-      {/* Who the offer is for, before the argument for choosing us. Also the
-          only place on this page that links the seven industry pages. */}
-      <IndustriesTabs />
 
       {/* Then the argument, then the proof for it. */}
       <WhyNuul values={values} />
