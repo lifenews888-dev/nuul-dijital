@@ -2,6 +2,7 @@ import { AdSlot } from "./ads/ad-slot";
 import { optimizedSrc, optimizedSrcSet } from "../lib/optimized-src";
 import { LiveBox } from "./hero/live-box";
 import { Reveal } from "./motion/reveal";
+import { SocialEmbed } from "./social-embed";
 import type { AdItem } from "../lib/banner";
 import { mnAgo, mnDate, ubToday } from "../lib/format";
 import { imageOrCover } from "../lib/images";
@@ -259,6 +260,9 @@ export function HomeFeed({
                 <p className="cmo">Одоогоор мэдээлэл алга.</p>
               )}
             </div>
+
+            {/* Тохируулаагүй бол энэ нь юу ч зурахгүй. */}
+            <SocialEmbed />
           </aside>
         </div>
         </Reveal>

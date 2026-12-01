@@ -134,7 +134,19 @@ export const feedSchema = z.object({
   fxApi: z.string().optional().transform(httpsOnly),
 });
 
-export const SETTING_KEYS = ["header", "footer", "weather", "feed"] as const;
+/**
+ * Хажуугийн баганын сошиал суулгац.
+ *
+ * `url` нь шууд iframe-д ОРОХГҮЙ — `lib/social-embed.ts` үүнээс зөвхөн
+ * хуудасны нэр/ID-г салгаж аваад таних домэйн дээр хаягийг өөрөө угсарна.
+ */
+export const socialSchema = z.object({
+  kind: z.enum(["off", "facebook", "youtube"]).default("off"),
+  url: z.string().trim().max(200).default(""),
+  title: z.string().trim().max(40).default("Биднийг дагаарай"),
+});
+
+export const SETTING_KEYS = ["header", "footer", "weather", "feed", "social"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 export const SCHEMAS = {
@@ -142,6 +154,7 @@ export const SCHEMAS = {
   footer: footerSchema,
   weather: weatherSchema,
   feed: feedSchema,
+  social: socialSchema,
 };
 
 /** Бичлэг байхгүй үед схемд өгөх анхны оролт */
@@ -150,6 +163,7 @@ const EMPTY: Record<SettingKey, unknown> = {
   footer: {},
   weather: null,
   feed: {},
+  social: {},
 };
 
 export type SettingOf<K extends SettingKey> = z.infer<(typeof SCHEMAS)[K]>;

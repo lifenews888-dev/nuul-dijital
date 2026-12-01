@@ -1740,3 +1740,51 @@ body:has(.imx) .top .logo.w {
 .sfmade:focus-visible img {
   opacity: 1;
 }
+
+
+/*
+ * СОШИАЛ СУУЛГАЦ — хажуугийн баганад.
+ *
+ * iframe нь Meta/YouTube-ийн өөрсдийн загвартай ирнэ: бидний өнгө, фонт
+ * тэнд хүрэхгүй. Тиймээс түүнийг ЗАСАХ гэж оролдохгүй, зүгээр л манай
+ * хүрээнд цэвэрхэн суулгана — бөөрөнхий өнцөг, нимгэн хүрээ.
+ */
+.semb {
+  margin-top: 26px;
+}
+
+.semb iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+/*
+ * Хар горимд цагаан хүрээ нь гэрэл цацруулна. Facebook-ийн плагин
+ * өөрөө цагаан тул дэвсгэрийг нь солих боломжгүй — харин хүрээг нь
+ * зөөлрүүлж, зааг нь нүд цохихгүй болгоно.
+ */
+:root[data-theme="dark"] .semb iframe {
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+
+/*
+ * ЧИП НУГАЛАХ ТОВЧ.
+ *
+ * Чип шиг харагдана — нэг эгнээнд сууж байгаа тул өөр хэлбэртэй байвал
+ * эгнээ тасарна. Харин ШҮҮЛТ биш гэдгийг нь зураасан хүрээ хэлнэ:
+ * дүүргэсэн чип нь сонгогдсоныг, зураасан нь үйлдлийг илэрхийлнэ.
+ */
+.chip.chip-more {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.chip.chip-more:hover,
+.chip.chip-more:focus-visible {
+  opacity: 1;
+}

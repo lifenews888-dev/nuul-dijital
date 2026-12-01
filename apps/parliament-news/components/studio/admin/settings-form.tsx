@@ -95,6 +95,13 @@ export function SettingsForm({ data }: { data: SettingsData }) {
   });
   const [feed, setFeed] = useState({ rss: fd.rss !== false });
 
+  const sc = (data.social ?? {}) as { kind?: string; url?: string; title?: string };
+  const [social, setSocial] = useState({
+    kind: sc.kind ?? "off",
+    url: sc.url ?? "",
+    title: sc.title ?? "Биднийг дагаарай",
+  });
+
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -336,6 +343,64 @@ export function SettingsForm({ data }: { data: SettingsData }) {
                   .filter((r) => r.text.trim())
                   .map((r) => ({ text: r.text, url: r.url || undefined, active: r.active })),
               }),
+            )
+          }
+        />
+      </Panel>
+
+      {/* 5 — Цаг агаар */}
+      {/* Сошиал суулгац */}
+      <Panel
+        title="Сошиал суулгац"
+        hint="Нүүрний баруун баганад гарна. Тохируулаагүй бол юу ч гарахгүй."
+      >
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+          <select
+            className={adminInput}
+            value={social.kind}
+            onChange={(e) => setSocial({ ...social, kind: e.target.value })}
+          >
+            <option value="off">Хаалттай</option>
+            <option value="facebook">Facebook хуудас</option>
+            <option value="youtube">YouTube видео / плейлист</option>
+          </select>
+          <input
+            className={adminInput}
+            value={social.url}
+            placeholder={
+              social.kind === "youtube"
+                ? "https://youtu.be/… эсвэл плейлистийн хаяг"
+                : "https://www.facebook.com/parliamentnews.mn"
+            }
+            onChange={(e) => setSocial({ ...social, url: e.target.value })}
+          />
+          <input
+            className={adminInput}
+            value={social.title}
+            placeholder="Биднийг дагаарай"
+            onChange={(e) => setSocial({ ...social, title: e.target.value })}
+          />
+        </div>
+
+        {/*
+          Яагаад YouTube-д «суваг» сонголт байхгүй вэ гэдгийг редакц
+          асуух нь гарцаагүй. Хариултыг нь энд бичвэл дэмжлэг асуух
+          шаардлагагүй болно.
+        */}
+        <p className="mt-2 text-[12px] leading-relaxed text-slate-500">
+          Facebook нь хуудасны сүүлийн постуудыг ӨӨРӨӨ шинэчилнэ. YouTube
+          нь сонгосон нэг видео эсвэл плейлистийг харуулна — «сувгийн
+          сүүлийн видео» гэсэн автомат суулгацыг YouTube хаасан. Instagram,
+          TikTok, X-д хуудсаа бүтнээр суулгах боломж байхгүй.
+        </p>
+
+        <SaveBar
+          k="social"
+          busy={busy}
+          done={done}
+          onSave={() =>
+            void save("social", () =>
+              trpc.studioAdmin.site.mutate({ key: "social", value: social }),
             )
           }
         />
