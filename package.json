@@ -16,7 +16,8 @@
     "test:rdap": "tsx scripts/test-rdap.ts",
     "domains:enable": "tsx scripts/enable-domains-module.ts",
     "domains:enable-service-orders": "tsx scripts/enable-service-orders.ts",
-    "verify:domains-deploy": "tsx scripts/verify-domains-deploy.ts"
+    "verify:domains-deploy": "tsx scripts/verify-domains-deploy.ts",
+    "admin:set-password": "tsx scripts/set-admin-password.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
