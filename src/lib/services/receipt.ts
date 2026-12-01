@@ -1,6 +1,6 @@
 import type { ServiceOrder } from "@prisma/client";
 import { formatDomainPrice } from "@/lib/domains/format";
-import type { BankSettings } from "@/lib/domains/bank-settings";
+import { isBankConfigured, type BankSettings } from "@/lib/domains/bank-settings";
 import { escapeHtml, row } from "@/lib/mail";
 import { SERVICE_TYPE_LABELS } from "@/lib/services/order-status";
 
@@ -29,11 +29,12 @@ export function buildServiceBankTransferHtml(
   return `
     <h2 style="font-family:sans-serif">Банкны шилжүүлгийн заавар</h2>
     <p style="font-family:sans-serif">${escapeHtml(serviceLabel)} — <strong>${escapeHtml(plan)}</strong> — төлбөр <strong>${escapeHtml(priceLabel)}</strong>.</p>
+    ${isBankConfigured(bank) ? "" : `<p style="font-family:sans-serif"><strong>Дансны мэдээллийг бид танд тусад нь имэйлээр илгээнэ.</strong></p>`}
     <table style="font-family:sans-serif;border-collapse:collapse">
-      ${row("Банк", bank.bankName)}
-      ${row("Дансны дугаар", bank.bankAccountNumber)}
-      ${row("Дансны эзэмшигч", bank.bankAccountName)}
-      ${row("IBAN", bank.bankIban)}
+      ${isBankConfigured(bank) ? row("Банк", bank.bankName) : ""}
+      ${isBankConfigured(bank) ? row("Дансны дугаар", bank.bankAccountNumber) : ""}
+      ${isBankConfigured(bank) ? row("Дансны эзэмшигч", bank.bankAccountName) : ""}
+      ${isBankConfigured(bank) && bank.bankIban ? row("IBAN", bank.bankIban) : ""}
       ${row("Гүйлгээний утга", order.orderNumber)}
       ${row("Дүн", priceLabel)}
       ${row("Үйлчилгээ", `${serviceLabel} / ${plan}`)}

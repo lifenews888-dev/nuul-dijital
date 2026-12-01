@@ -9,12 +9,17 @@ export type BankSettings = {
 
 const KEYS = ["bankName", "bankAccountName", "bankAccountNumber", "bankIban"] as const;
 
+// No made-up account: until the admin enters the real one, nothing shows
+// and buyers are told the details come separately.
 const FALLBACK: BankSettings = {
-  bankName: "Хаан банк",
-  bankAccountName: "Nuul Digital LLC",
-  bankAccountNumber: "5000000000",
-  bankIban: "MN00 0000 0000 0000 0000",
+  bankName: "",
+  bankAccountName: "",
+  bankAccountNumber: "",
+  bankIban: "",
 };
+
+/** Sample values an earlier version shipped as defaults — never a real account. */
+const PLACEHOLDER_ACCOUNTS = ["5000000000"];
 
 /** Bank transfer details from SiteSetting (admin-editable). */
 export async function getBankSettings(): Promise<BankSettings> {
@@ -37,5 +42,6 @@ export async function getBankSettings(): Promise<BankSettings> {
 }
 
 export function isBankConfigured(settings: BankSettings): boolean {
-  return Boolean(settings.bankAccountNumber?.trim() && settings.bankAccountName?.trim());
+  const n = settings.bankAccountNumber?.trim() ?? "";
+  return Boolean(n && settings.bankAccountName?.trim() && !PLACEHOLDER_ACCOUNTS.includes(n) && !/^0+$/.test(n));
 }

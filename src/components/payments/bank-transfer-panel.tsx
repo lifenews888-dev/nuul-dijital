@@ -64,13 +64,19 @@ export function BankTransferPanel({ orderNumber, domain, totalAmount, bank, clas
         <p className="mt-1 text-sm text-muted-foreground">{domain}</p>
       </div>
 
-      <div className="space-y-2">
-        <CopyRow label={t("bankName")} value={bank.bankName} />
-        <CopyRow label={t("accountNumber")} value={bank.bankAccountNumber} />
-        <CopyRow label={t("accountName")} value={bank.bankAccountName} />
-        {bank.bankIban && <CopyRow label={t("iban")} value={bank.bankIban} />}
-        <CopyRow label={t("reference")} value={orderNumber} />
-      </div>
+      {bank.bankAccountNumber?.trim() ? (
+        <div className="space-y-2">
+          <CopyRow label={t("bankName")} value={bank.bankName} />
+          <CopyRow label={t("accountNumber")} value={bank.bankAccountNumber} />
+          <CopyRow label={t("accountName")} value={bank.bankAccountName} />
+          {bank.bankIban && <CopyRow label={t("iban")} value={bank.bankIban} />}
+          <CopyRow label={t("reference")} value={orderNumber} />
+        </div>
+      ) : (
+        <p className="rounded-xl border border-white/10 p-4 text-sm">
+          Дансны мэдээллийг бид танд имэйлээр илгээнэ. Захиалгын дугаар: <strong>{orderNumber}</strong>
+        </p>
+      )}
 
       <p className="text-xs text-muted-foreground">{t("hint")}</p>
     </div>
