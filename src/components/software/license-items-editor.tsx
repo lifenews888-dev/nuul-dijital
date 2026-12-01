@@ -24,12 +24,15 @@ export function LicenseItemsEditor({
   onChange,
   vendors,
   showGaps = false,
+  internal = false,
 }: {
   value: RequestedItem[];
   onChange: (items: RequestedItem[]) => void;
   vendors: VendorOption[];
   /** Highlight what is still missing (after a submit attempt). */
   showGaps?: boolean;
+  /** Admin view: also show MONT's "check before quoting" notes. */
+  internal?: boolean;
 }) {
   const [helpOpen, setHelpOpen] = useState<number | null>(null);
   const set = (i: number, patch: Partial<RequestedItem>) =>
@@ -113,6 +116,11 @@ export function LicenseItemsEditor({
                     ))}
                   </select>
                   {edition?.hint && <p className="text-xs text-muted-foreground">{edition.hint}</p>}
+                  {edition?.sectors && <p className="text-xs text-muted-foreground/70">Тохирох салбар: {edition.sectors}</p>}
+                  {fam.question && !item.edition && (
+                    <p className="text-xs text-accent-cyan">Сонгохоос өмнө бодох: {fam.question}</p>
+                  )}
+                  {internal && fam.watch && <p className="text-xs text-warning">Үнийн санал гаргахад шалгах: {fam.watch}</p>}
                 </div>
               )}
               {!g && item.vendor && (

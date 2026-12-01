@@ -1,3 +1,4 @@
+import { LICENSE_GUIDES } from "@/data/license-guide";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
@@ -16,6 +17,11 @@ export async function licenseKnowledge(): Promise<string> {
     getSoftwareCatalogue().catch(() => ({ vendors: [] as { slug: string; name: string }[] })),
   ]);
 
+  // Product lines and the one question that picks the right edition, from
+  // the MONT catalogue — so the assistant narrows "Microsoft 365" to an edition.
+  const guideLines = LICENSE_GUIDES.slice(0, 40)
+    .map((g) => `${g.name}: ${g.families.map((f) => `${f.name} [${f.editions.map((e) => e.name).join(", ")}]${f.question ? ` — асуух: ${f.question}` : ""}`).join("; ")}`)
+    .join("\n");
   const vendorLine = vendors.map((v) => `${v.name} (/software/${v.slug})`).join(", ");
   const priced = offers.filter((o) => o.unitMnt != null).slice(0, 60);
   const priceLines = priced
@@ -36,6 +42,10 @@ ${priceLines ? `ШУУД ҮНЭ (НӨАТ орсон):\n${priceLines}\nБүх ү
 - Захиалах холбоосыг тоогоор нь өг: жишээ нь /software/microsoft?sku=КОД&seats=10 — тэнд шууд QPay-ээр төлөх эсвэл албан үнийн санал (PDF) татах боломжтой.
 - Жагсаалтад үнэгүй бүтээгдэхүүнд үнэ зохиож бүү хэл — /software/request хуудсаар үнийн санал авахыг санал болго.
 - Хувилбар сонгоход тусал: хэдэн хэрэглэгч, ямар ажилд (оффис, дизайн, аюулгүй байдал) хэрэгтэйг асуу.
+- Хэрэглэгч ерөнхий нэр хэлбэл (жишээ нь "Microsoft 365", "Adobe", "антивирус") доорх жагсаалтаас яг аль хувилбар болохыг тодруул — хувилбар, тоо, хугацаа, шинэ/сунгалт, байгууллагын төрөл (арилжааны/төрийн/боловсрол) мэдэгдэхгүйгээр үнийн санал гарахгүй.
+
+БҮТЭЭГДЭХҮҮНИЙ ЖАГСААЛТ (MONT Tech каталог):
+${guideLines}
 - Байгууллагын нэр, утас эсвэл имэйлээ үлдээвэл манай мэргэжилтэн холбогдоно гэж хэл.`;
 }
 

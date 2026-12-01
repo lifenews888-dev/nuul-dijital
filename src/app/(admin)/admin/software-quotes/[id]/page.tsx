@@ -23,7 +23,20 @@ import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
 import { adminSendRfq, adminSendClarify, adminSaveRequestItems, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
-import { assessRequest, emptyItem, guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
+import {
+  assessRequest,
+  emptyItem,
+  guideFor,
+  isPortalPriced,
+  msTenantGaps,
+  needsMsTenant,
+  orgTypeLabel,
+  pickerVendors,
+  type MsTenant,
+  type RequestedItem,
+} from "@/data/license-guide";
+import { readPricingSettings } from "@/lib/licensing/pricing";
+import { priceProduct, formatMnt as formatLicenseMnt } from "@/lib/licensing/price";
 import { clarifyUrl } from "@/lib/licensing/clarify";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
@@ -87,6 +100,24 @@ export default async function SoftwareQuoteDetailPage({
     "other";
   const requested = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
   const assessment = assessRequest(q);
+  const msTenant = (q.msTenant ?? null) as MsTenant | null;
+  const showMs = needsMsTenant(requested);
+  const portalLines = requested.filter(isPortalPriced);
+  // Catalogue SKUs that look like the requested portal-priced editions.
+  const [skuRows, pricing] = portalLines.length
+    ? await Promise.all([
+        db.softwareProduct
+          .findMany({ where: { active: true, vendorSlug: { in: [...new Set(portalLines.map((l) => l.vendor))] } } })
+          .catch(() => []),
+        readPricingSettings(),
+      ])
+    : [[], null];
+  const skuMatches = (r: RequestedItem) =>
+    skuRows.filter((p) => {
+      const full = `${p.name} ${p.edition ?? ""}`.toLowerCase();
+      const want = (r.edition || r.product).toLowerCase();
+      return full.includes(want) || want.includes(full.trim());
+    });
   const termMonths = (model?: string) => (model?.includes("3 жил") ? 36 : model?.includes("2 жил") ? 24 : 12);
   const initialLines: DistributorLine[] = Array.isArray(q.distributorItems)
     ? (q.distributorItems as unknown as DistributorLine[])
@@ -175,7 +206,7 @@ export default async function SoftwareQuoteDetailPage({
                 {requested.map((r, n) => (
                   <tr key={n}>
                     <td className="py-2 pr-3">{guideFor(r.vendor)?.name ?? r.vendorName ?? r.vendor}</td>
-                    <td className="py-2 pr-3"><span className="font-medium">{r.edition || "— хувилбар сонгоогүй"}</span><div className="text-xs text-muted-foreground">{r.product}{r.note ? ` · ${r.note}` : ""}</div></td>
+                    <td className="py-2 pr-3"><span className="font-medium">{r.edition || "— хувилбар сонгоогүй"}</span><div className="text-xs text-muted-foreground">{r.product}{r.note ? ` · ${r.note}` : ""}</div>{(() => { const w = guideFor(r.vendor)?.families.find((f) => f.name === r.product)?.watch; return w ? <div className="mt-1 text-xs text-warning">Шалгах: {w}</div> : null; })()}</td>
                     <td className="py-2 pr-3">{r.model || "—"}</td>
                     <td className="py-2 pr-3 text-right">{r.qty ?? "—"}</td>
                     <td className="py-2">{r.purchase === "RENEWAL" ? "Сунгалт" : "Шинэ"}</td>
@@ -188,6 +219,59 @@ export default async function SoftwareQuoteDetailPage({
           <p className="text-sm">Харилцагч чөлөөт текстээр бичсэн: <span className="font-medium">«{q.products}»</span></p>
         )}
         <p className="mt-2 text-sm text-muted-foreground">Байгууллагын төрөл: {orgTypeLabel(q.orgType) || "—"}</p>
+        {portalLines.length > 0 && (
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm">
+            <div className="font-medium">MONT порталын үнэтэй мөр ({portalLines.length}) — RFQ явахгүй</div>
+            <p className="mt-1 text-muted-foreground">
+              Microsoft, Kaspersky-ийн үнийг portal.monttech.mn → Catalog-оос харж, «Лицензийн үнэ (SKU)»-д оруулсан бол автоматаар үнэлэгдэнэ. Үгүй бол доорх «Дистрибьюторын үнэ» формд порталын өртгийг оруулна.
+            </p>
+            <ul className="mt-2 space-y-1">
+              {portalLines.map((r, n) => {
+                const hits = skuMatches(r);
+                return (
+                  <li key={n}>
+                    <span className="font-medium">{r.edition || r.product}</span> × {r.qty ?? "?"} —{" "}
+                    {hits.length ? (
+                      hits.map((h) => {
+                        const pr = pricing ? priceProduct(h, pricing) : null;
+                        return (
+                          <span key={h.sku} className="mr-2 text-success">
+                            {h.sku} {pr ? `${formatLicenseMnt(pr.unitMnt)}/нэгж` : "(үнэгүй)"}
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="text-warning">SKU алга — порталаас үнийг оруулна</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        {showMs && (
+          <div className="mt-4 rounded-xl border border-accent/20 bg-accent/[0.04] p-4 text-sm">
+            <div className="font-medium">Microsoft tenant (MCD-д идэвхжүүлэхэд)</div>
+            <div className="mt-1 grid gap-x-6 gap-y-1 text-muted-foreground sm:grid-cols-2">
+              <span>Tenant байгаа: <span className="text-foreground">{msTenant?.has === "YES" ? "Тийм" : msTenant?.has === "NO" ? "Үгүй — шинээр үүсгэнэ" : "Тодорхойгүй"}</span></span>
+              <span>Домэйн: <span className="text-foreground">{msTenant?.domain || "—"}</span></span>
+              <span>Tenant ID: <span className="text-foreground">{msTenant?.tenantId || "—"}</span></span>
+              <span>Global admin: <span className="text-foreground">{msTenant?.adminEmail || "—"}</span></span>
+            </div>
+            {msTenantGaps(msTenant).length > 0 && (
+              <ul className="mt-2 list-disc pl-5 text-warning">
+                {msTenantGaps(msTenant).map((g) => <li key={g}>{g}</li>)}
+              </ul>
+            )}
+            <ol className="mt-3 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
+              <li>MCD → Settings → Importing a Microsoft Profile: харилцагчийн Tenant ID-г оруулж «Send Email».</li>
+              <li>Ирсэн урилгын холбоосыг харилцагчийн global admin portal.office.com-д нэвтэрч баталгаажуулна.</li>
+              <li>Статус «Import Completed» болтол (~1 цаг) хүлээгээд MCA-г харилцагчийн нэрээр батална.</li>
+              <li>Catalog → бүтээгдэхүүн → Create: Payer = Нүүл Дижитал, Customer = энэ байгууллага{q.orgType === "EDUCATION" ? ", Academic шинж тэмдэг тавьж support-оор батлуулна" : ""}.</li>
+              <li>Tenant байхгүй бол бид шинээр үүсгэж, домэйныг холбоод дээрх алхмыг хийнэ.</li>
+            </ol>
+          </div>
+        )}
         {!assessment.ready && (
           <div className="mt-4">
             <div className="mb-2 text-sm font-medium text-warning">Харилцагчаас асуух:</div>
@@ -214,7 +298,7 @@ export default async function SoftwareQuoteDetailPage({
               initial={requested.length ? requested : [{ ...emptyItem(q.vendor?.split(",")[0]?.trim() ?? ""), qty: q.seats ?? undefined }]}
               orgType={q.orgType ?? ""}
               existingLicense={q.existingLicense ?? ""}
-              vendors={vendors.map((v) => ({ slug: v.slug, name: v.name }))}
+              vendors={pickerVendors(vendors.map((v) => ({ slug: v.slug, name: v.name })))}
               action={adminSaveRequestItems}
             />
           </div>

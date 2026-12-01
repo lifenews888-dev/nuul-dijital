@@ -4,7 +4,7 @@ import { ClarifyForm } from "@/components/software/clarify-form";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { idFromClarifyToken } from "@/lib/licensing/clarify";
-import { assessRequest, emptyItem, type RequestedItem } from "@/data/license-guide";
+import { assessRequest, emptyItem, pickerVendors, type RequestedItem } from "@/data/license-guide";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Лицензийн хүсэлт тодруулах", robots: { index: false, follow: false } };
@@ -48,7 +48,7 @@ export default async function ClarifyPage({ params }: { params: Promise<{ token:
             initialItems={items}
             initialOrgType={q.orgType ?? ""}
             initialExisting={q.existingLicense ?? ""}
-            vendors={vendors.map((v) => ({ slug: v.slug, name: v.name }))}
+            vendors={pickerVendors(vendors.map((v) => ({ slug: v.slug, name: v.name })))}
           />
         </div>
       </section>

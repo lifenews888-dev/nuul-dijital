@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { LicenseItemsEditor } from "@/components/software/license-items-editor";
-import { ORG_TYPES, emptyItem, guideFor, itemGaps, itemsSummary, type RequestedItem } from "@/data/license-guide";
+import { MsTenantFields, readMsTenant } from "@/components/software/ms-tenant-fields";
+import { ORG_TYPES, emptyItem, guideFor, itemGaps, itemsSummary, needsMsTenant, pickerVendors, type RequestedItem } from "@/data/license-guide";
 
 /** Turns a "?product=" prefill into a picker row when the guide knows it. */
 function initialItem(vendor?: string, product?: string, seats?: number): RequestedItem {
@@ -52,7 +53,7 @@ export function SoftwareQuoteForm({
   const [items, setItems] = useState<RequestedItem[]>(() => [initialItem(vendor, product, seats)]);
   const [showGaps, setShowGaps] = useState(false);
   const hasRenewal = items.some((i) => i.purchase === "RENEWAL");
-  const vendorOptions = vendors.map((v) => ({ slug: v.slug, name: v.name }));
+  const vendorOptions = pickerVendors(vendors.map((v) => ({ slug: v.slug, name: v.name })));
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,10 +67,12 @@ export function SoftwareQuoteForm({
     setState("loading");
     const named = items.map((i) => ({
       ...i,
-      vendorName: i.vendorName || vendors.find((v) => v.slug === i.vendor)?.name || "",
+      vendorName: i.vendorName || vendorOptions.find((v) => v.slug === i.vendor)?.name || "",
     }));
+    const fd = new FormData(form);
     const data = {
-      ...Object.fromEntries(new FormData(form).entries()),
+      ...Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("ms_"))),
+      msTenant: needsMsTenant(named) ? readMsTenant(fd) : undefined,
       items: named,
       products: [itemsSummary(named), categoryTitle ? `(${categoryTitle})` : ""].filter(Boolean).join(" "),
       vendor: [...new Set(named.map((i) => i.vendor).filter((v) => v && v !== "other"))].join(","),
@@ -179,6 +182,8 @@ export function SoftwareQuoteForm({
           </p>
         )}
       </div>
+
+      {needsMsTenant(items) && <MsTenantFields />}
 
       {hasRenewal && (
         <div className="flex flex-col gap-2">

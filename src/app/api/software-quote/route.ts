@@ -90,7 +90,11 @@ export async function POST(req: Request) {
       const updated = await persist((db) =>
         db.softwareQuote.update({
           where: { id: saved.id },
-          data: { orgType: d.orgType, requestedItems: items.length ? items : undefined },
+          data: {
+            orgType: d.orgType,
+            requestedItems: items.length ? items : undefined,
+            msTenant: d.msTenant ?? undefined,
+          },
         })
       );
       const assessment = assessRequest(updated ?? { ...saved, requestedItems: items, orgType: d.orgType ?? null });

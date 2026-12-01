@@ -119,6 +119,15 @@ export const softwareQuoteSchema = z.object({
     )
     .max(20)
     .optional(),
+  /** Microsoft tenant details — see MsTenant in src/data/license-guide.ts */
+  msTenant: z
+    .object({
+      has: z.enum(["YES", "NO", "UNKNOWN"]).optional(),
+      domain: z.string().max(200).optional(),
+      tenantId: z.string().max(60).optional(),
+      adminEmail: z.string().email().max(200).optional().or(z.literal("")),
+    })
+    .optional(),
   /** Honeypot — accepted by the schema so the route can drop bots quietly. */
   website: z.string().optional(),
 });

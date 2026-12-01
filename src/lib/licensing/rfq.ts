@@ -9,7 +9,7 @@ import { getAutomationSettings } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { priceProduct } from "@/lib/licensing/price";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
-import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
+import { guideFor, orgTypeLabel, rfqItems, type RequestedItem } from "@/data/license-guide";
 
 /**
  * Distributor price requests — for everything the catalogue cannot price on
@@ -54,7 +54,19 @@ export async function sendDistributorRfq(
   const line = (label: string, value?: string | number | null) =>
     value ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${label}</td><td style="padding:4px 0">${e(String(value))}</td></tr>` : "";
 
-  const items = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
+  const allItems = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
+  // Microsoft and Kaspersky are priced from the MONT portal — only the rest
+  // goes out as a price request.
+  const items = rfqItems(allItems);
+  if (allItems.length && !items.length) {
+    await logActivity({
+      action: "UPDATE",
+      entity: "SoftwareQuote",
+      entityId: q.id,
+      summary: "Бүх мөр MONT порталын үнэтэй (Microsoft/Kaspersky) — RFQ илгээгээгүй, SKU үнээр санал гаргана",
+    });
+    return { sent: false, reason: "portal" };
+  }
   const td = "padding:6px 10px;border:1px solid #ddd;vertical-align:top";
   const itemsTable = items.length
     ? `<table style="font-size:14px;border-collapse:collapse;margin:12px 0;width:100%">

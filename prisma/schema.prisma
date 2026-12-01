@@ -1048,6 +1048,8 @@ model SoftwareQuote {
   requestedItems  Json?
   /** When the buyer was asked for the details the distributor needs. */
   clarifySentAt   DateTime?
+  /** Microsoft tenant details for provisioning in MONT MCD: { has, domain, tenantId, adminEmail } */
+  msTenant        Json?
   /** form | instant | chat — where the enquiry came from. Null on rows older than this field. */
   source          String?
   /** NQ-YYYYMMDD-XXXX, set when the site priced the request itself. */

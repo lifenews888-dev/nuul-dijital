@@ -10,7 +10,9 @@
  * Pure data — used by the public form, the API and the admin.
  */
 
-export type Edition = { name: string; hint?: string };
+import montCatalog from "@/data/mont-catalog.json";
+
+export type Edition = { name: string; hint?: string; sectors?: string };
 export type ProductFamily = {
   name: string;
   editions: Edition[];
@@ -18,6 +20,10 @@ export type ProductFamily = {
   models: string[];
   /** What one licence covers — user, device, core… */
   unit?: string;
+  /** From the MONT catalogue: the discovery question to ask the buyer… */
+  question?: string;
+  /** …and what to check before quoting. */
+  watch?: string;
 };
 export type NeedOption = { label: string; family: string; edition: string };
 export type NeedQuestion = { question: string; options: NeedOption[] };
@@ -32,7 +38,7 @@ export type VendorGuide = {
 
 const SUB_TERMS = ["1 жил (жилээр төлөх)", "1 жил (сар бүр төлөх)", "3 жил", "Сар бүр (цуцлах боломжтой)"];
 
-export const LICENSE_GUIDES: VendorGuide[] = [
+const CURATED: VendorGuide[] = [
   {
     slug: "microsoft",
     name: "Microsoft",
@@ -254,6 +260,61 @@ export const LICENSE_GUIDES: VendorGuide[] = [
   },
 ];
 
+/* ---- MONT Tech vendor portfolio (36 vendors) → guides ---- */
+
+type CatalogPage = (typeof montCatalog.pages)[number];
+
+const GENERIC_MODELS = ["1 жил", "2 жил", "3 жил", "Сар бүр", "Байнгын (нэг удаагийн) лиценз"];
+
+function familyFromPage(p: CatalogPage): ProductFamily {
+  // "Adobe: Creative Cloud" → "Creative Cloud"
+  const name = p.title.includes(":") ? p.title.split(":").slice(1).join(":").trim() : p.title;
+  return {
+    name,
+    editions: p.products.map((x) => ({ name: x.name, hint: x.desc, sectors: x.sectors })),
+    models: GENERIC_MODELS,
+    question: p.question,
+    watch: p.watch,
+  };
+}
+
+/** Curated vendors keep their exact editions; the catalogue adds what they lack. */
+function buildGuides(): VendorGuide[] {
+  const bySlug = new Map<string, VendorGuide>();
+  for (const g of CURATED) bySlug.set(g.slug, { ...g, families: [...g.families] });
+  for (const p of montCatalog.pages) {
+    const fam = familyFromPage(p);
+    const existing = bySlug.get(p.slug);
+    if (!existing) {
+      bySlug.set(p.slug, { slug: p.slug, name: p.vendor.replace(/\s*\(.*\)$/, ""), unit: "лиценз", families: [fam] });
+      continue;
+    }
+    // Attach the discovery question to a curated family covering the same line,
+    // otherwise add the catalogue line as a new family.
+    const curatedHit = existing.families.find((f) =>
+      fam.editions.some((e) => f.editions.some((ce) => ce.name.toLowerCase().includes(e.name.toLowerCase())))
+    );
+    if (curatedHit) {
+      curatedHit.question ??= fam.question;
+      curatedHit.watch ??= fam.watch;
+    } else if (!existing.families.some((f) => f.name === fam.name)) {
+      existing.families.push(fam);
+    }
+  }
+  return [...bySlug.values()];
+}
+
+export const LICENSE_GUIDES: VendorGuide[] = buildGuides();
+
+/** Vendors for the picker: the site's own list plus every catalogue vendor. */
+export function pickerVendors(siteVendors: { slug: string; name: string }[]): { slug: string; name: string }[] {
+  const seen = new Set(siteVendors.map((v) => v.slug));
+  const extra = LICENSE_GUIDES.filter((g) => !seen.has(g.slug)).map((g) => ({ slug: g.slug, name: g.name }));
+  return [...siteVendors, ...extra].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export const CATALOG_UPDATED = montCatalog.updated;
+
 export const ORG_TYPES = [
   { value: "COMMERCIAL", label: "Арилжааны байгууллага" },
   { value: "GOVERNMENT", label: "Төрийн байгууллага" },
@@ -360,4 +421,46 @@ export function itemsSummary(items: RequestedItem[]): string {
       return parts.join(" ");
     })
     .join("; ");
+}
+
+/* ---- Distributor portal vs price request ---- */
+
+/**
+ * MONT shows these vendors' prices on its B2B portal (MCD) once the partner
+ * contract is signed, so their lines are priced from our SKU table and never
+ * sent to MONT as a price request.
+ */
+export const PORTAL_PRICED_VENDORS = ["microsoft", "kaspersky"];
+
+export const isPortalPriced = (i: RequestedItem) => PORTAL_PRICED_VENDORS.includes(i.vendor);
+
+/** Lines that still need MONT to quote a price. */
+export function rfqItems(items: RequestedItem[]): RequestedItem[] {
+  return items.filter((i) => !isPortalPriced(i));
+}
+
+/* ---- Microsoft tenant details (needed to provision through MCD) ---- */
+
+export type MsTenant = {
+  /** YES — already on Microsoft 365, NO — needs a new tenant */
+  has?: "YES" | "NO" | "UNKNOWN";
+  /** Existing domain / xxx.onmicrosoft.com, or the prefix wanted for a new one */
+  domain?: string;
+  tenantId?: string;
+  /** Global admin who must accept the reseller invitation */
+  adminEmail?: string;
+};
+
+export const needsMsTenant = (items: RequestedItem[]) => items.some((i) => i.vendor === "microsoft");
+
+/** What is still missing before the subscription can be created in MCD. */
+export function msTenantGaps(t: MsTenant | null | undefined): string[] {
+  const gaps: string[] = [];
+  if (!t?.has || t.has === "UNKNOWN") gaps.push("Microsoft 365 / Azure одоо ашиглаж байгаа эсэх (tenant байгаа эсэх)");
+  if (t?.has === "YES") {
+    if (!t.domain && !t.tenantId) gaps.push("Одоогийн Microsoft домэйн (жишээ: company.mn эсвэл company.onmicrosoft.com) эсвэл Tenant ID");
+    if (!t.adminEmail) gaps.push("Global admin-ий имэйл — reseller урилгыг тэр хүн баталгаажуулна");
+  }
+  if (t?.has === "NO" && !t.domain) gaps.push("Шинэ tenant-ийн нэр (xxx.onmicrosoft.com-ийн xxx хэсэг)");
+  return gaps;
 }

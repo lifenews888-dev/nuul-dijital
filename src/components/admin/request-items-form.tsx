@@ -48,7 +48,7 @@ export function RequestItemsForm({
           <Input name="existingLicense" defaultValue={existingLicense} placeholder="Сунгалт бол" />
         </label>
       </div>
-      <LicenseItemsEditor value={items} onChange={setItems} vendors={vendors} showGaps />
+      <LicenseItemsEditor value={items} onChange={setItems} vendors={vendors} showGaps internal />
       <Button type="submit" size="sm" className="self-start">
         <Save className="size-4" /> Мөрүүдийг хадгалах
       </Button>
