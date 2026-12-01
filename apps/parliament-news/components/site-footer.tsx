@@ -166,6 +166,33 @@ export async function SiteFooter() {
             legalinfo.mn
           </a>
         </span>
+        {/*
+          БҮТЭЭГЧИЙН ТАМГА.
+
+          Лого нь ЦАГААН ялтас дээр сууна. Тэмдгийн баруун хагас нь мөнгөлөг
+          — өөрөөр хэлбэл «цагаанаас арай бараан» өнгө. Дэвсгэрийг ил тод
+          болговол тэр хагас нь харанхуй хөл дээр үгүй болно. Цайвар ялтас
+          нь логог брэндийн ёсоор нь бүтнээр харуулах цорын ганц арга.
+
+          `rel="noopener"` — шинэ цонх нээх тул. Зар сурталчилгаа биш,
+          бүтээгчийн заалт тул `nofollow` хэрэггүй.
+        */}
+        <a
+          className="sfmade"
+          href="https://nuul.digital"
+          target="_blank"
+          rel="noopener"
+        >
+          <span>Бүтээсэн</span>
+          <img
+            src="/artifact/nuul-digital-row.png"
+            alt="nuul.digital"
+            width="105"
+            height="28"
+            loading="lazy"
+          />
+        </a>
+
         <a className="sfup" href="#" aria-label="Дээш буцах">
           ↑ Дээш
         </a>
