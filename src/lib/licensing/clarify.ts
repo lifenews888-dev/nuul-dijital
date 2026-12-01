@@ -23,13 +23,17 @@ function secret(): string {
 /** Signed link token — no extra column, cannot be guessed from the id. */
 export function signedToken(kind: "clarify" | "distributor", id: string): string {
   const sig = createHmac("sha256", secret()).update(`${kind}:${id}`).digest("base64url").slice(0, 22);
-  return `${id}.${sig}`;
+  // "-" not ".": the middleware skips any path with a dot (it treats it as a
+  // file), so a dotted token never reached the localized page. cuids have no "-".
+  return `${id}-${sig}`;
 }
 
 export function idFromSignedToken(kind: "clarify" | "distributor", token: string): string | null {
-  const [id, sig] = token.split(".");
-  if (!id || !sig) return null;
-  const expected = signedToken(kind, id).split(".")[1];
+  const cut = token.search(/[-.]/);
+  if (cut < 1) return null;
+  const id = token.slice(0, cut);
+  const sig = token.slice(cut + 1);
+  const expected = signedToken(kind, id).slice(id.length + 1);
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b) ? id : null;
