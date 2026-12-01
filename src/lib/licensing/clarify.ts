@@ -21,19 +21,25 @@ function secret(): string {
 }
 
 /** Signed link token — no extra column, cannot be guessed from the id. */
-export function clarifyToken(id: string): string {
-  const sig = createHmac("sha256", secret()).update(`clarify:${id}`).digest("base64url").slice(0, 22);
+export function signedToken(kind: "clarify" | "distributor", id: string): string {
+  const sig = createHmac("sha256", secret()).update(`${kind}:${id}`).digest("base64url").slice(0, 22);
   return `${id}.${sig}`;
 }
 
-export function idFromClarifyToken(token: string): string | null {
+export function idFromSignedToken(kind: "clarify" | "distributor", token: string): string | null {
   const [id, sig] = token.split(".");
   if (!id || !sig) return null;
-  const expected = clarifyToken(id).split(".")[1];
+  const expected = signedToken(kind, id).split(".")[1];
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b) ? id : null;
 }
+
+export const clarifyToken = (id: string) => signedToken("clarify", id);
+export const idFromClarifyToken = (token: string) => idFromSignedToken("clarify", token);
+export const distributorToken = (id: string) => signedToken("distributor", id);
+export const idFromDistributorToken = (token: string) => idFromSignedToken("distributor", token);
+export const distributorUrl = (id: string) => `${siteConfig.url}/distributor/rfq/${distributorToken(id)}`;
 
 export function clarifyUrl(id: string): string {
   return `${siteConfig.url}/software/clarify/${clarifyToken(id)}`;

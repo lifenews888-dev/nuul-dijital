@@ -9,6 +9,7 @@ import { getAutomationSettings } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { priceProduct } from "@/lib/licensing/price";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
+import { distributorUrl } from "@/lib/licensing/clarify";
 import { guideFor, orgTypeLabel, rfqItems, type RequestedItem } from "@/data/license-guide";
 
 /**
@@ -116,7 +117,9 @@ export async function sendDistributorRfq(
           ${line("Эцсийн хэрэглэгчийн ТТД", q.regNumber)}
           ${line("Худалдан авалтын хэлбэр", q.procurement === "TENDER" ? "Тендер" : q.procurement === "DIRECT" ? "Шууд" : null)}
         </table>
-        <p>Үнийн саналын хүчинтэй хугацаа болон нийлүүлэх хугацааг хамт мэдэгдэнэ үү. Хариуг энэ имэйлд (${RFQ_REPLY_TO}) илгээнэ үү.</p>
+        ${q.message ? `<p style="color:#666;margin-bottom:4px">Эцсийн хэрэглэгчийн тайлбар:</p><div style="white-space:pre-line;background:#f3f4f6;border-radius:10px;padding:10px 12px">${e(q.message)}</div>` : ""}
+        <p style="margin:22px 0"><a href="${distributorUrl(q.id)}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнэ оруулах эсвэл тодруулга асуух</a></p>
+        <p style="color:#444;font-size:13px">Дээрх холбоосоор үнээ оруулбал эцсийн хэрэглэгчид үнийн санал автоматаар очно. Тодруулах зүйл байвал тэнд бичихэд эцсийн хэрэглэгч рүү шууд илгээгдэж, хариулт нь танд ирнэ. Энэ имэйлд (${RFQ_REPLY_TO}) хариу бичиж ч болно.</p>
         <p>Хүндэтгэсэн,<br/>${e(company.legalName || "Нүүл Дижитал ХХК")}<br/>${siteConfig.phone}</p>
       </div>`,
   });

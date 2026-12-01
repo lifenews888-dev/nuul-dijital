@@ -18,7 +18,9 @@ export function ClarifyForm({
   initialOrgType,
   initialExisting,
   vendors,
+  questions = [],
 }: {
+  questions?: string[];
   token: string;
   initialItems: RequestedItem[];
   initialOrgType: string;
@@ -30,10 +32,18 @@ export function ClarifyForm({
   const [existing, setExisting] = useState(initialExisting);
   const [showGaps, setShowGaps] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [answer, setAnswer] = useState("");
+  // With a distributor question open, the answer is what matters; the
+  // licence lines are optional and tucked away.
+  const [editLines, setEditLines] = useState(questions.length === 0);
   const renewal = items.some((i) => i.purchase === "RENEWAL");
 
   async function submit() {
-    if (items.some((i) => itemGaps(i).length) || !orgType || (renewal && !existing.trim())) {
+    if (questions.length && answer.trim().length < 2) {
+      setShowGaps(true);
+      return;
+    }
+    if (editLines && (items.some((i) => itemGaps(i).length) || !orgType || (renewal && !existing.trim()))) {
       setShowGaps(true);
       return;
     }
@@ -43,7 +53,11 @@ export function ClarifyForm({
       const res = await fetch("/api/software-quote/clarify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, items: named, orgType, existingLicense: existing }),
+        body: JSON.stringify({
+          token,
+          answer: answer.trim() || undefined,
+          ...(editLines ? { items: named, orgType, existingLicense: existing } : {}),
+        }),
       });
       setState(res.ok ? "done" : "error");
     } catch {
@@ -65,6 +79,18 @@ export function ClarifyForm({
 
   return (
     <div className="flex flex-col gap-6">
+      {questions.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="answer">Таны хариулт *</Label>
+          <Textarea id="answer" rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Хариултаа энд бичнэ үү" />
+          {!editLines && (
+            <button type="button" onClick={() => setEditLines(true)} className="w-fit text-sm text-accent hover:underline">
+              Лицензийн мэдээллээ засах / нэмэх
+            </button>
+          )}
+        </div>
+      )}
+      {editLines && (<>
       <div className="flex flex-col gap-2">
         <Label htmlFor="orgType">Байгууллагын төрөл *</Label>
         <select id="orgType" value={orgType} onChange={(e) => setOrgType(e.target.value)} className={SELECT}>
@@ -81,6 +107,7 @@ export function ClarifyForm({
           <Textarea id="existing" rows={2} value={existing} onChange={(e) => setExisting(e.target.value)} />
         </div>
       )}
+      </>)}
       {showGaps && (
         <p className="flex items-center gap-2 text-sm text-warning">
           <AlertCircle className="size-4" /> Тэмдэглэсэн мэдээллийг бөглөнө үү.

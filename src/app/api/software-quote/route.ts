@@ -6,8 +6,7 @@ import { persist } from "@/lib/persist";
 import { sendEnquiryAcknowledgement } from "@/lib/licensing/quotes";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { sendDistributorRfq } from "@/lib/licensing/rfq";
-import { sendClarificationRequest } from "@/lib/licensing/clarify";
-import { assessRequest, itemsSummary, orgTypeLabel } from "@/data/license-guide";
+import { itemsSummary, orgTypeLabel } from "@/data/license-guide";
 
 export async function POST(req: Request) {
   const { response } = await guardMutation(req, {
@@ -87,7 +86,7 @@ export async function POST(req: Request) {
         db.softwareQuote.update({ where: { id: saved.id }, data: { source: "form", stage: "NEW" } })
       );
       // The structured lines live in newer columns; same reasoning.
-      const updated = await persist((db) =>
+      await persist((db) =>
         db.softwareQuote.update({
           where: { id: saved.id },
           data: {
@@ -97,26 +96,18 @@ export async function POST(req: Request) {
           },
         })
       );
-      const assessment = assessRequest(updated ?? { ...saved, requestedItems: items, orgType: d.orgType ?? null });
       const auto = await getAutomationSettings();
-      // The clarification email already acknowledges the request — one email, not two.
-      if (auto.ackEmail && (assessment.ready || !auto.autoRfq)) {
+      if (auto.ackEmail) {
         await sendEnquiryAcknowledgement(saved).catch((err) =>
           console.error("[software-quote] ack", err)
         );
       }
-      // A request the distributor can price goes straight to them; one that
-      // is still vague goes back to the buyer with the exact questions first.
+      // Everything goes to the distributor; if they need more detail they ask
+      // on their reply page and the question reaches the buyer automatically.
       if (auto.autoRfq) {
-        if (assessment.ready) {
-          await sendDistributorRfq(saved.id, { by: "auto" }).catch((err) =>
-            console.error("[software-quote] rfq", err)
-          );
-        } else {
-          await sendClarificationRequest(saved.id, { by: "auto" }).catch((err) =>
-            console.error("[software-quote] clarify", err)
-          );
-        }
+        await sendDistributorRfq(saved.id, { by: "auto" }).catch((err) =>
+          console.error("[software-quote] rfq", err)
+        );
       }
     }
 

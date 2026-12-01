@@ -1,0 +1,137 @@
+import type { Prisma, SoftwareQuote } from "@prisma/client";
+import { db } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
+import { escapeHtml, sendEmail } from "@/lib/mail";
+import { siteConfig } from "@/lib/site";
+import { getAutomationSettings } from "@/lib/licensing/automation";
+import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
+import { quoteFromDistributor, rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
+
+/**
+ * The hands-off loop between the distributor, the buyer and us.
+ *
+ *   RFQ email ──► distributor opens its reply page (signed link, no login)
+ *     ├─ enters prices ──► quotation priced with our margin goes to the buyer
+ *     └─ asks a question ──► buyer gets it by email, answers on its page
+ *                            ──► answer goes back to the distributor
+ *
+ * Every message is kept on the request (rfqThread) so the admin sees the
+ * whole conversation, and a copy of each step lands in the team inbox.
+ */
+
+export type ThreadMsg = { from: "distributor" | "customer" | "nuul"; text: string; at: string };
+
+export function readThread(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
+  return Array.isArray(q.rfqThread) ? (q.rfqThread as unknown as ThreadMsg[]) : [];
+}
+
+/** Questions from the distributor the buyer has not answered yet. */
+export function openQuestions(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
+  const t = readThread(q);
+  const lastCustomer = t.map((m) => m.from).lastIndexOf("customer");
+  return t.filter((m, i) => m.from === "distributor" && i > lastCustomer);
+}
+
+async function append(id: string, msg: Omit<ThreadMsg, "at">, data: Prisma.SoftwareQuoteUpdateInput = {}) {
+  const q = await db.softwareQuote.findUnique({ where: { id }, select: { rfqThread: true } });
+  const thread = [...readThread({ rfqThread: q?.rfqThread ?? null }), { ...msg, at: new Date().toISOString() }];
+  return db.softwareQuote.update({
+    where: { id },
+    data: { ...data, rfqThread: thread as unknown as Prisma.InputJsonValue },
+  });
+}
+
+const box = (text: string) =>
+  `<div style="white-space:pre-line;background:#f3f4f6;border-radius:10px;padding:12px 14px;margin:12px 0">${escapeHtml(text)}</div>`;
+const button = (href: string, label: string) =>
+  `<p style="margin:20px 0"><a href="${href}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${label}</a></p>`;
+
+/** Distributor asks the buyer something → straight to the buyer. */
+export async function distributorAsks(id: string, question: string): Promise<void> {
+  const q = await append(id, { from: "distributor", text: question }, { stage: "CLARIFY", clarifySentAt: new Date() });
+  const ref = rfqReference(q);
+  await sendEmail({
+    to: q.email,
+    replyTo: siteConfig.email,
+    subject: `Таны лицензийн хүсэлтэд тодруулга хэрэгтэй — ${ref}`,
+    html: `<div style="font-family:sans-serif;max-width:600px;color:#111">
+      <p>Сайн байна уу, ${escapeHtml(q.contactName)}.</p>
+      <p>${escapeHtml(q.company)}-ийн <strong>${escapeHtml(q.products)}</strong> хүсэлтэд үнийн санал гаргахын тулд дистрибьютор дараах зүйлийг тодруулахыг хүсэж байна:</p>
+      ${box(question)}
+      ${button(clarifyUrl(q.id), "Хариулт өгөх")}
+      <p style="color:#666;font-size:13px">Эсвэл ${siteConfig.phone} дугаарт залгаарай.</p>
+    </div>`,
+  });
+  await sendEmail({
+    subject: `MONT асуулт → харилцагч (${q.company}) — ${ref}`,
+    html: `<p style="font-family:sans-serif">${escapeHtml(q.company)}-д автоматаар илгээсэн:</p>${box(question)}`,
+  }).catch(() => undefined);
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT тодруулга асуусан → харилцагч руу илгээсэн (${ref})` });
+}
+
+/** Buyer answers → straight back to the distributor. */
+export async function customerAnswers(id: string, answer: string): Promise<void> {
+  const q = await append(id, { from: "customer", text: answer }, { stage: "RFQ_SENT", rfqSentAt: new Date(), rfqAlertedAt: null });
+  const auto = await getAutomationSettings();
+  const ref = rfqReference(q);
+  const asked = readThread(q).filter((m) => m.from === "distributor").at(-1)?.text;
+  if (auto.distributorEmails.length) {
+    await sendEmail({
+      to: auto.distributorEmails,
+      replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
+      subject: `Харилцагчийн тодруулга — ${ref}`,
+      html: `<div style="font-family:sans-serif;max-width:640px;color:#111">
+        <p>Сайн байна уу,</p>
+        <p>${ref} хүсэлтийн талаарх таны асуултад эцсийн хэрэглэгч хариулсан байна.</p>
+        ${asked ? `<p style="color:#666;margin-bottom:0">Асуулт:</p>${box(asked)}` : ""}
+        <p style="color:#666;margin-bottom:0">Хариулт:</p>${box(answer)}
+        ${button(distributorUrl(q.id), "Үнэ оруулах / дахин асуух")}
+      </div>`,
+    });
+  }
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `Харилцагч хариулсан → MONT руу илгээсэн (${ref})` });
+}
+
+/** Distributor enters its prices → quotation to the buyer (or to the admin first). */
+export async function distributorPrices(
+  id: string,
+  lines: DistributorLine[],
+  note: string | undefined,
+  vendorSlug: string | undefined
+): Promise<{ quoted: boolean; reason?: string }> {
+  if (note?.trim()) await append(id, { from: "distributor", text: `Үнийн тайлбар: ${note.trim()}` });
+  const auto = await getAutomationSettings();
+  const q0 = await db.softwareQuote.findUnique({ where: { id } });
+  if (!q0) return { quoted: false, reason: "not found" };
+  const ref = rfqReference(q0);
+
+  if (auto.autoQuote) {
+    try {
+      const q = await quoteFromDistributor(id, lines, { vendorSlug, saveAsSku: true });
+      await sendEmail({
+        subject: `MONT үнэ ирж, үнийн санал автоматаар илгээгдлээ — ${q.company} (${ref})`,
+        html: `<p style="font-family:sans-serif">${escapeHtml(q.company)}: ${q.totalMnt?.toLocaleString("en-US")}₮ — №${q.quoteNumber}.</p>`,
+      }).catch(() => undefined);
+      await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT үнэ оруулсан → үнийн санал автоматаар илгээгдсэн (${ref})` });
+      return { quoted: true };
+    } catch (err) {
+      console.error("[rfq-thread] auto quote", err);
+      // fall through: keep the prices for the admin
+    }
+  }
+  await db.softwareQuote.update({
+    where: { id },
+    data: {
+      distributorItems: lines as unknown as Prisma.InputJsonValue,
+      distributorRepliedAt: new Date(),
+    },
+  });
+  await sendEmail({
+    subject: `MONT үнэ ирлээ — баталгаажуулж илгээнэ үү (${q0.company}, ${ref})`,
+    html: `<p style="font-family:sans-serif">${escapeHtml(q0.company)}-ийн хүсэлтэд MONT үнэ оруулсан. Админ → Лицензийн хүсэлт дээр шалгаад харилцагч руу илгээнэ үү.${
+      auto.autoQuote ? " (Автомат илгээлт амжилтгүй — USD ханш тохируулсан эсэхийг шалгана уу.)" : ""
+    }</p>`,
+  }).catch(() => undefined);
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT үнэ оруулсан — админ баталгаажуулна (${ref})` });
+  return { quoted: false, reason: auto.autoQuote ? "pricing failed" : "manual" };
+}

@@ -37,7 +37,8 @@ import {
 } from "@/data/license-guide";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { priceProduct, formatMnt as formatLicenseMnt } from "@/lib/licensing/price";
-import { clarifyUrl } from "@/lib/licensing/clarify";
+import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
+import { readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
 
@@ -100,6 +101,7 @@ export default async function SoftwareQuoteDetailPage({
     "other";
   const requested = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
   const assessment = assessRequest(q);
+  const thread = readThread(q);
   const msTenant = (q.msTenant ?? null) as MsTenant | null;
   const showMs = needsMsTenant(requested);
   const portalLines = requested.filter(isPortalPriced);
@@ -303,6 +305,35 @@ export default async function SoftwareQuoteDetailPage({
             />
           </div>
         </details>
+      </div>
+
+      {/* Automatic loop: distributor ↔ customer */}
+      <div className="mb-6 rounded-2xl border border-white/10 bg-card p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">MONT ↔ харилцагчийн харилцаа</h2>
+          <div className="flex flex-wrap gap-3 text-xs">
+            <a href={distributorUrl(q.id)} target="_blank" rel="noreferrer" className="text-accent hover:underline">MONT-ийн хариу хуудас →</a>
+            <a href={clarifyUrl(q.id)} target="_blank" rel="noreferrer" className="text-accent hover:underline">Харилцагчийн хуудас →</a>
+          </div>
+        </div>
+        {thread.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {q.rfqSentAt
+              ? "MONT руу хүсэлт явсан. MONT үнээ оруулбал харилцагчид үнийн санал автоматаар очно; асуулт асуувал харилцагч руу шууд очиж, хариулт нь MONT руу буцна."
+              : "MONT руу хүсэлт хараахан явуулаагүй."}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {thread.map((m, i) => (
+              <div key={i} className={`rounded-xl border p-3 text-sm ${m.from === "customer" ? "border-accent/30 bg-accent/5" : m.from === "distributor" ? "border-white/10 bg-white/[0.03]" : "border-success/30"}`}>
+                <div className="mb-1 text-xs text-muted-foreground">
+                  {m.from === "distributor" ? "MONT" : m.from === "customer" ? "Харилцагч" : "Нүүл"} · {formatDate(m.at)}
+                </div>
+                <div className="whitespace-pre-line">{m.text}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Sales pipeline: where this enquiry stands and the next automatic step */}

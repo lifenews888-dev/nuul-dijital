@@ -4,6 +4,7 @@ import { ClarifyForm } from "@/components/software/clarify-form";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { idFromClarifyToken } from "@/lib/licensing/clarify";
+import { openQuestions } from "@/lib/licensing/rfq-thread";
 import { assessRequest, emptyItem, pickerVendors, type RequestedItem } from "@/data/license-guide";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,9 @@ export default async function ClarifyPage({ params }: { params: Promise<{ token:
   const q = await db.softwareQuote.findUnique({ where: { id } }).catch(() => null);
   if (!q) notFound();
   const { vendors } = await getSoftwareCatalogue();
-  const { questions } = assessRequest(q);
+  const asked = openQuestions(q).map((m) => m.text);
+  const { questions: gaps } = assessRequest(q);
+  const questions = asked.length ? asked : gaps;
   const saved = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
   const firstVendor = q.vendor?.split(",")[0]?.trim() ?? "";
   const items = saved.length ? saved : [{ ...emptyItem(firstVendor), qty: q.seats ?? undefined }];
@@ -38,13 +41,17 @@ export default async function ClarifyPage({ params }: { params: Promise<{ token:
             <div className="text-muted-foreground">Таны бичсэн:</div>
             <div className="mt-1">{q.products}</div>
             {questions.length > 0 && (
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-warning">
-                {questions.map((x) => <li key={x}>{x}</li>)}
-              </ul>
+              <>
+                <div className="mt-3 text-muted-foreground">{asked.length ? "Дистрибьюторын асуулт:" : "Тодруулах зүйл:"}</div>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-warning">
+                  {questions.map((x) => <li key={x} className="whitespace-pre-line">{x}</li>)}
+                </ul>
+              </>
             )}
           </div>
           <ClarifyForm
             token={decodeURIComponent(token)}
+            questions={asked}
             initialItems={items}
             initialOrgType={q.orgType ?? ""}
             initialExisting={q.existingLicense ?? ""}

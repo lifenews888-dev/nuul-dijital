@@ -181,6 +181,7 @@ export default async function LicensingControlPage() {
           <h2 className="font-semibold">Автомат алхмууд</h2>
           <CheckboxField name="ackEmail" label="Хүсэлт ирэхэд харилцагчид баталгаажуулах имэйл" defaultChecked={auto.ackEmail} />
           <CheckboxField name="autoRfq" label="Үнэгүй бүтээгдэхүүнд MONT TECH-ээс автоматаар үнэ асуух" defaultChecked={auto.autoRfq} />
+          <CheckboxField name="autoQuote" label="MONT үнээ хариу хуудсанд оруулахад харилцагчид үнийн саналыг шууд илгээх" defaultChecked={auto.autoQuote} />
           <CheckboxField name="adminAlerts" label="Хариугүй хүсэлт, дистрибьюторын саатлын сануулга" defaultChecked={auto.adminAlerts} />
           <CheckboxField name="quoteFollowUp" label="3 хоногийн дараа харилцагчид дагалтын имэйл" defaultChecked={auto.quoteFollowUp} />
           <CheckboxField name="renewalReminder" label="Лиценз дуусахаас 30 хоногийн өмнө сануулга" defaultChecked={auto.renewalReminder} />

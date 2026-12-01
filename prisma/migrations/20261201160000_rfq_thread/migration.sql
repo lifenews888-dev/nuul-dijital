@@ -1,0 +1,1 @@
+ALTER TABLE "SoftwareQuote" ADD COLUMN IF NOT EXISTS "rfqThread" JSONB;

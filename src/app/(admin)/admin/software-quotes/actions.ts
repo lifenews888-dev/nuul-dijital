@@ -91,7 +91,7 @@ export async function sendDistributorQuote(
 
 export async function saveAutomationSettings(formData: FormData) {
   await requirePermission("settings", "update");
-  const toggles = ["ackEmail", "autoRfq", "adminAlerts", "quoteFollowUp", "renewalReminder", "fxAuto"] as const;
+  const toggles = ["ackEmail", "autoRfq", "autoQuote", "adminAlerts", "quoteFollowUp", "renewalReminder", "fxAuto"] as const;
   const upsert = (key: string, value: string) =>
     db.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
   for (const t of toggles) await upsert(AUTOMATION_KEYS[t], bool(formData, t) ? "true" : "false");

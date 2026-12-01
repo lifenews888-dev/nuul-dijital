@@ -12,6 +12,8 @@ export type AutomationSettings = {
   ackEmail: boolean;
   /** Email the distributor a price request for anything we cannot price ourselves. */
   autoRfq: boolean;
+  /** When the distributor enters its price on the reply page, send the quotation to the buyer at once. */
+  autoQuote: boolean;
   /** Who receives distributor price requests (comma separated). */
   distributorEmails: string[];
   /** Alert the team about unanswered enquiries and silent distributors. */
@@ -33,6 +35,7 @@ export const DEFAULT_DISTRIBUTOR_EMAILS = [
 const KEYS = {
   ackEmail: "licAutoAck",
   autoRfq: "licAutoRfq",
+  autoQuote: "licAutoQuote",
   distributorEmails: "licDistributorEmails",
   adminAlerts: "licAdminAlerts",
   quoteFollowUp: "licQuoteFollowUp",
@@ -45,6 +48,7 @@ export const AUTOMATION_KEYS = KEYS;
 export const DEFAULT_AUTOMATION: AutomationSettings = {
   ackEmail: true,
   autoRfq: true,
+  autoQuote: true,
   distributorEmails: DEFAULT_DISTRIBUTOR_EMAILS,
   adminAlerts: true,
   quoteFollowUp: true,
@@ -71,6 +75,7 @@ export async function getAutomationSettings(): Promise<AutomationSettings> {
     return {
       ackEmail: flag("ackEmail", DEFAULT_AUTOMATION.ackEmail),
       autoRfq: flag("autoRfq", DEFAULT_AUTOMATION.autoRfq),
+      autoQuote: flag("autoQuote", DEFAULT_AUTOMATION.autoQuote),
       distributorEmails: emails,
       adminAlerts: flag("adminAlerts", DEFAULT_AUTOMATION.adminAlerts),
       quoteFollowUp: flag("quoteFollowUp", DEFAULT_AUTOMATION.quoteFollowUp),
