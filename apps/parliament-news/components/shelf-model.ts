@@ -64,9 +64,16 @@ export type ShelfBook = {
  * `shelf.tsx`-ээс тусдаа байгаа нь зориуд: client component-ийг рендерлэхгүйгээр
  * тавиурын логикийг тестлэх боломж (репод React рендерлэх тест байхгүй).
  */
+/**
+ * `fractions` нь ГАДНААС ирнэ: цагийн шугамын хуваарь нь мэдээнийхээ
+ * бодит хугацаанаас хамаарах тул энд дангаар нь бодох боломжгүй. Шугам
+ * ба тавиурын цэг нь ИЖИЛ хуваарьтай байх ёстой — өөр бол цэг нь мэдээг
+ * дагахаа болино.
+ */
 export function shelfBooks(
   posts: PostListItem[],
   stages: Record<string, number> = {},
+  fractions?: number[],
 ): ShelfBook[] {
   return posts.map((post, index) => {
     const raw = stages[post.slug];
@@ -83,7 +90,7 @@ export function shelfBooks(
       number: `№ ${SHELF_FIRST_NUMBER + index}`,
       date: mnShortDate(post.date),
       dateFull: mnNumericDate(post.date),
-      fraction: yearFraction(post.date),
+      fraction: fractions?.[index] ?? yearFraction(post.date),
       coverUrl: coverUrl(post.slug),
       lead: post.lead ?? "",
       bg,

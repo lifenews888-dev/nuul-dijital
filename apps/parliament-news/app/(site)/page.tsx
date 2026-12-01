@@ -3,6 +3,7 @@ import { siteInfo } from "../../lib/info-data";
 import { banners } from "../../lib/banner-data";
 import { getSiteSetting } from "../../lib/settings";
 import { shelfBooks } from "../../components/shelf-model";
+import { buildTimeline } from "../../lib/timeline-scale";
 import { Hero } from "../../components/hero/hero";
 import { Shelf3D } from "../../components/hero/shelf3d";
 import { Timeline } from "../../components/hero/timeline";
@@ -17,11 +18,12 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   // Нүүрний бүх өгөгдөл НЭГ уншилтаар — виджет бүр өөрөө санд очихгүй
-  const [data, info, ads, foot] = await Promise.all([
+  const [data, info, ads, foot, hero] = await Promise.all([
     homeData(),
     siteInfo(),
     banners("home"),
     getSiteSetting("footer"),
+    getSiteSetting("hero"),
   ]);
   const { latest, stories, live, agenda, ticker } = data;
 
@@ -38,7 +40,19 @@ export default async function HomePage() {
 
   // Хуулийн шатыг slug-аар — гарчгийн блокийн «Баталсан» тэмдэг
   const stages = Object.fromEntries(data.bills.map((b) => [b.slug, b.stage]));
-  const books = shelfBooks(latest, stages);
+  /*
+   * Шугам ба тавиурын цэг нь ИЖИЛ хуваарьтай байх ёстой: цэг нь шугам
+   * дээгүүр гүйж мэдээг дагадаг тул хоёр нь зөрвөл цэг худал байрлана.
+   * Тиймээс хуваарийг нэг удаа бодоод хоёуланд нь өгнө.
+   *
+   * `publishedAt` нь бүтэн цаг хугацаа; `date` нь зөвхөн огноо тул
+   * цагийн хуваарьт бүх мэдээ шөнө дунд дээр овоорно.
+   */
+  const tl = buildTimeline(
+    latest.map((p) => p.publishedAt),
+    hero.tl,
+  );
+  const books = shelfBooks(latest, stages, tl.events);
 
   return (
     <>
@@ -50,16 +64,7 @@ export default async function HomePage() {
         <WidgetAgenda agenda={agenda} />
 
         <Shelf3D books={books} />
-        {/*
-          Шугамын он нь хамгийн шинэ мэдээний он — 12 сарын хуваарь нь
-          дэлгэцэнд байгаа мэдээг хүрээлнэ. Огноо бүр ӨӨРИЙН оны хувиар
-          тавигдана (`yearFraction`), тул өмнөх оны мэдээ ч өөрийн сард
-          бууна, шугамын хилд овоорохгүй.
-        */}
-        <Timeline
-          year={latest[0].date.getUTCFullYear()}
-          events={books.map((b) => b.fraction)}
-        />
+        <Timeline model={tl} />
         <HeroFooter />
       </Hero>
 

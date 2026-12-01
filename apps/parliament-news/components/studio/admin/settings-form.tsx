@@ -93,7 +93,20 @@ export function SettingsForm({ data }: { data: SettingsData }) {
     email: String(ft.email ?? ""),
     phone: String(ft.phone ?? ""),
   });
-  const [feed, setFeed] = useState({ rss: fd.rss !== false });
+  /*
+   * `fxSource`, `fxApi` нь энэ самбарт харагдахгүй ч төлөвт БАЙХ ёстой.
+   * Өмнө нь зөвхөн `{ rss }` хадгалдаг байсан тул RSS-ийг асаах/унтраах
+   * бүрт валютын эх сурвалжийн тохиргоо чимээгүй арчигддаг байв — нэг
+   * талбар хадгалахад нөгөө нь алга болох нь хамгийн олдоц муутай алдаа.
+   */
+  const [feed, setFeed] = useState({
+    rss: fd.rss !== false,
+    fxSource: String(fd.fxSource ?? ""),
+    fxApi: String(fd.fxApi ?? ""),
+  });
+
+  const hr = (data.hero ?? {}) as { tl?: string };
+  const [hero, setHero] = useState({ tl: hr.tl ?? "auto" });
 
   const sc = (data.social ?? {}) as { kind?: string; url?: string; title?: string };
   const [social, setSocial] = useState({
@@ -761,13 +774,49 @@ export function SettingsForm({ data }: { data: SettingsData }) {
         />
       </Panel>
 
+      {/* Нүүрний цагийн шугам */}
+      <Panel
+        title="Нүүрний цагийн шугам"
+        hint="Hero-гийн доод талын шугам ямар нарийвчлалтай байхыг сонгоно."
+      >
+        <select
+          className={adminInput}
+          value={hero.tl}
+          onChange={(e) => setHero({ tl: e.target.value })}
+        >
+          <option value="auto">Авто — мэдээндээ тааруулна</option>
+          <option value="hour">Цагаар</option>
+          <option value="day">Өдрөөр</option>
+          <option value="month">Сараар</option>
+          <option value="year">Жилээр</option>
+        </select>
+
+        <p className="mt-2 text-[12px] leading-relaxed text-slate-500">
+          «Авто» нь тавиур дээрх мэдээний хамгийн эртний ба хамгийн сүүлийн
+          хугацааг хараад өөрөө сонгоно: нэг өдрийнх бол цагаар, долоо
+          хоногийнх бол өдрөөр, жилийнх бол сараар. Шугам нь мэдээнүүдээ
+          хүрээлнэ — нэг цэгт овоорохгүй.
+        </p>
+
+        <SaveBar
+          k="hero"
+          busy={busy}
+          done={done}
+          onSave={() =>
+            void save("hero", () =>
+              trpc.studioAdmin.site.mutate({ key: "hero", value: hero }),
+            )
+          }
+        />
+      </Panel>
+
       {/* 11 — RSS */}
       <Panel title="RSS мэдээний суваг" hint="Сүүлийн 50 нийтлэгдсэн мэдээ.">
         <label className="flex items-center gap-2 font-head text-sm text-ink">
           <input
             type="checkbox"
             checked={feed.rss}
-            onChange={(e) => setFeed({ rss: e.target.checked })}
+            onChange={(e) => setFeed({ ...feed, rss: e.target.checked })}
           />
           RSS сувгийг сайт дээр нийтлэх
         </label>

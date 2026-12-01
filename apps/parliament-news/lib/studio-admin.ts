@@ -229,6 +229,7 @@ export type SettingsData = {
   footer: unknown;
   feed: unknown;
   social: unknown;
+  hero: unknown;
   /** Яаралтай мэдээний сонголтод — сүүлийн нийтлэгдсэн */
   recent: { id: string; title: string }[];
 };
@@ -250,7 +251,7 @@ export async function settingsData(tenantId: string): Promise<SettingsData> {
   const db = forTenant(tenantId);
   const today = ubToday();
 
-  const [live, agenda, ticker, fx, rates, banners, categories, weather, header, footer, feed, social, recent] =
+  const [live, agenda, ticker, fx, rates, banners, categories, weather, header, footer, feed, social, hero, recent] =
     await Promise.all([
       db.liveState.findFirst({}),
       db.agenda.findMany({ where: { date: today }, orderBy: { order: "asc" } }),
@@ -264,6 +265,7 @@ export async function settingsData(tenantId: string): Promise<SettingsData> {
       getSetting(db, "footer"),
       getSetting(db, "feed"),
       getSetting(db, "social"),
+      getSetting(db, "hero"),
       db.newsPost.findMany({
         where: { status: "PUBLISHED" },
         orderBy: { publishedAt: "desc" },
@@ -331,6 +333,7 @@ export async function settingsData(tenantId: string): Promise<SettingsData> {
     footer,
     feed,
     social,
+    hero,
     recent,
   };
 }

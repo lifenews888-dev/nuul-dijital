@@ -146,7 +146,24 @@ export const socialSchema = z.object({
   title: z.string().trim().max(40).default("Биднийг дагаарай"),
 });
 
-export const SETTING_KEYS = ["header", "footer", "weather", "feed", "social"] as const;
+/**
+ * Нүүрний хэсэг.
+ *
+ * `tl` — цагийн шугамын хуваарь. `auto` нь мэдээнийхээ бодит хугацааг
+ * хараад өөрөө сонгоно; үлдсэн нь редакцын гар тохиргоо.
+ */
+export const heroSchema = z.object({
+  tl: z.enum(["auto", "hour", "day", "month", "year"]).default("auto"),
+});
+
+export const SETTING_KEYS = [
+  "header",
+  "footer",
+  "weather",
+  "feed",
+  "social",
+  "hero",
+] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 export const SCHEMAS = {
@@ -155,6 +172,7 @@ export const SCHEMAS = {
   weather: weatherSchema,
   feed: feedSchema,
   social: socialSchema,
+  hero: heroSchema,
 };
 
 /** Бичлэг байхгүй үед схемд өгөх анхны оролт */
@@ -164,6 +182,7 @@ const EMPTY: Record<SettingKey, unknown> = {
   weather: null,
   feed: {},
   social: {},
+  hero: {},
 };
 
 export type SettingOf<K extends SettingKey> = z.infer<(typeof SCHEMAS)[K]>;
