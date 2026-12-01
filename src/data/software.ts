@@ -1,7 +1,7 @@
 import type { IconKey } from "@/lib/icon-registry";
 
 /**
- * Software licensing catalogue — 17 manufacturers across 61 product categories.
+ * Software licensing catalogue — 37 manufacturers across 61 product categories.
  *
  * Free of prices on purpose: prices live per SKU in the SoftwareProduct table
  * (admin → Лицензийн үнэ), derived from the distributor's cost. A vendor with
@@ -74,7 +74,7 @@ export const GROUP_ORDER: CategoryGroup[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Vendors — 17
+// Vendors — 37
 // ---------------------------------------------------------------------------
 
 export const softwareVendors: SoftwareVendor[] = [
@@ -438,6 +438,407 @@ export const softwareVendors: SoftwareVendor[] = [
     priority: 17,
     accent: "cyan",
   },
+  // — MONT Tech portfolio (2026-12) —
+  {
+    slug: "abbyy",
+    name: "ABBYY",
+    icon: "ScanSearch",
+    tagline: "PDF, OCR ба баримтын AI",
+    description:
+      "ABBYY нь баримт таних, өгөгдөл ялган авах, бизнесийн процесс шинжлэх шийдлүүдээр мэргэшсэн. ABBYY-ийн Server болон SDK шийдлүүд нь их хэмжээний баримт боловсруулах, OCR-ийг application-д нэгтгэхэд зориулагдсан.",
+    products: [
+      "FineReader PDF — PDF засварлах, харьцуулах, хөрвүүлэх болон OCR хийх боломжтой",
+      "Vantage — AI ашиглан document classification, extraction, validation хийнэ",
+      "FlexiCapture — Form болон бусад баримтыг төвлөрсөн document capture-аар боловсруулна",
+      "Timeline — Process mining ашиглан процессын саатал, давтан ажлыг шинжилнэ",
+      "FineReader Server — Их хэмжээний scan болон archive-ийг төвлөрсөн OCR-оор боловсруулна",
+      "FineReader Engine — Application-д OCR болон document conversion нэгтгэх SDK юм",
+    ],
+    audience: "Хууль, нягтлан бодох, төр, боловсрол, банк, даатгал, логистик, shared service",
+    focus: "productivity",
+    featured: false,
+    priority: 18,
+    accent: "blue",
+  },
+  {
+    slug: "hclsoftware",
+    name: "HCLSoftware",
+    icon: "Workflow",
+    tagline: "Бизнес аппликейшн, автоматжуулалт, endpoint удирдлага",
+    description:
+      "HCLSoftware нь enterprise applications, automation, data management болон security шийдлүүд нийлүүлдэг. HCLSoftware-ийн Automation болон Data шийдлүүд нь томоохон байгууллагын ажлын урсгал, data platform-ийг дэмждэг. HCL BigFix болон AppScan нь endpoint management, patch compliance болон application security-г дэмждэг.",
+    products: [
+      "Domino / Notes — Business application хөгжүүлж, enterprise collaboration-ийг дэмжинэ",
+      "Volt MX / Digital Experience — Low-code mobile app болон enterprise portal хөгжүүлэхэд ашиглана",
+      "Commerce+ — Enterprise B2B/B2C e-commerce platform юм",
+      "Unica+ — Campaign, customer engagement болон marketing automation-ийг удирдана",
+      "Workload Automation — Batch job, dependency болон enterprise workflow-ийн schedule-ийг удирдана",
+      "Informix — Enterprise болон embedded application-д зориулсан database platform юм",
+      "HCL BigFix — Endpoint inventory, patch, compliance болон lifecycle-ийг удирдана",
+      "HCL AppScan — SAST, DAST болон application security testing шийдлүүдийг хамарна",
+    ],
+    audience: "Төр, банк, томоохон байгууллага, санхүү, customer service, жижиглэн худалдаа, бөөний худалдаа, үйлдвэрлэл",
+    focus: "productivity",
+    featured: false,
+    priority: 19,
+    accent: "cyan",
+  },
+  {
+    slug: "zimbra",
+    name: "Zimbra",
+    icon: "Mail",
+    tagline: "Өөрийн сервер дээрх корпорацийн имэйл",
+    description:
+      "Zimbra нь email, calendar болон collaboration-ийг нэгтгэдэг. Hosting болон data location-оо сонгох хэрэгцээнд тохирно.",
+    products: [
+      "Zimbra Collaboration — Business email, calendar, contacts, tasks болон web client-ийг нэгтгэнэ",
+      "Zimbra Mobile — Mobile sync болон ActiveSync ашиглан email, calendar-тай ажиллана",
+      "Briefcase / Document collaboration — Файл хадгалах, хуваалцах, document collaboration хийхэд ашиглана",
+      "Chat / Video collaboration — Real-time messaging болон video meeting integration-ийг дэмжинэ",
+    ],
+    audience: "Төр, боловсрол, ISP, дунд түвшний бизнес, field service, жижиглэн худалдаа, логистик, мэргэжлийн үйлчилгээ",
+    focus: "productivity",
+    featured: false,
+    priority: 20,
+    accent: "blue",
+  },
+  {
+    slug: "chaos",
+    name: "Chaos (V-Ray)",
+    icon: "Sparkles",
+    tagline: "Архитектурын рендер ба визуализаци",
+    description:
+      "Chaos нь architecture, design болон VFX багийн rendering, real-time visualization, AI visualization ажлыг дэмждэг.",
+    products: [
+      "V-Ray — Host application-тай уялдуулан photorealistic rendering хийнэ",
+      "Corona — Архитектурын visualization-д зориулсан rendering шийдэл юм",
+      "Enscape — Design application-тай холбогдон real-time visualization хийнэ",
+      "Vantage / Veras — Vantage нь real-time scene exploration, Veras нь AI visualization-д зориулагдсан",
+    ],
+    audience: "Architecture, product design, VFX, architectural visualization, interior design, interior, real estate, industrial/product design",
+    focus: "creative",
+    featured: false,
+    priority: 21,
+    accent: "cyan",
+  },
+  {
+    slug: "lira",
+    name: "LIRA",
+    icon: "PencilRuler",
+    tagline: "Барилгын бүтээцийн тооцоо",
+    description:
+      "LIRA family нь structural analysis болон design-д зориулагдсан. Эх жагсаалтын “Lira”-гийн developer, SKU-г тодруулна.",
+    products: [
+      "LIRA-FEM / LIRA-SAPR — Finite Element Analysis, static болон dynamic analysis хийнэ",
+      "LIRA-CAD / SAPFIR workflow — Model preparation, BIM exchange болон reinforcement workflow-г дэмжинэ",
+      "Steel / RC design modules — Steel болон reinforced concrete бүтээцийн member check, design хийнэ",
+    ],
+    audience: "Барилга, structural engineering, зураг төсөл, BIM team, industrial structures",
+    focus: "creative",
+    featured: false,
+    priority: 22,
+    accent: "blue",
+  },
+  {
+    slug: "atlassian",
+    name: "Atlassian",
+    icon: "Workflow",
+    tagline: "Jira, Confluence — багийн ажлын урсгал",
+    description:
+      "Atlassian нь project management, knowledge sharing, IT service болон development workflow-г хооронд нь холбодог. Atlassian-ийн нэмэлт шийдлүүд нь product planning, видео харилцаа, AI search болон identity control-ийг дэмждэг.",
+    products: [
+      "Jira — Issue, task, project болон Agile planning-ийг удирдана",
+      "Jira Service Management — ITSM, service request, incident, change болон asset workflow-г нэгтгэнэ",
+      "Confluence — Багийн knowledge, documentation болон хамтын ажиллагааг төвлөрүүлнэ",
+      "Bitbucket — Git repository, code review болон багийн development ажлыг дэмжинэ",
+      "Jira Product Discovery — Idea, feedback, prioritization болон product roadmap-ийг удирдана",
+      "Loom — Async video message, walkthrough болон knowledge sharing-д ашиглана",
+      "Rovo — Enterprise search, chat болон agent боломжуудыг нэгтгэнэ",
+      "Atlassian Guard — Cloud organization-ийн identity болон security control-ийг удирдана",
+    ],
+    audience: "Software, банкны digital team, харилцаа холбоо, enterprise IT, банк, MSP, consulting, томоохон байгууллага",
+    focus: "productivity",
+    featured: false,
+    priority: 23,
+    accent: "cyan",
+  },
+  {
+    slug: "jetbrains",
+    name: "JetBrains",
+    icon: "AppWindow",
+    tagline: "Хөгжүүлэгчийн IDE ба багийн хэрэгсэл",
+    description:
+      "JetBrains нь programming language болон development workflow-д нийцсэн IDE, developer tools бүтээдэг. JetBrains-ийн багийн хэрэгслүүд нь build automation, issue tracking болон code quality-г сайжруулахад зориулагдсан.",
+    products: [
+      "IntelliJ IDEA — Java болон Kotlin development-д зориулсан IDE юм",
+      "PyCharm — Python development, data болон web workflow-г дэмжинэ",
+      "WebStorm / PhpStorm — JavaScript/TypeScript болон PHP development-д зориулагдсан IDE-ууд юм",
+      "Rider / ReSharper — Rider нь .NET IDE; ReSharper нь Visual Studio-ийн бүтээмжийг нэмэгдүүлнэ",
+      "GoLand / CLion / RustRover / DataGrip — Go, C/C++, Rust development болон database-тэй ажиллах IDE-ууд юм",
+      "TeamCity — Continuous Integration болон build automation-ийг хэрэгжүүлнэ",
+      "YouTrack — Issue tracking, project management болон helpdesk-ийг нэгтгэнэ",
+      "Qodana / JetBrains AI — Static code quality analysis болон developer AI assistance санал болгоно",
+    ],
+    audience: "Software нийлүүлэгч, fintech, enterprise IT, AI/data team, software, судалгаа, web agency, e-commerce",
+    focus: "productivity",
+    featured: false,
+    priority: 24,
+    accent: "blue",
+  },
+  {
+    slug: "testrail",
+    name: "TestRail",
+    icon: "ScanSearch",
+    tagline: "Тестийн удирдлага",
+    description:
+      "TestRail нь test case, test execution, үр дүн болон QA reporting-ийг нэг дор удирдах test management platform юм.",
+    products: [
+      "TestRail Essentials — Жижиг QA багт Cloud test management ашиглах боломж олгоно",
+      "TestRail Professional — Test case, run, result, reporting болон integration-ийг удирдана",
+      "TestRail Enterprise — Governance, security болон enterprise control-ийн өргөн боломжтой",
+      "Cloud / Server deployment — Hosted Cloud эсвэл өөрийн Server орчинд байрлуулах сонголттой",
+    ],
+    audience: "Startup, жижиг software team, software нийлүүлэгч, fintech QA, банк, харилцаа холбоо, том software organization, cloud-first software / data control шаардсан enterprise",
+    focus: "productivity",
+    featured: false,
+    priority: 25,
+    accent: "cyan",
+  },
+  {
+    slug: "derscanner",
+    name: "DerScanner",
+    icon: "ScanSearch",
+    tagline: "Аппликейшны аюулгүй байдлын шалгалт",
+    description:
+      "DerScanner нь application-ийн source code, dependency болон ажиллаж буй орчны security-г нэг platform-д шинжилдэг.",
+    products: [
+      "SAST / Binary Analysis — Source code болон compiled application дахь vulnerability-г илрүүлнэ",
+      "DAST — Ажиллаж буй web application-д security testing хийнэ",
+      "SCA / SBOM — Open-source dependency-ийн vulnerability болон component inventory-г шинжилнэ",
+      "MAST — Mobile application-д security analysis хийнэ",
+    ],
+    audience: "Software, банк, төрийн application, E-commerce, digital government, software нийлүүлэгч, enterprise DevSecOps, mobile banking",
+    focus: "security",
+    featured: false,
+    priority: 26,
+    accent: "blue",
+  },
+  {
+    slug: "tenable",
+    name: "Tenable",
+    icon: "Radar",
+    tagline: "Эмзэг байдал ба exposure менежмент",
+    description:
+      "Tenable нь vulnerability болон attack surface-ийн эрсдэлийг илрүүлж, эрэмбэлэх шийдлүүд нийлүүлдэг.",
+    products: [
+      "Nessus Professional / Expert — Vulnerability assessment, configuration assessment болон targeted scanning хийнэ",
+      "Tenable VM / Security Center — Vulnerability management-ийг Cloud эсвэл on-premises орчинд хэрэгжүүлнэ",
+      "Tenable One — Олон domain-ийн exposure болон эрсдэлийг нэг дор харуулж, эрэмбэлнэ",
+      "OT / Cloud / Identity Exposure — OT asset, Cloud environment болон identity risk-ийг үнэлнэ",
+    ],
+    audience: "Security consultant, MSP, enterprise IT, банк, төр, enterprise, томоохон байгууллага, харилцаа холбоо",
+    focus: "security",
+    featured: false,
+    priority: 27,
+    accent: "cyan",
+  },
+  {
+    slug: "positive-technologies",
+    name: "Positive Technologies",
+    icon: "ShieldAlert",
+    tagline: "SIEM, эмзэг байдал, сүлжээний халдлага илрүүлэлт",
+    description:
+      "Positive Technologies нь vulnerability management, халдлага илрүүлэх болон application security шийдлүүдээр мэргэшсэн.",
+    products: [
+      "MaxPatrol SIEM — Security event цуглуулж, correlation болон incident detection хийнэ",
+      "MaxPatrol VM — Asset visibility болон vulnerability management-ийг хэрэгжүүлнэ",
+      "PT Network Attack Discovery — Network Traffic Analysis ашиглан халдлагыг илрүүлнэ",
+      "PT Application Firewall / AppInspector — Web application protection болон application code analysis хийнэ",
+    ],
+    audience: "Банк, харилцаа холбоо, төрийн SOC, enterprise, санхүү, critical infrastructure, data center, E-commerce",
+    focus: "security",
+    featured: false,
+    priority: 28,
+    accent: "blue",
+  },
+  {
+    slug: "yazamtech",
+    name: "YazamTech",
+    icon: "FileLock2",
+    tagline: "Файл цэвэрлэх (CDR) — имэйл ба файл дамжуулалт",
+    description:
+      "YazamTech нь CDR технологиор файл болон email-д агуулагдах аюултай content-ийг цэвэрлэх шийдлүүд нийлүүлдэг.",
+    products: [
+      "Yazam Email — Email body болон attachment-д active sanitization хийнэ",
+      "Processes / Directories — Endpoint application болон network folder руу ирэх файлыг цэвэрлэнэ",
+      "Media / API — Removable media болон application upload-д CDR хэрэгжүүлнэ",
+      "MFT / Diode / Bridge — Secure file transfer болон тусгаарласан network хоорондын data flow-г дэмжинэ",
+    ],
+    audience: "Банк, төр, даатгал, shared service, document-heavy enterprise, уул уурхай, үйлдвэрлэл / fintech, software",
+    focus: "security",
+    featured: false,
+    priority: 29,
+    accent: "cyan",
+  },
+  {
+    slug: "netwrix",
+    name: "Netwrix",
+    icon: "Fingerprint",
+    tagline: "Өгөгдлийн аудит, identity ба privilege",
+    description:
+      "Netwrix нь data security, audit болон identity security-г нэг portfolio-д багтаадаг. Netwrix-ийн identity шийдлүүд нь access governance, privileged access болон identity recovery-г хамардаг.",
+    products: [
+      "Netwrix Auditor — Change, access болон configuration-ийн audit report гаргана",
+      "Data Classification — Sensitive data-г илрүүлж, ангилна",
+      "Endpoint Protector — Endpoint DLP, device болон content-aware control хэрэгжүүлнэ",
+      "Access Analyzer — Data access, permissions болон exposure-г шинжилнэ",
+      "Privilege Secure — Just-in-time privileged access болон session control хэрэгжүүлнэ",
+      "Identity Manager — Identity lifecycle болон access governance-ийг удирдана",
+      "Identity Recovery — Identity infrastructure-ийн backup болон recovery-г хэрэгжүүлнэ",
+      "1Secure / PingCastle — SaaS security visibility болон AD security assessment санал болгоно",
+    ],
+    audience: "Банк, төр, enterprise, санхүү, legal, эрүүл мэнд, үйлдвэрлэл, олон байршлын баг",
+    focus: "security",
+    featured: false,
+    priority: 30,
+    accent: "blue",
+  },
+  {
+    slug: "infowatch",
+    name: "InfoWatch",
+    icon: "FileLock2",
+    tagline: "DLP ба дотоод эрсдэл",
+    description:
+      "InfoWatch нь data leakage-ээс сэргийлэх, ажилтны үйлдлийн нөхцөл байдлыг ойлгох, incident investigation хийхэд төвлөрдөг.",
+    products: [
+      "Traffic Monitor / DLP — Sensitive content таньж, data flow-г хянан policy хэрэгжүүлнэ",
+      "Employee Monitoring capabilities — Online/offline user activity-г investigation-ийн нөхцөл байдалтай холбоно",
+      "Insider Threat / Investigation — Behavior analytics, communication graph болон incident evidence-ийг ашиглана",
+      "Document / Image / GenAI controls — Document, sensitive image болон GenAI service-тэй холбоотой data risk-ийг хянана",
+    ],
+    audience: "Банк, төр, үйлдвэрлэл, contact center, enterprise, shared service, critical industry, томоохон байгууллага",
+    focus: "security",
+    featured: false,
+    priority: 31,
+    accent: "cyan",
+  },
+  {
+    slug: "zecurion",
+    name: "Zecurion",
+    icon: "FileLock2",
+    tagline: "DLP, DCAP ба вэб гарц",
+    description:
+      "Zecurion нь data leakage, data access болон web usage-тай холбоотой дотоод эрсдэлийг хянах шийдлүүдтэй.",
+    products: [
+      "Zecurion DLP — Traffic, device болон sensitive data leakage-ийг хянана",
+      "DCAP — Data-Centric Audit and Protection ашиглан data access, storage risk-ийг хянана",
+      "Secure Web Gateway — Web access policy хэрэгжүүлж, traffic analysis хийнэ",
+      "Staff Control / UBA — Employee activity болон behavior analytics-ийг шинжилнэ",
+    ],
+    audience: "Банк, төр, үйлдвэрлэл, enterprise, санхүү, боловсрол, жижиглэн худалдаа, contact center",
+    focus: "security",
+    featured: false,
+    priority: 32,
+    accent: "blue",
+  },
+  {
+    slug: "segura",
+    name: "Segura",
+    icon: "UserCog",
+    tagline: "Онцгой эрхийн хандалтын удирдлага (PAM)",
+    description:
+      "Segura (өмнө нь senhasegura) нь privileged access, credential болон machine identity security-д төвлөрдөг.",
+    products: [
+      "PAM Core — Privileged credential vault, access control болон session management-ийг нэгтгэнэ",
+      "Domum Remote Access — Ажилтан болон third-party-д privileged remote access олгоно",
+      "DevOps Secrets Manager — Application, automation болон machine credential-уудыг удирдана",
+      "Certificate Manager — Digital certificate-ийн lifecycle болон renewal automation-ийг удирдана",
+    ],
+    audience: "Банк, харилцаа холбоо, enterprise, үйлдвэрлэл, MSP, vendor support, software, fintech",
+    focus: "security",
+    featured: false,
+    priority: 33,
+    accent: "cyan",
+  },
+  {
+    slug: "veeam",
+    name: "Veeam",
+    icon: "DatabaseBackup",
+    tagline: "Нөөцлөлт ба сэргээлт",
+    description:
+      "Veeam нь backup, recovery болон data resilience-д зориулсан шийдлүүдээр мэргэшсэн. Veeam-ийн SaaS болон Kubernetes шийдлүүд нь application data-г backup хийх, сэргээх хэрэгцээг хангадаг.",
+    products: [
+      "Backup & Replication — Virtual, physical болон Cloud workload-ийн backup, restore хийнэ",
+      "Veeam ONE — Backup болон virtual infrastructure-ийн monitoring, reporting хийнэ",
+      "Recovery Orchestrator — Disaster Recovery plan, test болон recovery workflow-г автоматжуулна",
+      "Veeam Data Cloud Vault — Managed immutable Cloud storage-д backup хадгална",
+      "Backup for Microsoft 365 — Exchange Online, SharePoint, OneDrive болон Teams data-г сэргээнэ",
+      "Veeam Data Cloud — Managed backup үйлчилгээгээр data protection хэрэгжүүлнэ",
+      "Backup for Salesforce — Salesforce data болон metadata-г хамгаална",
+      "Veeam Kasten — Kubernetes application-ийн backup, restore болон mobility-г дэмжинэ",
+    ],
+    audience: "Банк, enterprise, үйлдвэрлэл, эрүүл мэнд, enterprise IT, MSP, data center, critical services",
+    focus: "infrastructure",
+    featured: false,
+    priority: 34,
+    accent: "blue",
+  },
+  {
+    slug: "solarwinds",
+    name: "SolarWinds",
+    icon: "Server",
+    tagline: "IT дэд бүтцийн хяналт ба service desk",
+    description:
+      "SolarWinds нь network, infrastructure, database monitoring болон IT service management шийдлүүдтэй.",
+    products: [
+      "Observability / Network tools — Network, server, application болон hybrid infrastructure-ийг хянана",
+      "DPA / SQL Sentry — Database Performance Analyzer нь wait time, query, performance-ийг шинжилнэ",
+      "Service Desk / Web Help Desk — ITSM, incident, request, asset болон service workflow-г удирдана",
+      "Dameware / Serv-U — Remote support болон Managed File Transfer хэрэгжүүлнэ",
+    ],
+    audience: "Харилцаа холбоо, enterprise, банк, data center, санхүү, жижиглэн худалдаа, ERP ашигладаг enterprise, боловсрол",
+    focus: "infrastructure",
+    featured: false,
+    priority: 35,
+    accent: "cyan",
+  },
+  {
+    slug: "paessler",
+    name: "Paessler PRTG",
+    icon: "Radar",
+    tagline: "Сүлжээ ба серверийн хяналт",
+    description:
+      "Paessler PRTG нь IT, network болон дэмжигдэх OT/IoT хэмжилтийг нэг monitoring орчинд нэгтгэдэг.",
+    products: [
+      "PRTG Network Monitor — On-premises network, device, server болон service monitoring хийнэ",
+      "PRTG Hosted Monitor — Paessler-ийн hosting-той core server бүхий monitoring үйлчилгээ юм",
+      "PRTG Enterprise Monitor — Томоохон distributed infrastructure-ийг төвлөрсөн байдлаар хянана",
+    ],
+    audience: "SMB, enterprise, боловсрол, distributed IT, service provider, харилцаа холбоо, сүлжээ дэлгүүр, томоохон байгууллага",
+    focus: "infrastructure",
+    featured: false,
+    priority: 36,
+    accent: "blue",
+  },
+  {
+    slug: "teltonika",
+    name: "Teltonika Networks",
+    icon: "Router",
+    tagline: "Үйлдвэрийн чиглэлийн router, gateway",
+    description:
+      "Teltonika Networks нь industrial router, gateway, switch болон remote management шийдлүүд нийлүүлдэг.",
+    products: [
+      "RUT / RUTX / RUTM routers — Cellular/Ethernet connectivity, failover болон VPN хэрэгжүүлнэ",
+      "TRB gateways — Industrial device болон M2M connectivity-г хангана",
+      "TSW switches / TAP access points — Industrial Ethernet, PoE болон wireless connectivity санал болгоно",
+      "RMS — Төхөөрөмжүүдийн remote monitoring, management болон access-ийг удирдана",
+    ],
+    audience: "Жижиглэн худалдаа, уул уурхай, тээвэр, remote site, эрчим хүч, үйлдвэрлэл, ioT integrator, CCTV",
+    focus: "infrastructure",
+    featured: false,
+    priority: 37,
+    accent: "cyan",
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -452,7 +853,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Гэрээ, тайлан, нэхэмжлэх зэрэг баримтаас мэдээлэл автоматаар уншиж, хураангуйлж, боловсруулах хиймэл оюунд суурилсан хэрэгслүүд.",
     group: "application",
-    vendors: ["adobe"],
+    vendors: ["adobe", "abbyy"],
   },
   {
     slug: "bpm",
@@ -460,7 +861,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Байгууллагын дотоод урсгал — батлах, хянах, гарын үсэг зурах алхмуудыг цахимжуулж, дахин давтагдах ажлыг автоматжуулна.",
     group: "application",
-    vendors: ["adobe", "microsoft"],
+    vendors: ["adobe", "microsoft", "hclsoftware"],
   },
   {
     slug: "cad",
@@ -468,7 +869,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Барилга, архитектур, машин механизмын зураг төслийг 2D болон 3D-ээр боловсруулах мэргэжлийн систем.",
     group: "application",
-    vendors: ["autodesk"],
+    vendors: ["autodesk", "chaos", "lira"],
   },
   {
     slug: "data-analytics",
@@ -484,7 +885,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Ажилтнуудын чат, дуудлага, файл хуваалцах болон хамтын ажиллагааг нэг орчинд нэгтгэсэн шийдэл.",
     group: "application",
-    vendors: ["microsoft"],
+    vendors: ["microsoft", "hclsoftware", "zimbra"],
   },
   {
     slug: "ide",
@@ -492,7 +893,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Программ хөгжүүлэгчдэд зориулсан код бичих, дибаг хийх, хувилбар удирдах мэргэжлийн орчин.",
     group: "application",
-    vendors: ["microsoft"],
+    vendors: ["microsoft", "jetbrains"],
   },
   {
     slug: "iot",
@@ -500,7 +901,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Мэдрэгч, төхөөрөмжөөс өгөгдөл цуглуулж, алсаас удирдах платформ — үйлдвэрлэл, логистик, ухаалаг барилгад.",
     group: "application",
-    vendors: ["microsoft", "soti"],
+    vendors: ["microsoft", "soti", "teltonika"],
   },
   {
     slug: "office-applications",
@@ -516,7 +917,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Ажлын төлөвлөгөө, нөөц, хугацаа, төсвийг хянах — олон оролцогчтой төслийг цэгцтэй авч явах хэрэгсэл.",
     group: "application",
-    vendors: ["microsoft"],
+    vendors: ["microsoft", "atlassian"],
   },
   {
     slug: "science-education",
@@ -532,7 +933,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Зураг боловсруулах, видео монтаж, дуу засварлах мэргэжлийн хэрэглүүр — контент бүтээх багт.",
     group: "application",
-    vendors: ["adobe"],
+    vendors: ["adobe", "chaos"],
   },
   {
     slug: "video-conferencing",
@@ -548,7 +949,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "PDF үүсгэх, засварлах, хөрвүүлэх, OCR хийх болон цахим гарын үсэг зурах хэрэгслүүд.",
     group: "application",
-    vendors: ["adobe", "pdf-xchange"],
+    vendors: ["adobe", "pdf-xchange", "abbyy"],
   },
 
   // — security —
@@ -566,7 +967,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Сүлжээгээр дамжих урсгалыг тасралтгүй хянаж, ердийн бус зан төлөв, далд халдлагыг илрүүлнэ.",
     group: "security",
-    vendors: ["kaspersky", "trendai"],
+    vendors: ["kaspersky", "trendai", "positive-technologies"],
   },
   {
     slug: "anti-fraud",
@@ -582,7 +983,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Байгууллагын интернэтэд ил байгаа бүх хөрөнгийг илрүүлж, халдагчийн нүдээр эмзэг цэгүүдийг үнэлнэ.",
     group: "security",
-    vendors: ["trendai"],
+    vendors: ["trendai", "tenable"],
   },
   {
     slug: "security-awareness",
@@ -614,7 +1015,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Үүлэн орчны тохиргоо, ажлын ачаалал, хандалтыг хянаж, буруу тохиргооноос үүдэх эрсдэлийг бууруулна.",
     group: "security",
-    vendors: ["forcepoint", "kaspersky", "qualys", "trendai"],
+    vendors: ["forcepoint", "kaspersky", "qualys", "trendai", "tenable"],
   },
   {
     slug: "container-security",
@@ -630,7 +1031,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Нууц баримт байгууллагаас гадагш гарахаас сэргийлэх — имэйл, USB, үүлэн сан дахь урсгалыг хянана.",
     group: "security",
-    vendors: ["acronis", "forcepoint"],
+    vendors: ["acronis", "forcepoint", "netwrix", "infowatch", "zecurion"],
   },
   {
     slug: "data-security",
@@ -638,7 +1039,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Ямар өгөгдөл хаана байгаа, хэн хандаж байгааг тодорхойлж, эмзэг мэдээллийн хандалтыг зохицуулна.",
     group: "security",
-    vendors: ["commvault", "forcepoint", "qualys"],
+    vendors: ["commvault", "forcepoint", "qualys", "netwrix", "infowatch"],
   },
   {
     slug: "ddos-protection",
@@ -654,7 +1055,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Аюулгүй байдлын шалгалтыг хөгжүүлэлтийн урсгалд шингээж, код нийтлэгдэхээс өмнө эрсдэлийг илрүүлнэ.",
     group: "security",
-    vendors: ["microsoft"],
+    vendors: ["microsoft", "hclsoftware", "atlassian", "jetbrains", "testrail", "derscanner"],
   },
   {
     slug: "endpoint-protection",
@@ -686,7 +1087,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Хэрэглэгчийн бүртгэл, эрхийн урвуулан ашиглалтыг илрүүлж, хулгайлагдсан данснаас үүдэх халдлагыг таслана.",
     group: "security",
-    vendors: ["axidian"],
+    vendors: ["axidian", "netwrix"],
   },
   {
     slug: "ics-security",
@@ -710,7 +1111,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Фишинг, спам, хортой хавсралтыг ирэх шуудангаас шүүж, байгууллагын имэйлийг хамгаална.",
     group: "security",
-    vendors: ["kaspersky", "trendai"],
+    vendors: ["kaspersky", "trendai", "yazamtech"],
   },
   {
     slug: "mdm-security",
@@ -734,7 +1135,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Ажилтнуудын нууц үгийг шифрлэн хадгалж, багийн хооронд аюулгүй хуваалцах боломж олгоно.",
     group: "security",
-    vendors: ["kaspersky"],
+    vendors: ["kaspersky", "segura"],
   },
   {
     slug: "pam",
@@ -742,7 +1143,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Админ эрхтэй хандалтыг бүртгэж, бичлэг хийж, зөвхөн шаардлагатай хугацаанд олгоно.",
     group: "security",
-    vendors: ["axidian"],
+    vendors: ["axidian", "netwrix", "segura"],
   },
   {
     slug: "sandbox",
@@ -750,7 +1151,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Сэжигтэй файлыг тусгаарлагдсан орчинд ажиллуулж, бодит зан төлөвөөр нь аюултай эсэхийг тогтооно.",
     group: "security",
-    vendors: ["kaspersky", "trendai"],
+    vendors: ["kaspersky", "trendai", "yazamtech"],
   },
   {
     slug: "sd-wan",
@@ -758,7 +1159,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Салбар хоорондын сүлжээг программаар удирдаж, урсгалыг оновчлон, зардлыг бууруулна.",
     group: "security",
-    vendors: ["kaspersky"],
+    vendors: ["kaspersky", "teltonika"],
   },
   {
     slug: "siem",
@@ -766,7 +1167,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Систем бүрийн лог мэдээллийг нэг дор цуглуулж, хамааралд нь дүн шинжилгээ хийн халдлагыг илрүүлнэ.",
     group: "security",
-    vendors: ["kaspersky", "microsoft"],
+    vendors: ["kaspersky", "microsoft", "positive-technologies"],
   },
   {
     slug: "swg",
@@ -774,7 +1175,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Ажилтнуудын интернэт хандалтыг шүүж, хортой болон зохисгүй сайтуудаас хамгаална.",
     group: "security",
-    vendors: ["kaspersky"],
+    vendors: ["kaspersky", "zecurion"],
   },
   {
     slug: "threat-intelligence",
@@ -798,7 +1199,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Систем дэх эмзэг цэгүүдийг тогтмол илрүүлж, эрсдэлийн түвшнээр эрэмбэлэн засварлах дарааллыг гаргана.",
     group: "security",
-    vendors: ["kaspersky", "qualys"],
+    vendors: ["kaspersky", "qualys", "tenable", "positive-technologies"],
   },
   {
     slug: "waap",
@@ -806,7 +1207,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Вэб аппликейшн болон API руу чиглэсэн халдлагыг шүүж, бот болон урвуулан ашиглалтаас хамгаална.",
     group: "security",
-    vendors: ["forcepoint", "ideco", "trendai"],
+    vendors: ["forcepoint", "ideco", "trendai", "positive-technologies"],
   },
 
   // — infrastructure —
@@ -840,7 +1241,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Сервер, ажлын станц, үүлэн үйлчилгээний өгөгдлийг тогтмол нөөцөлж, гамшгийн үед хурдан сэргээнэ.",
     group: "infrastructure",
-    vendors: ["acronis", "commvault", "microsoft"],
+    vendors: ["acronis", "commvault", "microsoft", "veeam"],
   },
   {
     slug: "mdm-infrastructure",
@@ -856,7 +1257,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Сервер, сүлжээ, үйлчилгээний ажиллагааг тасралтгүй хянаж, доголдлыг эрт илрүүлнэ.",
     group: "infrastructure",
-    vendors: ["microsoft"],
+    vendors: ["microsoft", "solarwinds", "paessler"],
   },
   {
     slug: "operating-systems",
@@ -872,7 +1273,7 @@ export const softwareCategories: SoftwareCategory[] = [
     description:
       "Ажилтны компьютерт алсаас холбогдож засвар үйлчилгээ хийх, эрхийг хяналттай олгох шийдэл.",
     group: "infrastructure",
-    vendors: ["admin-by-request", "microsoft", "soti"],
+    vendors: ["admin-by-request", "microsoft", "soti", "hclsoftware", "solarwinds"],
   },
   {
     slug: "storage-systems",
@@ -943,7 +1344,8 @@ export const softwareCategories: SoftwareCategory[] = [
     vendors: ["microsoft"],
   },
 ];
-// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
 // Helpers
 //
 // These take the catalogue as an argument rather than closing over the static
