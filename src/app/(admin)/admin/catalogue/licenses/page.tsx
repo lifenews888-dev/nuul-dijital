@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { formatMnt, marginFor, priceProduct, termLabel } from "@/lib/licensing/price";
+import { checkAgainstList, listCheckMessage } from "@/data/list-prices";
 
 export const dynamic = "force-dynamic";
 
@@ -134,7 +135,30 @@ export default async function AdminLicensesPage() {
                   <td className="px-4 py-3 text-muted-foreground">
                     {p.priceMntOverride ? "тогтмол" : `${marginFor(p, settings, { vendorSlug: p.vendorSlug })}%`}
                   </td>
-                  <td className="px-4 py-3 font-semibold">{price ? formatMnt(price.unitMnt) : <span className="text-amber-300">—</span>}</td>
+                  <td className="px-4 py-3 font-semibold">
+                    {price ? formatMnt(price.unitMnt) : <span className="text-amber-300">—</span>}
+                    {price &&
+                      (() => {
+                        const c = checkAgainstList({
+                          name: p.edition ? `${p.name} ${p.edition}` : p.name,
+                          vendor: p.vendorSlug,
+                          termMonths: p.termMonths,
+                          unitMnt: price.unitMnt,
+                          costMnt: price.costMnt,
+                          usdRate: settings.usdRate,
+                          taxPct: settings.vatPct,
+                        });
+                        if (!c) return null;
+                        return (
+                          <div
+                            title={listCheckMessage(c) ?? ""}
+                            className={`text-xs font-normal ${c.status === "over" ? "text-red-400" : c.status === "thin" ? "text-amber-300" : "text-emerald-400"}`}
+                          >
+                            {c.status === "over" ? `албан үнээс +${c.overPct}%` : c.status === "thin" ? "ашиг бага" : "албан үнээс доош"}
+                          </div>
+                        );
+                      })()}
+                  </td>
                   <td className="px-4 py-3">
                     {p.active ? <Badge variant="accent">{p.instantBuy ? "Шууд зарна" : "Санал"}</Badge> : <Badge>Нуусан</Badge>}
                   </td>

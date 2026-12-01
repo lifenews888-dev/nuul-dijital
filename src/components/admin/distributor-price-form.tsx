@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Plus, Send, Trash2 } from "lucide-react";
 import { previewDistributorQuote, sendDistributorQuote } from "@/app/(admin)/admin/software-quotes/actions";
 import type { DistributorLine, PricedLine } from "@/lib/licensing/rfq";
+import { listCheckMessage } from "@/data/list-prices";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -95,6 +96,19 @@ export function DistributorPriceForm({
             <div className="text-xs text-muted-foreground sm:col-span-7">
               Худалдах үнэ: <strong className="text-foreground">{fmt(priced[i]?.unitMnt ?? null)}</strong> / хэрэглэгч ·
               мөрийн дүн <strong className="text-foreground">{fmt(priced[i]?.amountMnt ?? null)}</strong>
+              {priced[i]?.list && (
+                <div
+                  className={
+                    priced[i].list!.status === "over"
+                      ? "mt-1 text-red-400"
+                      : priced[i].list!.status === "thin"
+                        ? "mt-1 text-warning"
+                        : "mt-1 text-success"
+                  }
+                >
+                  {listCheckMessage(priced[i].list!)}
+                </div>
+              )}
             </div>
           </div>
         ))}

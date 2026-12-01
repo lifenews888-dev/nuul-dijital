@@ -5,7 +5,7 @@ import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
-import { quoteFromDistributor, rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
+import { listCheckText, overListLines, priceDistributorLines, quoteFromDistributor, rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
 
 /**
  * The hands-off loop between the distributor, the buyer and us.
@@ -105,7 +105,12 @@ export async function distributorPrices(
   if (!q0) return { quoted: false, reason: "not found" };
   const ref = rfqReference(q0);
 
-  if (auto.autoQuote) {
+  // Never send a buyer a price above the vendor's own public price without a
+  // human looking at it first.
+  const slug = vendorSlug || q0.vendor?.split(",")[0]?.trim().toLowerCase() || undefined;
+  const over = overListLines(await priceDistributorLines(lines, slug).catch(() => []));
+
+  if (auto.autoQuote && !over.length) {
     try {
       const q = await quoteFromDistributor(id, lines, { vendorSlug, saveAsSku: true });
       await sendEmail({
@@ -129,9 +134,24 @@ export async function distributorPrices(
   await sendEmail({
     subject: `MONT үнэ ирлээ — баталгаажуулж илгээнэ үү (${q0.company}, ${ref})`,
     html: `<p style="font-family:sans-serif">${escapeHtml(q0.company)}-ийн хүсэлтэд MONT үнэ оруулсан. Админ → Лицензийн хүсэлт дээр шалгаад харилцагч руу илгээнэ үү.${
-      auto.autoQuote ? " (Автомат илгээлт амжилтгүй — USD ханш тохируулсан эсэхийг шалгана уу.)" : ""
-    }</p>`,
+      over.length
+        ? " Автоматаар илгээгээгүй: манай үнэ үйлдвэрлэгчийн албан үнээс өндөр гарч байна."
+        : auto.autoQuote
+          ? " (Автомат илгээлт амжилтгүй — USD ханш тохируулсан эсэхийг шалгана уу.)"
+          : ""
+    }</p>${
+      over.length
+        ? `<ul style="font-family:sans-serif">${over.map((l) => `<li>${escapeHtml(l.name)}: ${escapeHtml(listCheckText(l) ?? "")}</li>`).join("")}</ul>`
+        : ""
+    }`,
   }).catch(() => undefined);
-  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT үнэ оруулсан — админ баталгаажуулна (${ref})` });
-  return { quoted: false, reason: auto.autoQuote ? "pricing failed" : "manual" };
+  await logActivity({
+    action: "UPDATE",
+    entity: "SoftwareQuote",
+    entityId: id,
+    summary: over.length
+      ? `MONT үнэ оруулсан — албан үнээс өндөр тул автоматаар илгээгээгүй (${ref})`
+      : `MONT үнэ оруулсан — админ баталгаажуулна (${ref})`,
+  });
+  return { quoted: false, reason: over.length ? "above list price" : auto.autoQuote ? "pricing failed" : "manual" };
 }

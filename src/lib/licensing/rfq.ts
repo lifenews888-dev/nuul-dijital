@@ -8,6 +8,7 @@ import { getCompanyProfile } from "@/lib/company-profile";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { applyProfitFloor, priceProduct } from "@/lib/licensing/price";
+import { checkAgainstList, listCheckMessage, type ListCheck } from "@/data/list-prices";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
 import { distributorUrl } from "@/lib/licensing/clarify";
 import { guideFor, orgTypeLabel, rfqItems, type RequestedItem } from "@/data/license-guide";
@@ -150,7 +151,12 @@ export type DistributorLine = {
   marginPct?: number | null;
 };
 
-export type PricedLine = DistributorLine & { unitMnt: number | null; amountMnt: number | null };
+export type PricedLine = DistributorLine & {
+  unitMnt: number | null;
+  amountMnt: number | null;
+  /** Comparison with the vendor's own public list price, when we know it. */
+  list?: ListCheck | null;
+};
 
 /**
  * Preview: what each distributor line sells for after FX buffer, markup
@@ -170,11 +176,29 @@ export async function priceDistributorLines(lines: DistributorLine[], vendorSlug
   if (base.some((b) => !b.ok)) {
     return base.map(({ ok, costMnt: _c, ...l }) => ({ ...l, unitMnt: ok ? l.unitMnt : null, amountMnt: ok ? l.unitMnt * l.seats : null }));
   }
-  return applyProfitFloor(base, settings).map(({ ok: _o, costMnt: _c, ...l }) => ({
+  return applyProfitFloor(base, settings).map(({ ok: _o, costMnt, ...l }) => ({
     ...l,
     unitMnt: l.unitMnt,
     amountMnt: l.unitMnt * l.seats,
+    list: checkAgainstList({
+      name: l.name,
+      vendor: vendorSlug,
+      termMonths: l.termMonths,
+      unitMnt: l.unitMnt,
+      costMnt,
+      usdRate: settings.usdRate,
+      taxPct: settings.vatPct,
+    }),
   }));
+}
+
+/** Lines priced above the vendor's own list price (plus the tax uplift). */
+export function overListLines(lines: PricedLine[]): PricedLine[] {
+  return lines.filter((l) => l.list?.status === "over");
+}
+
+export function listCheckText(l: PricedLine): string | null {
+  return listCheckMessage(l.list ?? null);
 }
 
 function skuFor(vendorSlug: string, name: string, termMonths: number): string {
