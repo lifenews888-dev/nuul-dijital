@@ -30,10 +30,14 @@ export default async function AdminLicensesPage() {
         newHref="/admin/catalogue/licenses/new"
       />
 
-      <form action={saveLicensePricing} className="grid gap-4 rounded-2xl border border-accent/25 bg-accent/[0.05] p-5 sm:grid-cols-5 sm:items-end">
+      <form action={saveLicensePricing} className="grid gap-4 rounded-2xl border border-accent/25 bg-accent/[0.05] p-5 sm:grid-cols-6 sm:items-end">
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">USD ханш (₮)</span>
+          <span className="font-medium">USD ханш (₮, Монголбанк)</span>
           <Input name="usdRate" type="number" step="0.01" defaultValue={settings.usdRate || ""} placeholder="заавал" />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">Ханшийн нэмэгдэл %</span>
+          <Input name="fxBufferPct" type="number" step="0.1" defaultValue={settings.fxBufferPct} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">Ерөнхий ашиг %</span>
@@ -49,7 +53,7 @@ export default async function AdminLicensesPage() {
         </label>
         <Button type="submit" variant="gradient">Хадгалах</Button>
         {!settings.usdRate && (
-          <p className="text-xs text-amber-300 sm:col-span-5">
+          <p className="text-xs text-amber-300 sm:col-span-6">
             USD ханш оруулаагүй тул долларын өртөгтэй SKU-ууд сайт дээр &quot;Үнийн санал авна&quot; гэж харагдана.
           </p>
         )}

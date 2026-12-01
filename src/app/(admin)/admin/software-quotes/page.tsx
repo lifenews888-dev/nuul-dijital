@@ -10,6 +10,7 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { StatusSelect } from "@/components/admin/status-select";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
+import { STAGES, effectiveStage, stageLabel } from "@/lib/licensing/stages";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +30,18 @@ const STATUS = [
  * RESEND_API_KEY is unset, which it is in production. An enquiry therefore
  * reached nobody. This is where they land now.
  */
-export default async function AdminSoftwareQuotesPage() {
+export default async function AdminSoftwareQuotesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stage?: string }>;
+}) {
   await requireUser();
-  const quotes = await safe(
+  const { stage: stageFilter } = await searchParams;
+  const all = await safe(
     () => db.softwareQuote.findMany({ orderBy: { createdAt: "desc" } }),
     [] as Awaited<ReturnType<typeof db.softwareQuote.findMany>>
   );
+  const quotes = stageFilter ? all.filter((q) => effectiveStage(q) === stageFilter) : all;
 
   return (
     <div>
@@ -42,6 +49,23 @@ export default async function AdminSoftwareQuotesPage() {
         title="Лицензийн хүсэлт"
         description="Программ хангамжийн үнийн санал хүссэн байгууллагууд"
       />
+      <div className="mb-6 flex flex-wrap gap-2 text-sm">
+        <Link
+          href="/admin/software-quotes"
+          className={!stageFilter ? "rounded-full bg-accent px-3 py-1 text-white" : "rounded-full border border-white/10 px-3 py-1 text-muted-foreground"}
+        >
+          Бүгд ({all.length})
+        </Link>
+        {STAGES.map((st) => (
+          <Link
+            key={st.value}
+            href={`/admin/software-quotes?stage=${st.value}`}
+            className={stageFilter === st.value ? "rounded-full bg-accent px-3 py-1 text-white" : "rounded-full border border-white/10 px-3 py-1 text-muted-foreground"}
+          >
+            {st.label} ({all.filter((q) => effectiveStage(q) === st.value).length})
+          </Link>
+        ))}
+      </div>
       {quotes.length === 0 ? (
         <EmptyState message="Лицензийн хүсэлт алга байна." />
       ) : (
@@ -60,6 +84,7 @@ export default async function AdminSoftwareQuotesPage() {
                 {q.regNumber && (
                   <div className="text-sm text-muted-foreground">ТТД: {q.regNumber}</div>
                 )}
+                <div className="mt-1 text-xs text-muted-foreground">{stageLabel(effectiveStage(q))}</div>
                 {q.quoteNumber && (
                   <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
                     {q.source === "chat" ? "AI чат" : "Автомат санал"} · {q.quoteNumber}

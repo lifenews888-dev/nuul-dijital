@@ -177,6 +177,7 @@ function licenseData(formData: FormData) {
     name: str(formData, "name"),
     edition: optStr(formData, "edition") ?? null,
     description: optStr(formData, "description") ?? null,
+    image: optStr(formData, "image") ?? null,
     termMonths: term === 1 ? 1 : Math.max(1, Math.round(term)),
     costPrice: optNum(formData, "costPrice"),
     costCurrency: str(formData, "costCurrency") === "MNT" ? "MNT" : "USD",

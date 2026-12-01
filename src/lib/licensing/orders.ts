@@ -43,6 +43,36 @@ export type CreateLicenseOrderInput = {
   userId?: string;
 };
 
+/**
+ * Pay a quotation online. The amount is the quotation's own total — the price
+ * the buyer was promised — as long as it has not expired.
+ */
+export async function createLicenseOrderFromQuote(
+  input: Omit<CreateLicenseOrderInput, "sku" | "seats"> & { quoteToken: string }
+): Promise<{ order: ServiceOrder; payment: Payment; details: LicenseOrderDetails }> {
+  if (!process.env.DATABASE_URL) {
+    throw new LicenseOrderError("DB_UNAVAILABLE", "Өгөгдлийн сан холбогдоогүй байна");
+  }
+  const q = await db.softwareQuote.findUnique({ where: { accessToken: input.quoteToken } });
+  const items = q && Array.isArray(q.quotedItems) ? (q.quotedItems as unknown as { name: string; seats: number; termMonths: number; vendorSlug: string }[]) : [];
+  if (!q || !items.length || !q.totalMnt) throw new LicenseOrderError("NOT_FOUND", "Үнийн санал олдсонгүй");
+  if (q.validUntil && q.validUntil < new Date()) {
+    throw new LicenseOrderError("NOT_BUYABLE", "Үнийн саналын хугацаа дууссан байна — шинэчилсэн санал авна уу");
+  }
+  const details: LicenseOrderDetails = {
+    sku: q.quoteNumber ?? q.id,
+    productName: items.length === 1 ? items[0].name : items.map((i) => `${i.name} ×${i.seats}`).join(", "),
+    vendorSlug: items[0].vendorSlug,
+    edition: null,
+    seats: items.reduce((s, i) => s + i.seats, 0),
+    unitMnt: q.totalMnt,
+    termMonths: items.every((i) => i.termMonths === items[0].termMonths) ? items[0].termMonths : 12,
+    regNumber: input.regNumber?.trim() || q.regNumber,
+    quoteId: q.id,
+  };
+  return insertLicenseOrder(input, details, q.totalMnt, q.quoteNumber ?? q.id);
+}
+
 export async function createLicenseOrder(
   input: CreateLicenseOrderInput
 ): Promise<{ order: ServiceOrder; payment: Payment; details: LicenseOrderDetails }> {
@@ -71,7 +101,15 @@ export async function createLicenseOrder(
     termMonths: offer.termMonths,
     regNumber: input.regNumber?.trim() || null,
   };
+  return insertLicenseOrder(input, details, total, offer.sku);
+}
 
+async function insertLicenseOrder(
+  input: Omit<CreateLicenseOrderInput, "sku" | "seats">,
+  details: LicenseOrderDetails,
+  total: number,
+  planKey: string
+): Promise<{ order: ServiceOrder; payment: Payment; details: LicenseOrderDetails }> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const orderNumber = formatServiceOrderNumber();
     try {
@@ -80,10 +118,10 @@ export async function createLicenseOrder(
           data: {
             orderNumber,
             serviceType: "LICENSE",
-            planKey: offer.sku,
+            planKey,
             unitPrice: total,
             totalAmount: total,
-            billingMonths: offer.termMonths,
+            billingMonths: details.termMonths,
             customerName: input.customerName.trim(),
             customerEmail: input.customerEmail.trim().toLowerCase(),
             customerPhone: input.customerPhone.trim(),

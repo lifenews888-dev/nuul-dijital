@@ -10,7 +10,7 @@ import { formatMnt, termLabel } from "@/lib/licensing/price";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { LogoMark } from "@/components/shared/logo";
 import { PrintBar } from "@/components/admin/print-bar";
-import { Link } from "@/i18n/navigation";
+import { QuotePayButton } from "@/components/software/quote-pay-button";
 
 export const dynamic = "force-dynamic";
 
@@ -174,14 +174,15 @@ export default async function LicenseQuotePage({
         </p>
       </div>
 
-      {!expired && single && (
+      {!expired && items.length > 0 && q.stage !== "WON" && (
         <div className="no-print mx-auto mt-6 flex max-w-[820px] flex-wrap justify-center gap-3">
-          <Link
-            href={`/software/${single.vendorSlug}?sku=${encodeURIComponent(single.sku)}&seats=${single.seats}`}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#06B6D4] px-6 py-3 text-sm font-semibold text-white"
-          >
-            Онлайнаар захиалж төлөх
-          </Link>
+          <QuotePayButton
+            token={token}
+            label={single ? single.name : `${items.length} бүтээгдэхүүн`}
+            seats={items.reduce((s, i) => s + i.seats, 0)}
+            termMonths={items[0].termMonths}
+            totalMnt={total}
+          />
         </div>
       )}
       <PrintBar />

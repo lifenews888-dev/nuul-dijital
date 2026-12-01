@@ -92,6 +92,7 @@ export default async function SoftwareVendorPage({
                     name: o.edition ? `${o.name} ${o.edition}` : o.name,
                     brand: { "@type": "Brand", name: v.name },
                     sku: o.sku,
+                    ...(o.image ? { image: o.image } : {}),
                     offers: {
                       "@type": "Offer",
                       price: o.unitMnt,

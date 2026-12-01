@@ -17,6 +17,7 @@ export type LicenseOffer = {
   name: string;
   edition: string | null;
   description: string | null;
+  image: string | null;
   termMonths: number;
   minSeats: number;
   maxSeats: number;
@@ -35,6 +36,7 @@ export function toOffer(p: SoftwareProduct, s: LicensePricingSettings): LicenseO
     name: p.name,
     edition: p.edition,
     description: p.description,
+    image: p.image,
     termMonths: p.termMonths,
     minSeats: p.minSeats,
     maxSeats: p.maxSeats,

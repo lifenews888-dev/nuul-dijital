@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { getAppContext } from "@/lib/app";
 import { getBankSettings } from "@/lib/domains/bank-settings";
 import { escapeHtml, row, sendEmail } from "@/lib/mail";
-import { createLicenseOrder, LicenseOrderError, licenseLine } from "@/lib/licensing/orders";
+import {
+  createLicenseOrder,
+  createLicenseOrderFromQuote,
+  LicenseOrderError,
+  licenseLine,
+} from "@/lib/licensing/orders";
 import { formatMnt } from "@/lib/licensing/price";
 import { buildServiceBankTransferHtml } from "@/lib/services/receipt";
 import { guardMutation } from "@/lib/security";
@@ -35,13 +40,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { acceptTerms: _accept, ...input } = parsed.data;
-    const { order, payment, details } = await createLicenseOrder({
-      ...input,
-      customerEmail: ctx.user.email,
-      orgId: ctx.organization.id,
-      userId: ctx.user.id,
-    });
+    const { acceptTerms: _accept, sku, seats, quoteToken, ...rest } = parsed.data;
+    const who = { ...rest, customerEmail: ctx.user.email, orgId: ctx.organization.id, userId: ctx.user.id };
+    const { order, payment, details } = quoteToken
+      ? await createLicenseOrderFromQuote({ ...who, quoteToken })
+      : await createLicenseOrder({ ...who, sku: sku!, seats: seats! });
     const line = licenseLine(details);
 
     await sendEmail({

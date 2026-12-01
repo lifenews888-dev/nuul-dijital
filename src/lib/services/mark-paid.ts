@@ -120,6 +120,13 @@ export async function markServiceOrderPaid(
       <p style="font-family:sans-serif">${lic ? "Лицензийг дистрибьютороос захиалж, идэвхжүүлэх мэдээллийг имэйлээр илгээнэ." : "Бид 24 цагийн дотор таны үйлчилгээг идэвхжүүлнэ."}</p>`,
   });
 
+  // Paying a quotation closes the sale on the enquiry it came from.
+  if (lic?.quoteId) {
+    await db.softwareQuote
+      .update({ where: { id: lic.quoteId }, data: { stage: "WON", status: "WON" } })
+      .catch(() => undefined);
+  }
+
   await logActivity({
     action: "UPDATE",
     entity: "ServiceOrder",

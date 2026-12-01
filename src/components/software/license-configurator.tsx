@@ -72,7 +72,13 @@ export function LicenseConfigurator({ offers, vendorName }: { offers: LicenseOff
               aria-pressed={active}
             >
               <span className="flex w-full items-start justify-between gap-2">
-                <span className="text-sm font-semibold">{o.edition ? `${o.name} ${o.edition}` : o.name}</span>
+                <span className="flex items-center gap-2.5">
+                  {o.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={o.image} alt="" className="size-9 shrink-0 rounded-lg object-cover" loading="lazy" />
+                  )}
+                  <span className="text-sm font-semibold">{o.edition ? `${o.name} ${o.edition}` : o.name}</span>
+                </span>
                 {active && <Check className="size-4 shrink-0 text-accent" />}
               </span>
               <span className="text-sm text-muted-foreground">

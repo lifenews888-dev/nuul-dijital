@@ -86,10 +86,18 @@ export default async function SoftwarePricingPage({ params }: { params: Promise<
                       {list.map((o) => (
                         <tr key={o.sku} className="hover:bg-white/[0.02]">
                           <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              {o.image && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={o.image} alt="" className="size-10 shrink-0 rounded-lg object-cover" loading="lazy" />
+                              )}
+                              <div>
                             <div className="font-medium">{o.edition ? `${o.name} ${o.edition}` : o.name}</div>
                             {o.description && (
                               <div className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{o.description}</div>
                             )}
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-muted-foreground">{termLabel(o.termMonths)}</td>
                           <td className="px-4 py-3 text-right font-semibold">

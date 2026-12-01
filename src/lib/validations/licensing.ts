@@ -5,8 +5,11 @@ const sku = z.string().min(1).max(80);
 const seats = z.coerce.number().int().min(1).max(100_000);
 
 export const licenseOrderSchema = z.object({
-  sku,
-  seats,
+  /** Either a catalogue SKU with a seat count… */
+  sku: sku.optional(),
+  seats: seats.optional(),
+  /** …or the token of a quotation to pay as quoted. */
+  quoteToken: z.string().min(16).max(64).optional(),
   customerName: z.string().min(2).max(100),
   customerPhone: phoneMnSchema,
   company: z.string().max(200).optional(),
@@ -15,6 +18,8 @@ export const licenseOrderSchema = z.object({
   acceptTerms: z.literal(true, {
     errorMap: () => ({ message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }),
   }),
+}).refine((d) => Boolean(d.quoteToken) || (Boolean(d.sku) && d.seats != null), {
+  message: "sku+seats эсвэл quoteToken шаардлагатай",
 });
 
 export const instantQuoteSchema = z.object({

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { SETTINGS_TAG } from "@/lib/settings";
 import { DEFAULT_PRICING, type LicensePricingSettings } from "@/lib/licensing/price";
 
-export { DEFAULT_PRICING, priceProduct, termLabel, formatMnt } from "@/lib/licensing/price";
+export { DEFAULT_PRICING, priceProduct, termLabel, formatMnt, effectiveUsdRate } from "@/lib/licensing/price";
 export type { LicensePricingSettings, PriceBreakdown, PriceableProduct } from "@/lib/licensing/price";
 
 /**
@@ -21,6 +21,7 @@ export type { LicensePricingSettings, PriceBreakdown, PriceableProduct } from "@
  */
 export const PRICING_KEYS = {
   usdRate: "licenseUsdRate",
+  fxBufferPct: "licenseFxBufferPct",
   marginPct: "licenseMarginPct",
   vatPct: "licenseVatPct",
   roundTo: "licenseRoundTo",
@@ -40,6 +41,7 @@ export async function readPricingSettings(): Promise<LicensePricingSettings> {
     const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     return {
       usdRate: parse(map[PRICING_KEYS.usdRate], DEFAULT_PRICING.usdRate),
+      fxBufferPct: parse(map[PRICING_KEYS.fxBufferPct], DEFAULT_PRICING.fxBufferPct),
       marginPct: parse(map[PRICING_KEYS.marginPct], DEFAULT_PRICING.marginPct),
       vatPct: parse(map[PRICING_KEYS.vatPct], DEFAULT_PRICING.vatPct),
       roundTo: Math.max(1, parse(map[PRICING_KEYS.roundTo], DEFAULT_PRICING.roundTo, 1)),

@@ -1056,10 +1056,22 @@ model SoftwareQuote {
   ackSentAt       DateTime?
   adminAlertedAt  DateTime?
   followUpSentAt  DateTime?
+  /**
+   * Sales stage, finer than `status`:
+   * NEW → RFQ_SENT (asked the distributor) → QUOTED (price sent to buyer) → WON | LOST
+   */
+  stage           String?
+  /** When the price request went to the distributor, and when they answered. */
+  rfqSentAt       DateTime?
+  rfqAlertedAt    DateTime?
+  distributorRepliedAt DateTime?
+  /** Distributor cost lines as entered by an admin: [{ name, seats, termMonths, cost, currency }] */
+  distributorItems Json?
   status      LeadStatus @default(NEW)
   createdAt   DateTime   @default(now())
 
   @@index([status, createdAt])
+  @@index([stage])
 }
 
 // ============================================================
@@ -1079,6 +1091,8 @@ model SoftwareProduct {
   name             String
   edition          String?
   description      String?  @db.Text
+  /** Product image (CMS upload). Optional — the vendor's icon stands in. */
+  image            String?
   /** 1 = monthly, 12 = annual. The price below is per seat for this term. */
   termMonths       Int      @default(12)
   /** Distributor cost per seat per term, in costCurrency. */

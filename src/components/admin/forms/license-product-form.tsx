@@ -1,6 +1,7 @@
 import { saveLicenseProduct } from "@/app/(admin)/admin/catalogue/actions";
 import { TextField, TextAreaField, CheckboxField } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
+import { ImageField } from "@/components/admin/image-field";
 
 type Product = {
   id: string;
@@ -9,6 +10,7 @@ type Product = {
   name: string;
   edition: string | null;
   description: string | null;
+  image: string | null;
   termMonths: number;
   costPrice: number | null;
   costCurrency: string;
@@ -70,6 +72,13 @@ export function LicenseProductForm({
           defaultValue={product?.description ?? ""}
           rows={2}
           hint="Сонголтын дор харагдана — юу багтдагийг 1 өгүүлбэрээр"
+        />
+
+        <ImageField
+          name="image"
+          label="Бүтээгдэхүүний зураг"
+          defaultValue={product?.image ?? ""}
+          hint="Хайрцаг, дэлгэцийн зураг — JPG, PNG, 4MB хүртэл. Үйлдвэрлэгчийн зөвшөөрөлтэй зураг ашиглана уу."
         />
 
         <fieldset className="grid gap-5 rounded-2xl border border-white/10 p-5 sm:grid-cols-3">

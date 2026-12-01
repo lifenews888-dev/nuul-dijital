@@ -4,6 +4,8 @@ import { sendEmail, row } from "@/lib/mail";
 import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
 import { sendEnquiryAcknowledgement } from "@/lib/licensing/quotes";
+import { getAutomationSettings } from "@/lib/licensing/automation";
+import { sendDistributorRfq } from "@/lib/licensing/rfq";
 
 export async function POST(req: Request) {
   const { response } = await guardMutation(req, {
@@ -76,11 +78,20 @@ export async function POST(req: Request) {
       // Separate write: if the automation columns are not migrated yet, the
       // enquiry itself is still saved above.
       await persist((db) =>
-        db.softwareQuote.update({ where: { id: saved.id }, data: { source: "form" } })
+        db.softwareQuote.update({ where: { id: saved.id }, data: { source: "form", stage: "NEW" } })
       );
-      await sendEnquiryAcknowledgement(saved).catch((err) =>
-        console.error("[software-quote] ack", err)
-      );
+      const auto = await getAutomationSettings();
+      if (auto.ackEmail) {
+        await sendEnquiryAcknowledgement(saved).catch((err) =>
+          console.error("[software-quote] ack", err)
+        );
+      }
+      // Anything we cannot price ourselves goes straight to the distributor.
+      if (auto.autoRfq) {
+        await sendDistributorRfq(saved.id, { by: "auto" }).catch((err) =>
+          console.error("[software-quote] rfq", err)
+        );
+      }
     }
 
     return NextResponse.json({ ok: true });

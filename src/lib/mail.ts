@@ -4,7 +4,13 @@ import { siteConfig } from "./site";
 const apiKey = process.env.RESEND_API_KEY;
 const resend = apiKey ? new Resend(apiKey) : null;
 
-type SendArgs = { subject: string; html: string; replyTo?: string; to?: string };
+type SendArgs = {
+  subject: string;
+  html: string;
+  replyTo?: string;
+  to?: string | string[];
+  cc?: string | string[];
+};
 
 /**
  * Sends a transactional email via Resend.
@@ -12,7 +18,7 @@ type SendArgs = { subject: string; html: string; replyTo?: string; to?: string }
  * so forms still work end-to-end during development.
  * `to` overrides the default inbox (used to email quotes to customers).
  */
-export async function sendEmail({ subject, html, replyTo, to }: SendArgs) {
+export async function sendEmail({ subject, html, replyTo, to, cc }: SendArgs) {
   if (!resend) {
     console.info("[mail] RESEND_API_KEY not set — email skipped:", subject);
     return { skipped: true };
@@ -23,6 +29,7 @@ export async function sendEmail({ subject, html, replyTo, to }: SendArgs) {
     subject,
     html,
     ...(replyTo ? { replyTo } : {}),
+    ...(cc ? { cc } : {}),
   });
   return { sent: true };
 }

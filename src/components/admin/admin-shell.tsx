@@ -34,6 +34,7 @@ import {
   Menu,
   LogOut,
   BadgeDollarSign,
+  Gauge,
 } from "lucide-react";
 import { LogoMark } from "@/components/shared/logo";
 import { ROLE_LABELS, visibleSections, type Role } from "@/lib/rbac";
@@ -70,6 +71,7 @@ const NAV: NavItem[] = [
   { href: "/admin/domains/pricing", label: "TLD үнэ", icon: Tags, section: "domainsManage" },
   { href: "/admin/support", label: "Дэмжлэг", icon: LifeBuoy, section: "leads" },
   { href: "/admin/leads", label: "Лидүүд", icon: Inbox, section: "leads" },
+  { href: "/admin/licensing", label: "Лицензийн удирдлага", icon: Gauge, section: "leads" },
   { href: "/admin/software-quotes", label: "Лицензийн хүсэлт", icon: KeyRound, section: "leads" },
   { href: "/admin/briefs", label: "Загвар хүсэлт", icon: ClipboardList, section: "leads" },
   { href: "/admin/contacts", label: "Холбоо барих", icon: Inbox, section: "leads" },

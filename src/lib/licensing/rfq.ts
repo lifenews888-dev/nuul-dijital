@@ -1,0 +1,208 @@
+import { randomBytes } from "node:crypto";
+import type { Prisma, SoftwareQuote } from "@prisma/client";
+import { db } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
+import { escapeHtml, sendEmail } from "@/lib/mail";
+import { siteConfig } from "@/lib/site";
+import { getCompanyProfile } from "@/lib/company-profile";
+import { getAutomationSettings } from "@/lib/licensing/automation";
+import { readPricingSettings } from "@/lib/licensing/pricing";
+import { priceProduct } from "@/lib/licensing/price";
+import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
+
+/**
+ * Distributor price requests — for everything the catalogue cannot price on
+ * its own (Adobe, Autodesk and the rest).
+ *
+ *   buyer enquiry ──► RFQ email to the distributor (sales@ + account managers)
+ *                     stage RFQ_SENT
+ *   distributor reply ──► admin types their cost per line
+ *                     the system adds FX buffer, margin and VAT
+ *                     quotation goes to the buyer, stage QUOTED
+ *                     optionally each line becomes a catalogue SKU, so the
+ *                     next buyer of the same thing is priced instantly
+ *
+ * The RFQ carries what the distributor needs to price — products, seats,
+ * term, renewal numbers, the end customer's organisation — and none of the
+ * buyer's personal contact details.
+ */
+
+/** Our partner code at the distributor, printed on every request. */
+const DEALER_CODE = "D000165";
+/** Replies land in the company inbox the team already reads. */
+const RFQ_REPLY_TO = process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital";
+
+export function rfqReference(q: Pick<SoftwareQuote, "id">): string {
+  return `NUUL-RFQ-${q.id.slice(-6).toUpperCase()}`;
+}
+
+const PURCHASE: Record<string, string> = { NEW: "Шинэ худалдан авалт", RENEWAL: "Сунгалт", BOTH: "Шинэ + сунгалт" };
+
+export async function sendDistributorRfq(
+  quoteId: string,
+  opts: { by?: "auto" | "admin" } = {}
+): Promise<{ sent: boolean; reason?: string }> {
+  const q = await db.softwareQuote.findUnique({ where: { id: quoteId } });
+  if (!q) return { sent: false, reason: "not found" };
+  const auto = await getAutomationSettings();
+  if (!auto.distributorEmails.length) return { sent: false, reason: "no distributor email" };
+
+  const company = await getCompanyProfile();
+  const ref = rfqReference(q);
+  const e = escapeHtml;
+  const line = (label: string, value?: string | number | null) =>
+    value ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${label}</td><td style="padding:4px 0">${e(String(value))}</td></tr>` : "";
+
+  await sendEmail({
+    to: auto.distributorEmails,
+    cc: RFQ_REPLY_TO,
+    replyTo: RFQ_REPLY_TO,
+    subject: `Үнийн санал хүсэх — ${company.legalName || "Нүүл Дижитал ХХК"} (${DEALER_CODE}) — ${ref}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:640px;color:#111">
+        <p>Сайн байна уу,</p>
+        <p>${e(company.legalName || "Нүүл Дижитал ХХК")} (дилерийн код ${DEALER_CODE}) дараах лицензийн дилерийн үнийг ирүүлнэ үү.</p>
+        <table style="font-size:14px;border-collapse:collapse;margin:12px 0">
+          ${line("Лавлах дугаар", ref)}
+          ${line("Бүтээгдэхүүн", q.products)}
+          ${line("Үйлдвэрлэгч", q.vendor)}
+          ${line("Хэрэглэгч / төхөөрөмжийн тоо", q.seats)}
+          ${line("Хугацаа", q.term)}
+          ${line("Худалдан авалт", q.purchaseType ? PURCHASE[q.purchaseType] ?? q.purchaseType : null)}
+          ${line("Одоогийн лиценз", q.existingLicense)}
+          ${line("Хэзээ хэрэгтэй", q.neededBy)}
+          ${line("Эцсийн хэрэглэгч", q.company)}
+          ${line("Эцсийн хэрэглэгчийн ТТД", q.regNumber)}
+          ${line("Худалдан авалтын хэлбэр", q.procurement === "TENDER" ? "Тендер" : q.procurement === "DIRECT" ? "Шууд" : null)}
+        </table>
+        <p>Үнийн саналын хүчинтэй хугацаа болон нийлүүлэх хугацааг хамт мэдэгдэнэ үү. Хариуг энэ имэйлд (${RFQ_REPLY_TO}) илгээнэ үү.</p>
+        <p>Хүндэтгэсэн,<br/>${e(company.legalName || "Нүүл Дижитал ХХК")}<br/>${siteConfig.phone}</p>
+      </div>`,
+  });
+
+  await db.softwareQuote.update({
+    where: { id: q.id },
+    data: { stage: "RFQ_SENT", rfqSentAt: new Date(), rfqAlertedAt: null },
+  });
+  await logActivity({
+    action: "UPDATE",
+    entity: "SoftwareQuote",
+    entityId: q.id,
+    summary: `${opts.by === "admin" ? "Гараар" : "Автоматаар"} дистрибьютороос үнэ асуусан (${ref}) → ${auto.distributorEmails.join(", ")}`,
+  });
+  return { sent: true };
+}
+
+export type DistributorLine = {
+  name: string;
+  seats: number;
+  termMonths: number;
+  /** Distributor cost for ONE seat for the term. */
+  cost: number;
+  currency: "USD" | "MNT";
+  /** Overrides the default margin for this line. */
+  marginPct?: number | null;
+};
+
+export type PricedLine = DistributorLine & { unitMnt: number | null; amountMnt: number | null };
+
+/** Preview: what each distributor line sells for after FX buffer, margin and VAT. */
+export async function priceDistributorLines(lines: DistributorLine[]): Promise<PricedLine[]> {
+  const settings = await readPricingSettings();
+  return lines.map((l) => {
+    const p = priceProduct(
+      { costPrice: l.cost, costCurrency: l.currency, marginPct: l.marginPct ?? null, priceMntOverride: null },
+      settings
+    );
+    return { ...l, unitMnt: p?.unitMnt ?? null, amountMnt: p ? p.unitMnt * l.seats : null };
+  });
+}
+
+function skuFor(vendorSlug: string, name: string, termMonths: number): string {
+  const base = `${vendorSlug}-${name}`
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return `${base || "item"}-${termMonths === 12 ? "y" : `${termMonths}m`}`;
+}
+
+/**
+ * Turn a distributor's reply into a quotation for the buyer.
+ * Refuses if any line cannot be priced (e.g. a USD cost with no rate set).
+ */
+export async function quoteFromDistributor(
+  quoteId: string,
+  lines: DistributorLine[],
+  opts: { saveAsSku?: boolean; vendorSlug?: string } = {}
+): Promise<SoftwareQuote> {
+  const q = await db.softwareQuote.findUnique({ where: { id: quoteId } });
+  if (!q) throw new Error("Хүсэлт олдсонгүй");
+  if (!lines.length) throw new Error("Дор хаяж нэг мөр оруулна уу");
+
+  const priced = await priceDistributorLines(lines);
+  if (priced.some((l) => l.unitMnt == null)) {
+    throw new Error("Зарим мөрийн үнийг бодож чадсангүй — USD ханш тохируулсан эсэхийг шалгана уу");
+  }
+
+  const vendorSlug = opts.vendorSlug || q.vendor?.split(",")[0]?.trim().toLowerCase() || "other";
+  const items: QuotedItem[] = priced.map((l) => ({
+    sku: skuFor(vendorSlug, l.name, l.termMonths),
+    name: l.name,
+    vendorSlug,
+    seats: l.seats,
+    termMonths: l.termMonths,
+    unitMnt: l.unitMnt!,
+    amountMnt: l.amountMnt!,
+  }));
+  const totalMnt = items.reduce((s, i) => s + i.amountMnt, 0);
+  const profile = await getCompanyProfile();
+  const validUntil = new Date(Date.now() + profile.quoteValidDays * 86_400_000);
+  const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+
+  const updated = await db.softwareQuote.update({
+    where: { id: q.id },
+    data: {
+      quoteNumber: q.quoteNumber ?? `NQ-${ymd}-${q.id.slice(-4).toUpperCase()}`,
+      accessToken: q.accessToken ?? randomBytes(18).toString("base64url"),
+      quotedItems: items as unknown as Prisma.InputJsonValue,
+      distributorItems: lines as unknown as Prisma.InputJsonValue,
+      distributorRepliedAt: q.distributorRepliedAt ?? new Date(),
+      totalMnt,
+      validUntil,
+      followUpSentAt: null,
+      stage: "QUOTED",
+      status: "CONTACTED",
+    },
+  });
+
+  await sendQuotationEmails(updated, items, totalMnt, validUntil);
+
+  if (opts.saveAsSku) {
+    for (const l of lines) {
+      const sku = skuFor(vendorSlug, l.name, l.termMonths);
+      await db.softwareProduct.upsert({
+        where: { sku },
+        update: { costPrice: l.cost, costCurrency: l.currency, marginPct: l.marginPct ?? null },
+        create: {
+          sku,
+          vendorSlug,
+          name: l.name,
+          termMonths: l.termMonths,
+          costPrice: l.cost,
+          costCurrency: l.currency,
+          marginPct: l.marginPct ?? null,
+        },
+      });
+    }
+  }
+
+  await logActivity({
+    action: "UPDATE",
+    entity: "SoftwareQuote",
+    entityId: q.id,
+    summary: `Дистрибьюторын үнээр санал илгээсэн ${updated.quoteNumber}: ${totalMnt.toLocaleString("mn-MN")}₮${opts.saveAsSku ? " (каталогт нэмсэн)" : ""}`,
+  });
+  return updated;
+}

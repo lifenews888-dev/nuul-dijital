@@ -15,6 +15,8 @@ export type LicenseOrderDetails = {
   unitMnt: number;
   termMonths: number;
   regNumber?: string | null;
+  /** Set when the order pays a quotation; paying it marks the quote won. */
+  quoteId?: string | null;
 };
 
 export function readLicenseDetails(order: Pick<ServiceOrder, "provisionDetails">): LicenseOrderDetails | null {

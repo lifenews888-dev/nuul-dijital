@@ -18,6 +18,12 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
+import { getSoftwareCatalogue } from "@/lib/content";
+import { getAutomationSettings } from "@/lib/licensing/automation";
+import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
+import { adminSendRfq, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
+import { STAGES, effectiveStage } from "@/lib/licensing/stages";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +73,18 @@ export default async function SoftwareQuoteDetailPage({
 
   // A corporate buyer checks who is quoting before what it costs, so surface a
   // missing legal identity here rather than letting it go out incomplete.
-  const company = await getCompanyProfile();
+  const [company, { vendors }, automation] = await Promise.all([
+    getCompanyProfile(),
+    getSoftwareCatalogue(),
+    getAutomationSettings(),
+  ]);
+  const stage = effectiveStage(q);
+  const vendorGuess =
+    vendors.find((v) => q.vendor?.toLowerCase().includes(v.slug) || q.vendor?.toLowerCase().includes(v.name.toLowerCase()))?.slug ??
+    "other";
+  const initialLines: DistributorLine[] = Array.isArray(q.distributorItems)
+    ? (q.distributorItems as unknown as DistributorLine[])
+    : [{ name: q.products.slice(0, 200), seats: q.seats ?? 1, termMonths: 12, cost: 0, currency: "USD", marginPct: null }];
   const profileComplete = isProfileComplete(company);
   const ref = `NUUL-SW-${q.id.slice(-6).toUpperCase()}`;
   const validUntil = new Date(Date.now() + company.quoteValidDays * 86_400_000)
@@ -124,6 +141,52 @@ export default async function SoftwareQuoteDetailPage({
           </span>
         )}
       </div>
+
+      {/* Sales pipeline: where this enquiry stands and the next automatic step */}
+      <div className="mb-6 space-y-4 rounded-2xl border border-white/10 bg-card p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {STAGES.map((s) => (
+            <form key={s.value} action={setQuoteStage}>
+              <input type="hidden" name="id" value={q.id} />
+              <input type="hidden" name="stage" value={s.value} />
+              <button
+                type="submit"
+                className={
+                  s.value === stage
+                    ? "rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white"
+                    : "rounded-full border border-white/10 px-3 py-1 text-xs text-muted-foreground hover:border-white/25"
+                }
+              >
+                {s.label}
+              </button>
+            </form>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          <span>
+            Дистрибьютор: {automation.distributorEmails.join(", ") || "тохируулаагүй"} · лавлах {rfqReference(q)}
+          </span>
+          {q.rfqSentAt && <span>· үнэ асуусан {formatDate(q.rfqSentAt)}</span>}
+          {q.distributorRepliedAt && <span>· үнэ ирсэн {formatDate(q.distributorRepliedAt)}</span>}
+          <form action={adminSendRfq}>
+            <input type="hidden" name="id" value={q.id} />
+            <Button type="submit" variant="outline" size="sm" disabled={!mailConfigured}>
+              <Mail className="size-4" /> {q.rfqSentAt ? "MONT TECH-ээс дахин асуух" : "MONT TECH-ээс үнэ асуух"}
+            </Button>
+          </form>
+        </div>
+      </div>
+
+      {stage !== "WON" && stage !== "LOST" && (
+        <div className="mb-6">
+          <DistributorPriceForm
+            quoteId={q.id}
+            initial={initialLines}
+            vendorSlug={vendorGuess}
+            vendors={vendors.map((v) => ({ slug: v.slug, name: v.name }))}
+          />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         {/* What they asked for */}

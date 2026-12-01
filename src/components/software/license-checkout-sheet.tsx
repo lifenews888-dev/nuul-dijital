@@ -25,6 +25,8 @@ type Props = {
   termMonths: number;
   /** Preview only — the server prices the order again. */
   totalMnt: number;
+  /** Pay a quotation as quoted instead of a catalogue SKU. */
+  quoteToken?: string;
   onClose: () => void;
 };
 
@@ -63,7 +65,7 @@ const STEPS = [
  * transfer) with the fields a licence purchase needs: company and its ТТД for
  * the VAT receipt, instead of a domain.
  */
-export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths, totalMnt, onClose }: Props) {
+export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths, totalMnt, quoteToken, onClose }: Props) {
   const titleId = useId();
   const { state: session, user, reload } = useCheckoutSession(open);
 
@@ -158,8 +160,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sku,
-          seats,
+          ...(quoteToken ? { quoteToken } : { sku, seats }),
           customerName: name.trim(),
           customerPhone: phone.trim(),
           company: company.trim() || undefined,

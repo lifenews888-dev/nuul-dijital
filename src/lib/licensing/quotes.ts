@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/site";
 import { getCompanyProfile } from "@/lib/company-profile";
 import { clampSeats, resolveOfferFresh } from "@/lib/licensing/catalog";
 import { formatMnt, termLabel } from "@/lib/licensing/price";
+import { getAutomationSettings } from "@/lib/licensing/automation";
 
 /**
  * Instant licence quotations.
@@ -126,6 +127,7 @@ export async function createInstantQuote(input: InstantQuoteInput): Promise<Soft
           validUntil,
           // An instant quote is answered the moment it exists.
           status: "CONTACTED",
+          stage: "QUOTED",
         },
       });
     } catch (err) {
@@ -134,6 +136,24 @@ export async function createInstantQuote(input: InstantQuoteInput): Promise<Soft
   }
   if (!quote) throw new Error("quote number conflict");
 
+  await sendQuotationEmails(quote, items, totalMnt, validUntil);
+
+  return db.softwareQuote.update({ where: { id: quote.id }, data: { ackSentAt: new Date() } });
+}
+
+
+/**
+ * Email a finished quotation to the buyer (with the link to its page) and a
+ * copy of the numbers to the team. Used by instant quotes and by quotes priced
+ * from a distributor's reply alike.
+ */
+export async function sendQuotationEmails(
+  quote: SoftwareQuote,
+  items: QuotedItem[],
+  totalMnt: number,
+  validUntil: Date
+): Promise<void> {
+  const accessToken = quote.accessToken!;
   const link = quoteUrl(accessToken);
   const e = escapeHtml;
   const lines = items
@@ -164,10 +184,10 @@ export async function createInstantQuote(input: InstantQuoteInput): Promise<Soft
   });
 
   await sendEmail({
-    subject: `Автомат үнийн санал ${quote.quoteNumber} — ${quote.company}`,
+    subject: `Үнийн санал илгээгдлээ ${quote.quoteNumber} — ${quote.company}`,
     replyTo: quote.email,
     html: `
-      <h2 style="font-family:sans-serif">Сайт автоматаар үнийн санал гаргалаа</h2>
+      <h2 style="font-family:sans-serif">Үнийн санал харилцагчид илгээгдлээ</h2>
       <table style="font-family:sans-serif;border-collapse:collapse">
         ${row("Дугаар", quote.quoteNumber!)}
         ${row("Байгууллага", quote.company)}
@@ -180,7 +200,6 @@ export async function createInstantQuote(input: InstantQuoteInput): Promise<Soft
       <p style="font-family:sans-serif"><a href="${link}">Үнийн санал харах</a></p>`,
   });
 
-  return db.softwareQuote.update({ where: { id: quote.id }, data: { ackSentAt: new Date() } });
 }
 
 /** Sent the moment a hand-answered enquiry arrives, so nobody waits in silence. */
@@ -204,6 +223,7 @@ export async function sendEnquiryAcknowledgement(q: SoftwareQuote): Promise<void
 
 export type FollowUpResult = {
   adminAlerts: number;
+  distributorAlerts: number;
   customerFollowUps: number;
   renewalReminders: number;
 };
@@ -221,15 +241,17 @@ const DAY = 24 * HOUR;
  * Every step stamps the row, so a rerun never sends twice.
  */
 export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpResult> {
-  const result: FollowUpResult = { adminAlerts: 0, customerFollowUps: 0, renewalReminders: 0 };
+  const result: FollowUpResult = { adminAlerts: 0, distributorAlerts: 0, customerFollowUps: 0, renewalReminders: 0 };
   if (!process.env.DATABASE_URL) return result;
   const e = escapeHtml;
+  const auto = await getAutomationSettings();
 
-  // 1. Unanswered enquiries
-  const stale = await db.softwareQuote.findMany({
+  // 1. Unanswered enquiries (an enquiry already sent to the distributor is not "unanswered")
+  const stale = !auto.adminAlerts ? [] : await db.softwareQuote.findMany({
     where: {
       status: "NEW",
       adminAlertedAt: null,
+      OR: [{ stage: null }, { stage: "NEW" }],
       createdAt: { lt: new Date(now.getTime() - 4 * HOUR) },
     },
     orderBy: { createdAt: "asc" },
@@ -256,8 +278,40 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
     result.adminAlerts = stale.length;
   }
 
-  // 2. Instant quotes awaiting a decision
-  const quiet = await db.softwareQuote.findMany({
+  // 1b. Distributor silent for 24h after a price request
+  const silent = !auto.adminAlerts ? [] : await db.softwareQuote.findMany({
+    where: {
+      stage: "RFQ_SENT",
+      distributorRepliedAt: null,
+      rfqAlertedAt: null,
+      rfqSentAt: { lt: new Date(now.getTime() - DAY) },
+    },
+    take: 50,
+  });
+  if (silent.length) {
+    await sendEmail({
+      subject: `⏰ Дистрибьютор ${silent.length} хүсэлтэд 24 цагт үнэ ирүүлээгүй`,
+      html: `
+        <h2 style="font-family:sans-serif">Дистрибьюторын хариу хүлээгдэж байна</h2>
+        <p style="font-family:sans-serif">sales@monttech.mn руу утсаар сануулах эсвэл админ дээрээс дахин илгээнэ үү.</p>
+        <ul style="font-family:sans-serif;line-height:1.7">
+          ${silent
+            .map(
+              (q) =>
+                `<li><a href="${siteConfig.url}/admin/software-quotes/${q.id}">${e(q.company)}</a> — ${e(q.products)}</li>`
+            )
+            .join("")}
+        </ul>`,
+    });
+    await db.softwareQuote.updateMany({
+      where: { id: { in: silent.map((q) => q.id) } },
+      data: { rfqAlertedAt: now },
+    });
+    result.distributorAlerts = silent.length;
+  }
+
+  // 2. Quotations awaiting a decision
+  const quiet = !auto.quoteFollowUp ? [] : await db.softwareQuote.findMany({
     where: {
       accessToken: { not: null },
       followUpSentAt: null,
@@ -289,7 +343,7 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
   }
 
   // 3. Licences ending within 30 days
-  const ending = await db.subscription.findMany({
+  const ending = !auto.renewalReminder ? [] : await db.subscription.findMany({
     where: {
       serviceType: "LICENSE",
       status: { in: ["ACTIVE", "PAST_DUE"] },
