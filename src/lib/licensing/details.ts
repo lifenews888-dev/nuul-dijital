@@ -17,6 +17,8 @@ export type LicenseOrderDetails = {
   regNumber?: string | null;
   /** Set when the order pays a quotation; paying it marks the quote won. */
   quoteId?: string | null;
+  /** Microsoft Customer Agreement acceptance, recorded at checkout. */
+  mca?: { acceptedAt: string; acceptedBy: string } | null;
 };
 
 export function readLicenseDetails(order: Pick<ServiceOrder, "provisionDetails">): LicenseOrderDetails | null {

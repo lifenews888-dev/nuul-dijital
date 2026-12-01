@@ -11,12 +11,14 @@ export function QuotePayButton({
   seats,
   termMonths,
   totalMnt,
+  microsoftTerms,
 }: {
   token: string;
   label: string;
   seats: number;
   termMonths: number;
   totalMnt: number;
+  microsoftTerms?: string[];
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -36,6 +38,7 @@ export function QuotePayButton({
         seats={seats}
         termMonths={termMonths}
         totalMnt={totalMnt}
+        microsoftTerms={microsoftTerms}
         onClose={() => setOpen(false)}
       />
     </>

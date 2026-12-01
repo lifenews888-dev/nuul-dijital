@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { formatServiceOrderNumber } from "@/lib/services/orders";
 import { clampSeats, resolveOfferFresh } from "@/lib/licensing/catalog";
 import { licenseLine, type LicenseOrderDetails } from "@/lib/licensing/details";
+import { hasMicrosoft } from "@/lib/licensing/microsoft-terms";
+import type { MsTenant } from "@/data/license-guide";
 
 export { licenseLine, readLicenseDetails, type LicenseOrderDetails } from "@/lib/licensing/details";
 
@@ -22,7 +24,7 @@ const PAYMENT_TTL_MS = 24 * 60 * 60 * 1000;
 
 export class LicenseOrderError extends Error {
   constructor(
-    public readonly code: "DB_UNAVAILABLE" | "NOT_FOUND" | "NOT_BUYABLE" | "ORDER_NUMBER_CONFLICT",
+    public readonly code: "DB_UNAVAILABLE" | "NOT_FOUND" | "NOT_BUYABLE" | "ORDER_NUMBER_CONFLICT" | "MCA_REQUIRED",
     message: string
   ) {
     super(message);
@@ -39,6 +41,8 @@ export type CreateLicenseOrderInput = {
   company?: string;
   regNumber?: string;
   paymentMethod: "QPAY" | "BANK_TRANSFER";
+  /** Buyer ticked the Microsoft Customer Agreement box. */
+  acceptMca?: boolean;
   orgId?: string;
   userId?: string;
 };
@@ -59,6 +63,8 @@ export async function createLicenseOrderFromQuote(
   if (q.validUntil && q.validUntil < new Date()) {
     throw new LicenseOrderError("NOT_BUYABLE", "Үнийн саналын хугацаа дууссан байна — шинэчилсэн санал авна уу");
   }
+  const microsoft = hasMicrosoft(items);
+  const mca = microsoft ? requireMca(input) : null;
   const details: LicenseOrderDetails = {
     sku: q.quoteNumber ?? q.id,
     productName: items.length === 1 ? items[0].name : items.map((i) => `${i.name} ×${i.seats}`).join(", "),
@@ -69,7 +75,13 @@ export async function createLicenseOrderFromQuote(
     termMonths: items.every((i) => i.termMonths === items[0].termMonths) ? items[0].termMonths : 12,
     regNumber: input.regNumber?.trim() || q.regNumber,
     quoteId: q.id,
+    mca,
   };
+  if (mca) {
+    // Keep it beside the tenant details the admin works from in MCD.
+    const tenant = { ...((q.msTenant ?? {}) as MsTenant), mcaAcceptedAt: mca.acceptedAt, mcaAcceptedBy: mca.acceptedBy, mcaVia: "checkout" as const };
+    await db.softwareQuote.update({ where: { id: q.id }, data: { msTenant: tenant as unknown as Prisma.InputJsonValue } });
+  }
   return insertLicenseOrder(input, details, q.totalMnt, q.quoteNumber ?? q.id);
 }
 
@@ -100,8 +112,20 @@ export async function createLicenseOrder(
     unitMnt: offer.unitMnt,
     termMonths: offer.termMonths,
     regNumber: input.regNumber?.trim() || null,
+    mca: offer.vendorSlug === "microsoft" ? requireMca(input) : null,
   };
   return insertLicenseOrder(input, details, total, offer.sku);
+}
+
+function requireMca(input: { acceptMca?: boolean; customerName: string; customerEmail: string; company?: string }) {
+  if (!input.acceptMca) {
+    throw new LicenseOrderError(
+      "MCA_REQUIRED",
+      "Microsoft-ын лиценз авахын тулд Microsoft Customer Agreement-ыг зөвшөөрнө үү"
+    );
+  }
+  const who = [input.customerName.trim(), input.customerEmail.trim(), input.company?.trim()].filter(Boolean).join(" · ");
+  return { acceptedAt: new Date().toISOString(), acceptedBy: who };
 }
 
 async function insertLicenseOrder(

@@ -11,6 +11,7 @@ import { readPricingSettings } from "@/lib/licensing/pricing";
 import { LogoMark } from "@/components/shared/logo";
 import { PrintBar } from "@/components/admin/print-bar";
 import { QuotePayButton } from "@/components/software/quote-pay-button";
+import { microsoftTerms } from "@/lib/licensing/microsoft-terms";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function LicenseQuotePage({
   const net = Math.round(total / (1 + vatRate));
   const expired = q.validUntil ? q.validUntil < new Date() : false;
   const single = items.length === 1 ? items[0] : null;
+  const msTerms = microsoftTerms(items);
 
   return (
     <section className="container-wide py-10">
@@ -153,6 +155,9 @@ export default async function LicenseQuotePage({
               <li>Төлбөр төгрөгөөр; И-баримтыг байгууллагын нэр дээр олгоно.</li>
               <li>Төлбөр орсны дараа идэвхжүүлэх мэдээллийг имэйлээр хүлээлгэн өгнө.</li>
               <li>Үнэ хүчинтэй хугацаандаа мөрдөгдөнө.</li>
+              {msTerms.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
             </ul>
           </div>
           {isBankConfigured(bank) && (
@@ -182,6 +187,7 @@ export default async function LicenseQuotePage({
             seats={items.reduce((s, i) => s + i.seats, 0)}
             termMonths={items[0].termMonths}
             totalMnt={total}
+            microsoftTerms={msTerms.length ? msTerms : undefined}
           />
         </div>
       )}

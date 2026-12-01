@@ -15,6 +15,8 @@ export const licenseOrderSchema = z.object({
   company: z.string().max(200).optional(),
   regNumber: z.string().max(20).optional(),
   paymentMethod: z.enum(["QPAY", "BANK_TRANSFER"]).default("QPAY"),
+  /** Microsoft Customer Agreement — required when a Microsoft licence is bought. */
+  acceptMca: z.boolean().optional(),
   acceptTerms: z.literal(true, {
     errorMap: () => ({ message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }),
   }),

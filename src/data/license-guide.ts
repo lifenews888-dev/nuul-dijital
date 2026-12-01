@@ -449,6 +449,10 @@ export type MsTenant = {
   tenantId?: string;
   /** Global admin who must accept the reseller invitation */
   adminEmail?: string;
+  /** Microsoft Customer Agreement acceptance (see lib/licensing/microsoft-terms) */
+  mcaAcceptedAt?: string;
+  mcaAcceptedBy?: string;
+  mcaVia?: "checkout" | "admin";
 };
 
 export const needsMsTenant = (items: RequestedItem[]) => items.some((i) => i.vendor === "microsoft");
@@ -462,5 +466,6 @@ export function msTenantGaps(t: MsTenant | null | undefined): string[] {
     if (!t.adminEmail) gaps.push("Global admin-ий имэйл — reseller урилгыг тэр хүн баталгаажуулна");
   }
   if (t?.has === "NO" && !t.domain) gaps.push("Шинэ tenant-ийн нэр (xxx.onmicrosoft.com-ийн xxx хэсэг)");
+  if (!t?.mcaAcceptedAt) gaps.push("Microsoft Customer Agreement (MCA)-ыг харилцагч зөвшөөрөөгүй — төлбөр хийхдээ зөвшөөрнө, эсвэл утсаар баталгаажуулаад тэмдэглэнэ");
   return gaps;
 }

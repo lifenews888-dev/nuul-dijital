@@ -153,3 +153,26 @@ export async function adminSaveRequestItems(formData: FormData) {
   revalidatePath(`/admin/software-quotes/${id}`);
   revalidatePath("/admin/software-quotes");
 }
+
+/** Record a Microsoft Customer Agreement acceptance confirmed by phone or email. */
+export async function adminMarkMca(formData: FormData) {
+  const session = await requirePermission("leads", "update");
+  const id = str(formData, "id");
+  const note = str(formData, "note").trim().slice(0, 200);
+  const q = await db.softwareQuote.findUnique({ where: { id }, select: { msTenant: true, contactName: true, email: true } });
+  if (!q) return;
+  const tenant = {
+    ...((q.msTenant ?? {}) as Record<string, unknown>),
+    mcaAcceptedAt: new Date().toISOString(),
+    mcaAcceptedBy: note || `${q.contactName} · ${q.email}`,
+    mcaVia: "admin",
+  };
+  await db.softwareQuote.update({ where: { id }, data: { msTenant: tenant } });
+  await logActivity({
+    action: "UPDATE",
+    entity: "SoftwareQuote",
+    entityId: id,
+    summary: `Microsoft MCA зөвшөөрлийг гараар бүртгэсэн${note ? ` (${note})` : ""}${session?.email ? ` — ${session.email}` : ""}`,
+  });
+  revalidatePath(`/admin/software-quotes/${id}`);
+}

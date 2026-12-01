@@ -59,6 +59,7 @@ export async function POST(req: Request) {
           ${row("Төлбөр", payment.method)}
           ${row("Байгууллага", order.company ?? undefined)}
           ${row("ТТД", details.regNumber ?? undefined)}
+          ${row("Microsoft MCA", details.mca ? `Зөвшөөрсөн ${details.mca.acceptedAt.slice(0, 16).replace("T", " ")} · ${details.mca.acceptedBy}` : undefined)}
           ${row("Холбоо барих", `${order.customerName} · ${order.customerPhone} · ${order.customerEmail}`)}
         </table>`,
     });

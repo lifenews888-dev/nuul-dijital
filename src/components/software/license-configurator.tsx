@@ -11,6 +11,7 @@ import type { LicenseOffer } from "@/lib/licensing/catalog";
 import { formatMnt, termLabel } from "@/lib/licensing/price";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { microsoftTerms } from "@/lib/licensing/microsoft-terms";
 
 /**
  * Pick a SKU, set the seat count, see the price — then buy it now or take a
@@ -176,6 +177,7 @@ export function LicenseConfigurator({ offers, vendorName }: { offers: LicenseOff
         seats={clamped}
         termMonths={offer.termMonths}
         totalMnt={total ?? 0}
+        microsoftTerms={microsoftTerms([{ vendorSlug: offer.vendorSlug, termMonths: offer.termMonths }])}
         onClose={() => setCheckoutOpen(false)}
       />
     </div>

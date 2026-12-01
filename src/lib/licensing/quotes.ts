@@ -7,6 +7,7 @@ import { getCompanyProfile } from "@/lib/company-profile";
 import { clampSeats, resolveOfferFresh } from "@/lib/licensing/catalog";
 import { formatMnt, termLabel } from "@/lib/licensing/price";
 import { getAutomationSettings } from "@/lib/licensing/automation";
+import { microsoftTerms } from "@/lib/licensing/microsoft-terms";
 
 /**
  * Instant licence quotations.
@@ -147,6 +148,14 @@ export async function createInstantQuote(input: InstantQuoteInput): Promise<Soft
  * copy of the numbers to the team. Used by instant quotes and by quotes priced
  * from a distributor's reply alike.
  */
+function msTermsHtml(items: QuotedItem[]): string {
+  const terms = microsoftTerms(items);
+  if (!terms.length) return "";
+  return `<div style="background:#f3f4f6;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13px;color:#333"><strong>Microsoft-ын нөхцөл</strong><ul style="margin:6px 0 0;padding-left:18px">${terms
+    .map((t) => `<li>${escapeHtml(t)}</li>`)
+    .join("")}</ul></div>`;
+}
+
 export async function sendQuotationEmails(
   quote: SoftwareQuote,
   items: QuotedItem[],
@@ -178,6 +187,7 @@ export async function sendQuotationEmails(
           <tr><td colspan="3" style="padding:8px 12px;font-weight:700">Нийт</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
         </table>
         <p>Хүчинтэй хугацаа: <strong>${validUntil.toISOString().slice(0, 10)}</strong> хүртэл.</p>
+        ${msTermsHtml(items)}
         <p><a href="${link}" style="display:inline-block;background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Үнийн санал нээх / PDF хадгалах</a></p>
         <p style="color:#666;font-size:13px">Энэ холбоосоор онлайнаар төлөх, эсвэл нэхэмжлэхээр шилжүүлэх боломжтой. Асуулт байвал энэ имэйлд хариулах эсвэл ${siteConfig.phone} дугаарт залгаарай.</p>
       </div>`,

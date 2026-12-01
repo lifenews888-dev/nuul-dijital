@@ -16,6 +16,7 @@ import type { BankSettings } from "@/lib/domains/bank-settings";
 import { track } from "@/lib/analytics";
 import { formatMnt, termLabel } from "@/lib/licensing/price";
 import { cn } from "@/lib/utils";
+import { MCA_URL } from "@/lib/licensing/microsoft-terms";
 
 type Props = {
   open: boolean;
@@ -27,6 +28,8 @@ type Props = {
   totalMnt: number;
   /** Pay a quotation as quoted instead of a catalogue SKU. */
   quoteToken?: string;
+  /** Microsoft terms to show; when set, the MCA box must be ticked. */
+  microsoftTerms?: string[];
   onClose: () => void;
 };
 
@@ -65,7 +68,8 @@ const STEPS = [
  * transfer) with the fields a licence purchase needs: company and its ТТД for
  * the VAT receipt, instead of a domain.
  */
-export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths, totalMnt, quoteToken, onClose }: Props) {
+export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths, totalMnt, quoteToken, microsoftTerms, onClose }: Props) {
+  const needsMca = Boolean(microsoftTerms?.length);
   const titleId = useId();
   const { state: session, user, reload } = useCheckoutSession(open);
 
@@ -75,6 +79,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
   const [regNumber, setRegNumber] = useState("");
   const [method, setMethod] = useState<"QPAY" | "BANK_TRANSFER">("QPAY");
   const [terms, setTerms] = useState(false);
+  const [mca, setMca] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -96,6 +101,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
       setSubmitError(null);
       setErrors({});
       setTerms(false);
+      setMca(false);
     }
   }, [open]);
 
@@ -150,6 +156,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
     if (name.trim().length < 2) next.name = "Нэрээ оруулна уу";
     if (phone.replace(/[\s-]/g, "").length < 8) next.phone = "Утасны дугаар буруу байна";
     if (!terms) next.terms = "Нөхцөлийг зөвшөөрнө үү";
+    if (needsMca && !mca) next.mca = "Microsoft Customer Agreement-ыг зөвшөөрнө үү";
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -167,6 +174,7 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
           regNumber: regNumber.trim() || undefined,
           paymentMethod: method,
           acceptTerms: true,
+          ...(needsMca ? { acceptMca: true } : {}),
         }),
       });
       const data = await res.json();
@@ -331,6 +339,26 @@ export function LicenseCheckoutSheet({ open, sku, productName, seats, termMonths
                     </span>
                   </label>
                   {errors.terms && <p className="text-xs text-red-400">{errors.terms}</p>}
+                  {needsMca && (
+                    <div className="space-y-2 rounded-2xl border border-border bg-muted/40 p-3">
+                      <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+                        {microsoftTerms!.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                      <label className="flex items-start gap-3 text-sm">
+                        <input type="checkbox" checked={mca} onChange={(e) => setMca(e.target.checked)} className="mt-1" />
+                        <span>
+                          Манай байгууллага{" "}
+                          <a href={MCA_URL} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                            Microsoft Customer Agreement
+                          </a>
+                          -ыг зөвшөөрч, дээрх нөхцөлийг ойлгосон
+                        </span>
+                      </label>
+                      {errors.mca && <p className="text-xs text-red-400">{errors.mca}</p>}
+                    </div>
+                  )}
                   {submitError && (
                     <p className="text-sm text-red-400" role="alert">
                       {submitError}

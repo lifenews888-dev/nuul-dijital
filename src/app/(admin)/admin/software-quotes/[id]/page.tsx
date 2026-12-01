@@ -21,7 +21,7 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, adminSendClarify, adminSaveRequestItems, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
 import {
   assessRequest,
@@ -259,7 +259,29 @@ export default async function SoftwareQuoteDetailPage({
               <span>Домэйн: <span className="text-foreground">{msTenant?.domain || "—"}</span></span>
               <span>Tenant ID: <span className="text-foreground">{msTenant?.tenantId || "—"}</span></span>
               <span>Global admin: <span className="text-foreground">{msTenant?.adminEmail || "—"}</span></span>
+              <span className="sm:col-span-2">
+                MCA (Microsoft Customer Agreement):{" "}
+                {msTenant?.mcaAcceptedAt ? (
+                  <span className="text-success">
+                    ✓ зөвшөөрсөн {formatDate(new Date(msTenant.mcaAcceptedAt))} · {msTenant.mcaAcceptedBy}
+                    {msTenant.mcaVia === "admin" ? " (гараар бүртгэсэн)" : " (төлбөр хийхдээ)"}
+                  </span>
+                ) : (
+                  <span className="text-warning">зөвшөөрөөгүй</span>
+                )}
+              </span>
             </div>
+            {!msTenant?.mcaAcceptedAt && (
+              <form action={adminMarkMca} className="mt-2 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={q.id} />
+                <input
+                  name="note"
+                  placeholder="Хэн, яаж зөвшөөрсөн (жишээ: Хулан, утсаар 12/02)"
+                  className="h-8 min-w-[260px] flex-1 rounded-md border border-border bg-background px-2 text-xs"
+                />
+                <Button type="submit" variant="outline" size="sm">MCA зөвшөөрснийг бүртгэх</Button>
+              </form>
+            )}
             {msTenantGaps(msTenant).length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-warning">
                 {msTenantGaps(msTenant).map((g) => <li key={g}>{g}</li>)}
@@ -268,7 +290,7 @@ export default async function SoftwareQuoteDetailPage({
             <ol className="mt-3 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
               <li>MCD → Settings → Importing a Microsoft Profile: харилцагчийн Tenant ID-г оруулж «Send Email».</li>
               <li>Ирсэн урилгын холбоосыг харилцагчийн global admin portal.office.com-д нэвтэрч баталгаажуулна.</li>
-              <li>Статус «Import Completed» болтол (~1 цаг) хүлээгээд MCA-г харилцагчийн нэрээр батална.</li>
+              <li>Статус «Import Completed» болтол (~1 цаг) хүлээгээд MCA-г харилцагчийн нэрээр батална (дээрх «MCA» мөр ✓ байх ёстой).</li>
               <li>Catalog → бүтээгдэхүүн → Create: Payer = Нүүл Дижитал, Customer = энэ байгууллага{q.orgType === "EDUCATION" ? ", Academic шинж тэмдэг тавьж support-оор батлуулна" : ""}.</li>
               <li>Tenant байхгүй бол бид шинээр үүсгэж, домэйныг холбоод дээрх алхмыг хийнэ.</li>
             </ol>
