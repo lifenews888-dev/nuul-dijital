@@ -4,7 +4,7 @@ import { idFromDistributorToken } from "@/lib/licensing/clarify";
 import { rfqReference } from "@/lib/licensing/rfq";
 import { readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorReply } from "@/components/software/distributor-reply";
-import { guideFor, orgTypeLabel, rfqItems, type RequestedItem } from "@/data/license-guide";
+import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -22,13 +22,24 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
   if (!q) notFound();
 
   const all = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
-  const items = rfqItems(all);
+  // Everything the buyer asked for: a Microsoft/Kaspersky line reaches MONT
+  // only when the admin chose to ask (portal price missing, volume discount).
+  const items = all;
   const thread = readThread(q);
   const closed = ["QUOTED", "WON", "LOST"].includes(q.stage ?? "");
   const months = (m?: string) => (m?.includes("3 жил") ? 36 : m?.includes("2 жил") ? 24 : m?.includes("Сар") ? 1 : 12);
   const initial = items.length
     ? items.map((r) => ({
-        name: [guideFor(r.vendor)?.name ?? r.vendorName, r.edition || r.product].filter(Boolean).join(" ").slice(0, 200),
+        name: [
+          (r.edition || r.product || "").toLowerCase().startsWith((guideFor(r.vendor)?.name ?? r.vendorName ?? "").toLowerCase())
+            ? ""
+            : guideFor(r.vendor)?.name ?? r.vendorName,
+          r.edition || r.product,
+          r.model?.includes("Байнгын") ? "(байнгын лиценз)" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .slice(0, 200),
         seats: r.qty ?? 1,
         termMonths: months(r.model),
         cost: "" as const,
