@@ -1,3 +1,4 @@
+import { cronAllowed } from "../../../../lib/cron-auth";
 import { dispatchSocial } from "../../../../lib/social-dispatch";
 
 /**
@@ -7,16 +8,19 @@ import { dispatchSocial } from "../../../../lib/social-dispatch";
  * 401 буцаавал «энд ямар нэг зүйл бий» гэдгийг хэлнэ; 404 нь юу ч
  * хэлэхгүй.
  *
- * Vercel Cron нь `Authorization: Bearer <CRON_SECRET>` илгээдэг.
+ * ХОЁР нууц үгийг хүлээн авна (`lib/cron-auth.ts`): Vercel Cron нь
+ * `CRON_SECRET`-ийг автоматаар явуулдаг бол `SOCIAL_DISPATCH_SECRET`
+ * нь гараар дуудах, оношлоход үлдэнэ. Эхэндээ зөвхөн хоёр дахийг нь
+ * шалгадаг байсан тул cron бүр 404 аваад дараалал цэвэрлэгдэхгүй байв.
  */
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request): Promise<Response> {
-  const secret = process.env.SOCIAL_DISPATCH_SECRET?.trim();
-  if (!secret) return new Response("Not found", { status: 404 });
-
-  const auth = request.headers.get("authorization") ?? "";
-  if (auth !== `Bearer ${secret}`) return new Response("Not found", { status: 404 });
+  const allowed = cronAllowed(request.headers.get("authorization"), [
+    process.env.CRON_SECRET,
+    process.env.SOCIAL_DISPATCH_SECRET,
+  ]);
+  if (!allowed) return new Response("Not found", { status: 404 });
 
   const report = await dispatchSocial();
   return Response.json(report);
