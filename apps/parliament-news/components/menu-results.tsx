@@ -11,6 +11,7 @@ import {
   type MenuPost,
   type TimeKey,
 } from "../lib/menu-filter";
+import { foldChips } from "../lib/chip-fold";
 import { mnNumericDate } from "../lib/format";
 import { BILL_STAGES } from "../lib/bill-stages";
 import { plainCoverUrl } from "../lib/cover-input";
@@ -37,8 +38,17 @@ export function MenuResults({
   const [chip, setChip] = useState<ChipKey>("all");
   const [time, setTime] = useState<TimeKey>("all");
   const [q, setQ] = useState("");
+  /*
+   * Чипийн эгнээ нь ангилал нэмэгдэх тусам хоёр, гурван мөр болж, уншигч
+   * мэдээндээ хүрэхийн тулд гүйлгэх болно. Анхдагчаар хураалттай.
+   */
+  const [allChips, setAllChips] = useState(false);
 
   const chips = useMemo(() => menuChips(posts, order), [posts, order]);
+  const fold = useMemo(
+    () => foldChips(chips, chip, allChips),
+    [chips, chip, allChips],
+  );
   const list = useMemo(
     () => filterMenuPosts(posts, { chip, time, q }).slice().reverse(),
     [posts, chip, time, q],
@@ -67,7 +77,7 @@ export function MenuResults({
       </form>
 
       <div className="chips" id="chips">
-        {chips.map((c) => (
+        {fold.shown.map((c) => (
           <button
             key={c.key}
             type="button"
@@ -82,6 +92,22 @@ export function MenuResults({
             <small>{c.count} мэдээ</small>
           </button>
         ))}
+
+        {/*
+          Нугалах товч нь чип ШИГ харагдана, гэхдээ шүүлт БИШ: `aria-expanded`
+          нь дэлгэх/хураах гэдгийг дэлгэц уншигчид хэлнэ, `aria-pressed`
+          бол сонголтын төлөв илэрхийлнэ — энд тэр утга нь худал болно.
+        */}
+        {fold.hidden > 0 || allChips ? (
+          <button
+            type="button"
+            className="chip chip-more"
+            aria-expanded={allChips}
+            onClick={() => setAllChips(!allChips)}
+          >
+            <b>{allChips ? "Хураах" : `+${fold.hidden}`}</b>
+          </button>
+        ) : null}
       </div>
 
       <div className="tflt" id="tflt" role="group" aria-label="Хугацаагаар шүүх">
