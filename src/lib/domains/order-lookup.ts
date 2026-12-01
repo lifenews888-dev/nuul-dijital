@@ -9,7 +9,9 @@ export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 type TokenPayload = {
   email: string;
   exp: number;
-  type: "magic" | "session" | "password-reset";
+  type: "magic" | "session" | "password-reset" | "admin-reset";
+  /** Admin reset only: fingerprint of the password the token may replace. */
+  v?: string;
 };
 
 function getSecret(): string {
@@ -137,4 +139,25 @@ export function readOrderLookupEmail(req: Request): string | null {
   const token = parseCookie(req, ORDER_LOOKUP_COOKIE);
   if (!token) return null;
   return verifySessionToken(token);
+}
+/**
+ * Admin password-reset token. `version` fingerprints the password currently
+ * in force, so a link stops working as soon as it (or any other reset) is used.
+ */
+export function createAdminResetToken(email: string, version: string): string {
+  const payload: TokenPayload = {
+    email: normalizeLookupEmail(email),
+    exp: Date.now() + PASSWORD_RESET_TTL_MS,
+    type: "admin-reset",
+    v: version,
+  };
+  return encodeToken(JSON.stringify(payload));
+}
+
+export function verifyAdminResetToken(token: string): { email: string; version: string } | null {
+  const raw = decodeToken(token);
+  if (!raw) return null;
+  const data = parsePayload(raw);
+  if (!data || data.type !== "admin-reset" || typeof data.v !== "string") return null;
+  return { email: data.email, version: data.v };
 }
