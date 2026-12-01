@@ -101,9 +101,9 @@
       "explore": "Explore AI solutions",
       "assistant": "Nuul AI Assistant",
       "online": "Online",
-      "demoUser1": "Can you check my order status?",
-      "demoBot": "Your order #4821 is out for delivery. It will arrive tomorrow at 2:00 PM 🚚",
-      "demoUser2": "Thank you!"
+      "demoUser1": "How fast can I get 100 business cards?",
+      "demoBot": "Standard orders are ready in 1–2 working days. Would you like to upload your design or pick a template?",
+      "demoUser2": "Let me pick a template"
     },
     "estimate": {
       "label": "⚡ Instant AI estimate",
@@ -135,7 +135,7 @@
       "missionP2": "We don't just build websites and apps. We solve real business problems with smart technology and create measurable growth.",
       "valuesTitle": "Our values",
       "teamTitle": "Our <accent>team</accent>",
-      "teamDesc": "A skilled team of designers, engineers and strategists stands behind your project."
+      "teamDesc": "The founder leads every project personally and builds fast with AI-assisted tooling."
     },
     "services": {
       "label": "Services",

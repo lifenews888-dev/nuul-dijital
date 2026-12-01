@@ -56,6 +56,12 @@ export default async function CareersPage({
       <section className="container-wide py-12 pb-24">
         <h2 className="text-2xl font-bold">{t("pages.careers.openRoles")}</h2>
         <div className="mt-6 flex flex-col gap-4">
+          {jobs.length === 0 && (
+            <p className="rounded-2xl border border-white/10 bg-card p-6 text-muted-foreground">
+              Одоогоор нээлттэй ажлын байр алга. Хамтран ажиллах сонирхолтой бол{" "}
+              <a href="mailto:hello@nuul.digital" className="text-accent hover:underline">hello@nuul.digital</a> хаягаар танилцуулгаа илгээгээрэй.
+            </p>
+          )}
           {jobs.map((job) => (
             <Reveal key={job.slug}>
               <Link
