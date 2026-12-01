@@ -10,6 +10,13 @@ import { formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "RFQ — Нүүл Дижитал", robots: { index: false, follow: false } };
 
+/** "Microsoft 365 Business Premium", not "Microsoft Microsoft 365 Business Premium". */
+function lineName(r: RequestedItem): string {
+  const vendor = guideFor(r.vendor)?.name ?? r.vendorName ?? "";
+  const product = r.edition || r.product || "";
+  return product.toLowerCase().startsWith(vendor.toLowerCase()) ? product : [vendor, product].filter(Boolean).join(" ");
+}
+
 const WHO = { distributor: "MONT", customer: "Эцсийн хэрэглэгч", nuul: "Нүүл Дижитал" } as const;
 
 /** Distributor's reply page — reached only through the signed link in the RFQ email. */
@@ -67,7 +74,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
               <tbody className="divide-y divide-white/5">
                 {items.map((r, n) => (
                   <tr key={n}>
-                    <td className="py-2 pr-3 font-medium">{[guideFor(r.vendor)?.name ?? r.vendorName, r.edition || r.product].filter(Boolean).join(" ")}{r.note ? <div className="text-xs text-muted-foreground">{r.note}</div> : null}</td>
+                    <td className="py-2 pr-3 font-medium">{lineName(r)}{r.note ? <div className="text-xs text-muted-foreground">{r.note}</div> : null}</td>
                     <td className="py-2 pr-3">{r.model}</td>
                     <td className="py-2 pr-3 text-right">{r.qty}</td>
                     <td className="py-2">{r.purchase === "RENEWAL" ? "Сунгалт" : "Шинэ"}</td>

@@ -11,7 +11,7 @@ import { applyProfitFloor, priceProduct } from "@/lib/licensing/price";
 import { checkAgainstList, listCheckMessage, type ListCheck } from "@/data/list-prices";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
 import { distributorUrl } from "@/lib/licensing/clarify";
-import { guideFor, orgTypeLabel, rfqItems, type RequestedItem } from "@/data/license-guide";
+import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
 
 /**
  * Distributor price requests — for everything the catalogue cannot price on
@@ -57,29 +57,10 @@ export async function sendDistributorRfq(
     value ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${label}</td><td style="padding:4px 0">${e(String(value))}</td></tr>` : "";
 
   const allItems = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
-  // Microsoft and Kaspersky are priced from the MONT portal: a line whose
-  // portal price is already loaded as a SKU stays out of the automatic
-  // request. A line with no SKU yet still goes to MONT, otherwise nobody
-  // would price it. When the admin presses the button, everything goes.
-  let items = allItems;
-  if (opts.by !== "admin") {
-    const portal = allItems.filter((i) => !rfqItems([i]).length);
-    const skus = portal.length
-      ? await db.softwareProduct
-          .findMany({ where: { active: true, vendorSlug: { in: [...new Set(portal.map((l) => l.vendor))] } } })
-          .catch(() => [])
-      : [];
-    items = allItems.filter((i) => rfqItems([i]).length || !skus.some((p) => skuMatchesItem(p, i)));
-  }
-  if (allItems.length && !items.length) {
-    await logActivity({
-      action: "UPDATE",
-      entity: "SoftwareQuote",
-      entityId: q.id,
-      summary: "Бүх мөр MONT порталын үнэтэй (Microsoft/Kaspersky) — RFQ илгээгээгүй, SKU үнээр санал гаргана",
-    });
-    return { sent: false, reason: "portal" };
-  }
+  // Every requested line goes to MONT, Microsoft and Kaspersky included:
+  // nothing prices a request from a portal SKU automatically, so leaving a
+  // line out of the request left it unpriced forever.
+  const items = allItems;
   const td = "padding:6px 10px;border:1px solid #ddd;vertical-align:top";
   const itemsTable = items.length
     ? `<table style="font-size:14px;border-collapse:collapse;margin:12px 0;width:100%">
@@ -147,14 +128,6 @@ export async function sendDistributorRfq(
     summary: `${opts.by === "admin" ? "Гараар" : "Автоматаар"} дистрибьютороос үнэ асуусан (${ref}) → ${auto.distributorEmails.join(", ")}`,
   });
   return { sent: true };
-}
-
-/** Same rule the admin page uses to show portal SKU matches. */
-export function skuMatchesItem(p: { name: string; edition: string | null; vendorSlug: string }, r: RequestedItem): boolean {
-  if (p.vendorSlug !== r.vendor) return false;
-  const full = `${p.name} ${p.edition ?? ""}`.toLowerCase().trim();
-  const want = (r.edition || r.product || "").toLowerCase().trim();
-  return Boolean(want) && (full.includes(want) || want.includes(full));
 }
 
 export type DistributorLine = {

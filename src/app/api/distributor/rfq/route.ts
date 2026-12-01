@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { guardMutation } from "@/lib/security";
 import { idFromDistributorToken } from "@/lib/licensing/clarify";
 import { distributorAsks, distributorPrices } from "@/lib/licensing/rfq-thread";
-import { rfqItems, type RequestedItem } from "@/data/license-guide";
+import type { RequestedItem } from "@/data/license-guide";
 
 const body = z.discriminatedUnion("action", [
   z.object({
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
       await distributorAsks(id, d.question.trim());
       return NextResponse.json({ ok: true });
     }
-    const items = Array.isArray(q.requestedItems) ? rfqItems(q.requestedItems as unknown as RequestedItem[]) : [];
+    const items = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
     const vendorSlug = items[0]?.vendor || q.vendor?.split(",")[0]?.trim().toLowerCase() || undefined;
     const r = await distributorPrices(id, d.lines.map((l) => ({ ...l, marginPct: null })), d.note, vendorSlug);
     return NextResponse.json({ ok: true, quoted: r.quoted });

@@ -223,9 +223,9 @@ export default async function SoftwareQuoteDetailPage({
         <p className="mt-2 text-sm text-muted-foreground">Байгууллагын төрөл: {orgTypeLabel(q.orgType) || "—"}</p>
         {portalLines.length > 0 && (
           <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm">
-            <div className="font-medium">MONT порталын үнэтэй мөр ({portalLines.length}) — RFQ явахгүй</div>
+            <div className="font-medium">MONT порталд үнэ нь харагддаг мөр ({portalLines.length})</div>
             <p className="mt-1 text-muted-foreground">
-              Microsoft, Kaspersky-ийн үнийг portal.monttech.mn → Catalog-оос харж, «Лицензийн үнэ (SKU)»-д оруулсан бол автоматаар үнэлэгдэнэ. Үгүй бол доорх «Дистрибьюторын үнэ» формд порталын өртгийг оруулна.
+              Эдгээр мөр бусдын адил MONT руу үнийн хүсэлтээр явна. Хүлээхгүйгээр хурдан санал гаргах бол portal.monttech.mn → Catalog-оос өртгийг харж доорх «Дистрибьюторын үнэ» формд оруулна.
             </p>
             <ul className="mt-2 space-y-1">
               {portalLines.map((r, n) => {
