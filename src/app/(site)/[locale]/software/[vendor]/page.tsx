@@ -16,6 +16,7 @@ import { LicenseConfigurator } from "@/components/software/license-configurator"
 import { TrustStrip } from "@/components/software/trust-strip";
 import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/lib/site";
+import { montPagesForVendor } from "@/data/mont-catalog";
 
 export async function generateStaticParams() {
   const { vendors } = await getSoftwareCatalogue();
@@ -52,6 +53,9 @@ export default async function SoftwareVendorPage({
   const categories = categoriesForVendor(catalogue.categories, v.slug);
   const offers = await getVendorOffers(v.slug);
   const priced = offers.filter((o) => o.unitMnt != null);
+  // Product lines from the distributor's portfolio: what each line does and
+  // which sectors it suits. Internal quoting notes stay in the admin guide.
+  const lines = montPagesForVendor(v.slug);
 
   return (
     <>
@@ -120,17 +124,60 @@ export default async function SoftwareVendorPage({
               className="mb-12 flex flex-col gap-5"
             />
 
-            <h2 className="text-2xl font-bold tracking-tight">Бүтээгдэхүүн</h2>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {v.products.map((p, i) => (
-                <Reveal key={p} delay={(i % 4) * 0.04}>
-                  <li className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-card px-4 py-3">
-                    <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-                    <span className="text-sm text-muted-foreground">{p}</span>
-                  </li>
-                </Reveal>
-              ))}
-            </ul>
+            {lines.length > 0 ? (
+              <>
+                <h2 className="text-2xl font-bold tracking-tight">Бүтээгдэхүүний шугам</h2>
+                <div className="mt-6 flex flex-col gap-10">
+                  {lines.map((group) => (
+                    <div key={group.title}>
+                      <h3 className="text-lg font-semibold">{group.title}</h3>
+                      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                        {group.intro}
+                      </p>
+                      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {group.lines.map((line, i) => (
+                          <Reveal key={line.name} delay={(i % 4) * 0.04}>
+                            <li className="h-full rounded-2xl border border-white/10 bg-card px-4 py-3.5">
+                              <div className="flex items-start gap-2.5">
+                                <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+                                <div>
+                                  <div className="text-sm font-semibold text-foreground">
+                                    {line.name}
+                                  </div>
+                                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                                    {line.desc}
+                                  </p>
+                                  {line.sectors && (
+                                    <p className="mt-2 text-xs text-muted-foreground/80">
+                                      <span className="font-medium text-foreground/70">Тохирох салбар:</span>{" "}
+                                      {line.sectors}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </li>
+                          </Reveal>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="text-2xl font-bold tracking-tight">Бүтээгдэхүүн</h2>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {v.products.map((p, i) => (
+                    <Reveal key={p} delay={(i % 4) * 0.04}>
+                      <li className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-card px-4 py-3">
+                        <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+                        <span className="text-sm text-muted-foreground">{p}</span>
+                      </li>
+                    </Reveal>
+                  ))}
+                </ul>
+              </>
+            )}
 
             {v.editions && (
               <>

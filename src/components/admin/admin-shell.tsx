@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
+  BookOpen,
   LayoutDashboard,
   Mail,
   Calculator,
@@ -72,7 +73,8 @@ const GROUPS: NavGroup[] = [
       { href: "/admin/contacts", label: "Холбоо барих зурвас", icon: Mail, section: "leads", badge: "contacts" },
       { href: "/admin/meetings", label: "Уулзалт", icon: CalendarCheck, section: "leads", badge: "meetings" },
       { href: "/admin/chats", label: "AI чатын яриа", icon: Bot, section: "leads" },
-      { href: "/admin/licensing", label: "Лицензийн автоматжуулалт", icon: Gauge, section: "leads" },
+      { href: "/admin/licensing", label: "Лицензийн автоматжуулалт", icon: Gauge, section: "leads", exact: true },
+      { href: "/admin/licensing/guide", label: "Борлуулалтын гарын авлага", icon: BookOpen, section: "leads" },
     ],
   },
   {
