@@ -51,7 +51,7 @@ export default async function McdGuidePage() {
         </ul>
       </section>
 
-      <nav className="mb-8 rounded-2xl border border-white/10 bg-card p-5">
+      <nav className="mb-8 admin-card p-5">
         <div className="text-xs font-medium text-muted-foreground">Агуулга</div>
         <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
           {MCD_BLOCKS.map((b, i) => (
@@ -66,7 +66,7 @@ export default async function McdGuidePage() {
 
       <div className="flex flex-col gap-6">
         {MCD_BLOCKS.map((b, i) => (
-          <section key={b.id} id={b.id} className="scroll-mt-20 rounded-2xl border border-white/10 bg-card p-5">
+          <section key={b.id} id={b.id} className="scroll-mt-20 admin-card p-5">
             <h2 className="text-lg font-semibold">
               {i + 1}. {b.title}
             </h2>

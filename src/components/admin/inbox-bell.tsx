@@ -234,7 +234,7 @@ export function InboxBell({ inbox, className }: { inbox: AdminInbox; className?:
           <div
             role="dialog"
             aria-label="Ирсэн хүсэлт"
-            className="fixed inset-x-3 top-14 z-[61] max-h-[75vh] overflow-hidden rounded-2xl border border-white/10 bg-card shadow-2xl sm:left-auto sm:right-4 sm:w-[400px] lg:left-[268px] lg:right-auto lg:top-3"
+            className="fixed inset-x-3 top-14 z-[61] max-h-[75vh] overflow-hidden admin-card shadow-2xl sm:left-auto sm:right-4 sm:w-[400px] lg:left-[268px] lg:right-auto lg:top-3"
           >
             <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
               <div className="font-semibold">

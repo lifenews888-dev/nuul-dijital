@@ -95,7 +95,7 @@ export default async function AdminDomainOrderDetailPage({
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-card p-6">
+          <div className="admin-card p-6">
             <h2 className="mb-4 text-lg font-semibold">Хэрэглэгч</h2>
             <div className="flex flex-col gap-4">
               <Field label="Нэр">{order.customerName}</Field>
@@ -109,7 +109,7 @@ export default async function AdminDomainOrderDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-card p-6">
+          <div className="admin-card p-6">
             <h2 className="mb-4 text-lg font-semibold">Бүртгэгч</h2>
             <div className="flex flex-col gap-4">
               <Field label="Төрөл">
@@ -133,7 +133,7 @@ export default async function AdminDomainOrderDetailPage({
           </div>
 
           {order.payment && (
-            <div className="rounded-2xl border border-white/10 bg-card p-6">
+            <div className="admin-card p-6">
               <h2 className="mb-4 text-lg font-semibold">Төлбөр</h2>
               <div className="flex flex-col gap-4">
                 <Field label="Арга">{order.payment.method}</Field>
@@ -177,7 +177,7 @@ export default async function AdminDomainOrderDetailPage({
           />
 
           {(order.fulfilledAt || order.fulfilledBy) && (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6 text-sm text-muted-foreground">
+            <div className="mt-6 admin-card p-6 text-sm text-muted-foreground">
               {order.fulfilledAt && <p>Дууссан: {formatDate(order.fulfilledAt)}</p>}
               {order.fulfilledBy && (
                 <p>
@@ -188,7 +188,7 @@ export default async function AdminDomainOrderDetailPage({
           )}
 
           {(order.lead || order.journey) && (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6 text-sm">
+            <div className="mt-6 admin-card p-6 text-sm">
               <h2 className="mb-2 font-semibold">Холбоос</h2>
               {order.lead && (
                 <p>

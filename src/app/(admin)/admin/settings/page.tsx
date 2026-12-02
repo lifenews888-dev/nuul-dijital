@@ -11,12 +11,14 @@ import { NotifySettingsForm } from "@/components/admin/notify-settings";
 import { db } from "@/lib/db";
 import { NOTIFY_EMAILS_KEY, defaultAdminRecipients, parseEmailList } from "@/lib/notify-recipients";
 import { digestEnabled } from "@/lib/admin-digest";
+import { readBrandSettingsForAdmin } from "@/lib/brand-settings";
+import { BrandSettingsForm } from "@/components/admin/brand-settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
   await requireUser();
-  const [logoUrl, vercel, bank, company, notifyRow, digestOn] = await Promise.all([
+  const [logoUrl, vercel, bank, company, notifyRow, digestOn, brand] = await Promise.all([
     getLogoUrl(),
     getVercelConfig(),
     getBankSettings(),
@@ -25,6 +27,7 @@ export default async function AdminSettingsPage() {
       ? db.siteSetting.findUnique({ where: { key: NOTIFY_EMAILS_KEY } }).catch(() => null)
       : Promise.resolve(null),
     digestEnabled(),
+    readBrandSettingsForAdmin(),
   ]);
   return (
     <div className="space-y-8">
@@ -32,6 +35,7 @@ export default async function AdminSettingsPage() {
       <NotifySettingsForm saved={parseEmailList(notifyRow?.value)} fallback={defaultAdminRecipients()} digestOn={digestOn} />
       <LogoSettings current={logoUrl} />
       <CompanyProfileForm initial={company} />
+      <BrandSettingsForm social={brand.social} platforms={brand.platforms} />
       <BankSettingsForm initial={bank} />
       <VercelSettings configured={Boolean(vercel.token)} teamId={vercel.teamId} />
     </div>

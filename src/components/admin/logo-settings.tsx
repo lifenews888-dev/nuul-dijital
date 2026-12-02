@@ -66,7 +66,7 @@ export function LogoSettings({ current }: { current: string | null }) {
   const busy = state === "uploading" || state === "saving";
 
   return (
-    <div className="max-w-xl rounded-2xl border border-white/10 bg-card p-6">
+    <div className="max-w-xl admin-card p-6">
       <h2 className="text-lg font-semibold">Сайтын лого</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Лого зураг байршуулах эсвэл URL оруулна уу. Сайт даяар (нав, footer) автоматаар солигдоно.

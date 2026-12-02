@@ -44,7 +44,7 @@ export function InstantEstimate({ services, rates = DEFAULT_RATES }: { services:
     set(arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item]);
 
   return (
-    <section className="relative overflow-hidden py-24 lg:py-32">
+    <section id="estimate" className="relative scroll-mt-24 overflow-hidden py-24 lg:py-32">
       <div className="absolute left-1/2 top-1/3 -z-10 h-[500px] w-[700px] -translate-x-1/2 glow-accent opacity-50" />
       <div className="container-wide">
         <SectionHeading

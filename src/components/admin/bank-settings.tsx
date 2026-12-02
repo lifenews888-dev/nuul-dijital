@@ -34,7 +34,7 @@ export function BankSettingsForm({ initial }: { initial: BankSettings }) {
     setForm((f) => ({ ...f, [key]: value }));
 
   return (
-    <form onSubmit={onSubmit} className="max-w-xl rounded-2xl border border-white/10 bg-card p-6">
+    <form onSubmit={onSubmit} className="max-w-xl admin-card p-6">
       <div className="flex items-center gap-3">
         <div className="flex size-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
           <Building2 className="size-5" />

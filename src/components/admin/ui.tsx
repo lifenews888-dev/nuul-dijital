@@ -26,15 +26,18 @@ export function AdminHeader({
   newLabel?: string;
 }) {
   return (
-    <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/[0.06] pb-6 sm:flex-row sm:items-end">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
+          <span className="size-1.5 rounded-full bg-accent-cyan" /> nuul admin
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {newHref && (
         <Link
           href={newHref}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-cyan px-5 text-sm font-semibold text-white shadow-lg shadow-accent/20 transition-opacity hover:opacity-90"
         >
           <Plus className="size-4" /> {newLabel}
         </Link>
@@ -45,7 +48,7 @@ export function AdminHeader({
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-white/10 p-12 text-center text-muted-foreground">
+    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] p-12 text-center text-muted-foreground">
       {message}
       {!process.env.DATABASE_URL && (
         <p className="mt-2 text-xs">
@@ -58,11 +61,11 @@ export function EmptyState({ message }: { message: string }) {
 
 export function TableShell({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10">
+    <div className="admin-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 bg-white/[0.02] text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-white/[0.07] bg-white/[0.03] text-left font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
               {head.map((h) => (
                 <th key={h} className="px-4 py-3 font-medium">
                   {h}

@@ -27,7 +27,7 @@ export default async function AdminMediaPage() {
         {/* Upload + register */}
         <div className="flex flex-col gap-4">
           <MediaUploader />
-          <form action={registerMedia} className="rounded-2xl border border-white/10 bg-card p-5">
+          <form action={registerMedia} className="admin-card p-5">
             <h3 className="font-semibold">URL-аар бүртгэх</h3>
             <p className="mt-1 text-sm text-muted-foreground">Гадаад зураг/файлын холбоосыг нэмэх.</p>
             <div className="mt-4 flex flex-col gap-3">
@@ -53,7 +53,7 @@ export default async function AdminMediaPage() {
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {assets.map((a) => (
-                <div key={a.id} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card">
+                <div key={a.id} className="group relative overflow-hidden admin-card">
                   <div className="relative flex aspect-square items-center justify-center bg-white/[0.02]">
                     {a.type === "IMAGE" ? (
                       <Image src={a.url} alt={a.alt ?? a.filename} fill sizes="200px" className="object-cover" />

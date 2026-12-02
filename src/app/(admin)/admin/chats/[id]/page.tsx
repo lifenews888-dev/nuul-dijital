@@ -41,7 +41,7 @@ export default async function ChatDetailPage({ params }: { params: Promise<{ id:
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-card p-5">
+      <div className="flex flex-col gap-3 admin-card p-5">
         {session.messages.map((m) => (
           <div key={m.id} className={cn("flex gap-3", m.role === "user" ? "flex-row-reverse" : "")}>
             <div

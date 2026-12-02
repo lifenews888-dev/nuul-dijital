@@ -95,7 +95,7 @@ export default async function LicensingControlPage() {
           <Link
             key={s.value}
             href={`/admin/software-quotes?stage=${s.value}`}
-            className="rounded-2xl border border-white/10 bg-card p-4 transition-colors hover:border-white/25"
+            className="admin-card p-4 transition-colors hover:border-white/25"
           >
             <div className="text-2xl font-bold">{counts[s.value]}</div>
             <div className="text-xs text-muted-foreground">{s.label}</div>
@@ -113,7 +113,7 @@ export default async function LicensingControlPage() {
           title="3 хоногт хугацаа нь дуусах үнийн санал"
           items={expiringQuotes.map((q) => ({ id: q.id, title: `${q.company} · ${q.quoteNumber}`, sub: `${q.totalMnt ? formatMnt(q.totalMnt) : ""} · ${formatDate(q.validUntil!)} хүртэл` }))}
         />
-        <div className="rounded-2xl border border-white/10 bg-card p-5">
+        <div className="admin-card p-5">
           <h2 className="font-semibold">Төлөгдсөн, хүлээлгэн өгөөгүй лиценз</h2>
           {paid.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">Байхгүй.</p>
@@ -129,7 +129,7 @@ export default async function LicensingControlPage() {
             </ul>
           )}
         </div>
-        <div className="rounded-2xl border border-white/10 bg-card p-5 lg:col-span-2">
+        <div className="admin-card p-5 lg:col-span-2">
           <h2 className="font-semibold">30 хоногт дуусах лиценз</h2>
           {ending.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">Байхгүй.</p>
@@ -146,7 +146,7 @@ export default async function LicensingControlPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/10 bg-card p-5">
+        <div className="admin-card p-5">
           <h2 className="font-semibold">Валютын ханш</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
             <div>
@@ -177,7 +177,7 @@ export default async function LicensingControlPage() {
           </div>
         </div>
 
-        <form action={saveAutomationSettings} className="space-y-3 rounded-2xl border border-white/10 bg-card p-5">
+        <form action={saveAutomationSettings} className="space-y-3 admin-card p-5">
           <h2 className="font-semibold">Автомат алхмууд</h2>
           <CheckboxField name="ackEmail" label="Хүсэлт ирэхэд харилцагчид баталгаажуулах имэйл" defaultChecked={auto.ackEmail} />
           <CheckboxField name="autoRfq" label="Үнэгүй бүтээгдэхүүнд MONT TECH-ээс автоматаар үнэ асуух" defaultChecked={auto.autoRfq} />
@@ -211,7 +211,7 @@ export default async function LicensingControlPage() {
 
 function AttentionList({ title, items }: { title: string; items: { id: string; title: string; sub: string }[] }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-card p-5">
+    <div className="admin-card p-5">
       <h2 className="flex items-center gap-2 font-semibold">
         {title}
         {items.length > 0 && <span className="rounded-full bg-amber-400/15 px-2 text-xs text-amber-300">{items.length}</span>}

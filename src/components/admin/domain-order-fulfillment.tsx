@@ -54,7 +54,7 @@ export function DomainOrderFulfillment({ order, canManage }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-white/10 bg-card p-6">
+      <div className="admin-card p-6">
         <h2 className="mb-4 text-lg font-semibold">Бүртгэлийн checklist</h2>
         <ul className="space-y-3">
           <CheckItem done={paymentDone} label="Төлбөр баталгаажсан" />
@@ -83,7 +83,7 @@ export function DomainOrderFulfillment({ order, canManage }: Props) {
       )}
 
       {order.status === "PENDING_PAYMENT" && !order.paymentCompleted && (
-        <form action={adminMarkOrderPaid} className="rounded-2xl border border-white/10 bg-card p-5 space-y-3">
+        <form action={adminMarkOrderPaid} className="admin-card p-5 space-y-3">
           <input type="hidden" name="id" value={order.id} />
           <h3 className="font-semibold">Төлбөр баталгаажуулах</h3>
           <p className="text-sm text-muted-foreground">
@@ -108,7 +108,7 @@ export function DomainOrderFulfillment({ order, canManage }: Props) {
 
           if (isComplete) {
             return (
-              <form key={target} action={updateDomainOrderStatus} className="w-full space-y-4 rounded-2xl border border-white/10 bg-card p-5">
+              <form key={target} action={updateDomainOrderStatus} className="w-full space-y-4 admin-card p-5">
                 <input type="hidden" name="id" value={order.id} />
                 <input type="hidden" name="status" value={target} />
                 <h3 className="font-semibold">{DOMAIN_ORDER_ACTION_LABELS[target]}</h3>
@@ -172,7 +172,7 @@ export function DomainOrderFulfillment({ order, canManage }: Props) {
         })}
       </div>
 
-      <form action={saveFulfillmentDetails} className="rounded-2xl border border-white/10 bg-card p-6 space-y-4">
+      <form action={saveFulfillmentDetails} className="admin-card p-6 space-y-4">
         <input type="hidden" name="id" value={order.id} />
         <h2 className="text-lg font-semibold">Админ тэмдэглэл</h2>
         <div className="grid gap-4 sm:grid-cols-2">

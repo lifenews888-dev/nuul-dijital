@@ -14,7 +14,11 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
       {faqs.map((f, i) => (
         <AccordionItem key={i} value={`faq-${i}`}>
           <AccordionTrigger>{f.question}</AccordionTrigger>
-          <AccordionContent>{f.answer}</AccordionContent>
+          {/* forceMount keeps every answer in the HTML, so search engines and the
+              AI answer engines read them even while the item is closed. */}
+          <AccordionContent forceMount>
+            {f.answer}
+          </AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
