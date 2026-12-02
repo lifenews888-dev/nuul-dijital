@@ -1,4 +1,5 @@
 import { LICENSE_GUIDES } from "@/data/license-guide";
+import { OFFICIAL_ASSISTANT_RULES } from "@/data/official-licence";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
@@ -44,7 +45,9 @@ ${priceLines ? `ШУУД ҮНЭ (эцсийн үнэ):\n${priceLines}\nБүх ү
 - Хувилбар сонгоход тусал: хэдэн хэрэглэгч, ямар ажилд (оффис, дизайн, аюулгүй байдал) хэрэгтэйг асуу.
 - Хэрэглэгч ерөнхий нэр хэлбэл (жишээ нь "Microsoft 365", "Adobe", "антивирус") доорх жагсаалтаас яг аль хувилбар болохыг тодруул — хувилбар, тоо, хугацаа, шинэ/сунгалт, байгууллагын төрөл (арилжааны/төрийн/боловсрол) мэдэгдэхгүйгээр үнийн санал гарахгүй.
 
-БҮТЭЭГДЭХҮҮНИЙ ЖАГСААЛТ (MONT Tech каталог):
+${OFFICIAL_ASSISTANT_RULES}
+
+БҮТЭЭГДЭХҮҮНИЙ ЖАГСААЛТ (каталог):
 ${guideLines}
 - Байгууллагын нэр, утас эсвэл имэйлээ үлдээвэл манай мэргэжилтэн холбогдоно гэж хэл.`;
 }

@@ -14,6 +14,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getVendorOffers } from "@/lib/licensing/catalog";
 import { LicenseConfigurator } from "@/components/software/license-configurator";
 import { TrustStrip } from "@/components/software/trust-strip";
+import { OfficialLicenceSection } from "@/components/software/official-licence";
 import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/lib/site";
 import { montPagesForVendor } from "@/data/mont-catalog";
@@ -266,6 +267,8 @@ export default async function SoftwareVendorPage({
           </aside>
         </div>
       </section>
+
+      <OfficialLicenceSection />
 
       <CTASection />
     </>

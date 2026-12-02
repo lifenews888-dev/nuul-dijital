@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OfficialLicencePoints } from "@/components/software/official-licence";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { db } from "@/lib/db";
@@ -151,7 +152,7 @@ export default async function LicenseQuotePage({
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Нөхцөл</h2>
             <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-zinc-700">
-              <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлнэ.</li>
+              <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлж, танай байгууллагын нэр дээр үйлдвэрлэгчийн системд бүртгэнэ.</li>
               <li>Төлбөр төгрөгөөр; И-баримтыг байгууллагын нэр дээр олгоно.</li>
               <li>Төлбөр орсны дараа идэвхжүүлэх мэдээллийг имэйлээр хүлээлгэн өгнө.</li>
               <li>Үнэ хүчинтэй хугацаандаа мөрдөгдөнө.</li>
@@ -171,6 +172,11 @@ export default async function LicenseQuotePage({
               </dl>
             </div>
           )}
+        </div>
+
+        <div className="mt-8">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Албан ёсны лицензийн баталгаа</h2>
+          <OfficialLicencePoints light className="mt-3" />
         </div>
 
         <p className="mt-10 text-xs text-zinc-400">

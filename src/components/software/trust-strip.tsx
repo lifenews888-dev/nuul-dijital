@@ -1,5 +1,7 @@
 import { BadgeCheck, FileCheck2, ShieldCheck, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
+import { OFFICIAL_PATH } from "@/data/official-licence";
 
 /**
  * Why a buyer can trust us with a licence purchase — stated only as far as it
@@ -31,9 +33,10 @@ const ITEMS = [
   },
 ];
 
-export function TrustStrip({ className }: { className?: string }) {
+export function TrustStrip({ className, link = true }: { className?: string; link?: boolean }) {
   return (
-    <ul className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-4", className)}>
+    <div className={className}>
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {ITEMS.map(({ icon: Icon, title, desc }) => (
         <li key={title} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-card px-4 py-3.5">
           <Icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
@@ -44,5 +47,11 @@ export function TrustStrip({ className }: { className?: string }) {
         </li>
       ))}
     </ul>
+    {link && (
+      <Link href={OFFICIAL_PATH} className="mt-3 inline-block text-sm text-accent hover:underline">
+        Албан ёсны лиценз хямд түлхүүрээс юугаараа ялгаатай вэ? →
+      </Link>
+    )}
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { officialLicenceEmailHtml } from "@/data/official-licence";
 import type { Prisma, SoftwareQuote } from "@prisma/client";
 import { db } from "@/lib/db";
 import { escapeHtml, row, sendEmail } from "@/lib/mail";
@@ -188,6 +189,7 @@ export async function sendQuotationEmails(
         </table>
         <p>Хүчинтэй хугацаа: <strong>${validUntil.toISOString().slice(0, 10)}</strong> хүртэл.</p>
         ${msTermsHtml(items)}
+        ${officialLicenceEmailHtml(siteConfig.url)}
         <p><a href="${link}" style="display:inline-block;background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Үнийн санал нээх / PDF хадгалах</a></p>
         <p style="color:#666;font-size:13px">Энэ холбоосоор онлайнаар төлөх, эсвэл нэхэмжлэхээр шилжүүлэх боломжтой. Асуулт байвал энэ имэйлд хариулах эсвэл ${siteConfig.phone} дугаарт залгаарай.</p>
       </div>`,

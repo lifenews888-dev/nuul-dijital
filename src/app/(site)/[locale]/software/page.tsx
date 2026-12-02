@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { TrustStrip } from "@/components/software/trust-strip";
+import { OfficialLicenceSection } from "@/components/software/official-licence";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
 
 export const metadata = buildMetadata({
@@ -251,6 +252,8 @@ export default async function SoftwarePage({
           Digital нь эдгээр лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлнэ.
         </p>
       </section>
+
+      <OfficialLicenceSection />
 
       <CTASection />
     </>
