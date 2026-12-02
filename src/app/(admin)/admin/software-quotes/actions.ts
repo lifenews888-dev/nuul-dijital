@@ -176,3 +176,17 @@ export async function adminMarkMca(formData: FormData) {
   });
   revalidatePath(`/admin/software-quotes/${id}`);
 }
+
+/** Admin writes its own question to the buyer or to MONT; it joins the request's thread. */
+export async function adminAskThread(formData: FormData) {
+  await requirePermission("leads", "update");
+  requireMail();
+  const id = str(formData, "id");
+  const to = str(formData, "to");
+  const text = str(formData, "text").trim().slice(0, 4000);
+  if (!id || !text) return;
+  const { nuulAsksCustomer, nuulAsksDistributor } = await import("@/lib/licensing/rfq-thread");
+  if (to === "customer") await nuulAsksCustomer(id, text);
+  else if (to === "distributor") await nuulAsksDistributor(id, text);
+  revalidatePath(`/admin/software-quotes/${id}`);
+}

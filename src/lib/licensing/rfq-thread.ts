@@ -19,7 +19,16 @@ import { listCheckText, overListLines, priceDistributorLines, quoteFromDistribut
  * whole conversation, and a copy of each step lands in the team inbox.
  */
 
-export type ThreadMsg = { from: "distributor" | "customer" | "nuul"; text: string; at: string };
+export type ThreadMsg = {
+  from: "distributor" | "customer" | "nuul";
+  text: string;
+  at: string;
+  /** Who the message was for, when it isn't the obvious other side. */
+  to?: "customer" | "distributor" | "nuul";
+};
+
+/** A message the buyer is expected to answer. */
+const asksCustomer = (m: ThreadMsg) => (m.from === "distributor" && m.to !== "nuul") || (m.from === "nuul" && m.to === "customer");
 
 export function readThread(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
   return Array.isArray(q.rfqThread) ? (q.rfqThread as unknown as ThreadMsg[]) : [];
@@ -29,7 +38,7 @@ export function readThread(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
 export function openQuestions(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
   const t = readThread(q);
   const lastCustomer = t.map((m) => m.from).lastIndexOf("customer");
-  return t.filter((m, i) => m.from === "distributor" && i > lastCustomer);
+  return t.filter((m, i) => asksCustomer(m) && i > lastCustomer);
 }
 
 async function append(id: string, msg: Omit<ThreadMsg, "at">, data: Prisma.SoftwareQuoteUpdateInput = {}) {
@@ -69,12 +78,74 @@ export async function distributorAsks(id: string, question: string): Promise<voi
   await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT тодруулга асуусан → харилцагч руу илгээсэн (${ref})` });
 }
 
-/** Buyer answers → straight back to the distributor. */
+/** We ask the buyer something ourselves (from the admin). */
+export async function nuulAsksCustomer(id: string, question: string): Promise<void> {
+  const q = await append(id, { from: "nuul", to: "customer", text: question }, { stage: "CLARIFY", clarifySentAt: new Date() });
+  const ref = rfqReference(q);
+  await sendEmail({
+    to: q.email,
+    replyTo: siteConfig.email,
+    subject: `Таны лицензийн хүсэлтийн талаар — ${ref}`,
+    html: `<div style="font-family:sans-serif;max-width:600px;color:#111">
+      <p>Сайн байна уу, ${escapeHtml(q.contactName)}.</p>
+      <p>${escapeHtml(q.company)}-ийн лицензийн хүсэлтэд танд хамгийн тохирох саналыг бэлтгэхийн тулд нэг зүйл тодруулъя:</p>
+      ${box(question)}
+      ${button(clarifyUrl(q.id), "Хариулт өгөх")}
+      <p style="color:#666;font-size:13px">Эсвэл энэ имэйлд хариу бичих, ${siteConfig.phone} дугаарт залгаж болно.</p>
+    </div>`,
+  });
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `Нүүл харилцагчаас асуусан (${ref})` });
+}
+
+/** We write to the distributor ourselves (from the admin); it answers on its reply page. */
+export async function nuulAsksDistributor(id: string, question: string): Promise<boolean> {
+  const auto = await getAutomationSettings();
+  if (!auto.distributorEmails.length) return false;
+  const q = await append(id, { from: "nuul", to: "distributor", text: question });
+  const ref = rfqReference(q);
+  await sendEmail({
+    to: auto.distributorEmails,
+    replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
+    subject: `Тодруулга — ${ref} (${q.company})`,
+    html: `<div style="font-family:sans-serif;max-width:640px;color:#111">
+      <p>Сайн байна уу,</p>
+      <p>${ref} хүсэлтийн талаар Нүүл Дижитал ХХК (D000165)-аас:</p>
+      ${box(question)}
+      ${button(distributorUrl(q.id), "Хариулах / үнэ оруулах")}
+      <p style="color:#666;font-size:13px">Энэ имэйлд шууд хариу бичиж ч болно.</p>
+    </div>`,
+  });
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `Нүүл MONT-оос асуусан (${ref})` });
+  return true;
+}
+
+/** Distributor answers us (not the buyer) from its reply page. */
+export async function distributorRepliesNuul(id: string, text: string): Promise<void> {
+  const q = await append(id, { from: "distributor", to: "nuul", text });
+  const ref = rfqReference(q);
+  await sendEmail({
+    subject: `MONT хариулсан (${q.company}) — ${ref}`,
+    html: `<div style="font-family:sans-serif"><p>${escapeHtml(q.company)}-ийн хүсэлтийн талаар MONT бичсэн:</p>${box(text)}</div>`,
+  }).catch(() => undefined);
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT Нүүлд хариулсан (${ref})` });
+}
+
+/** Buyer answers → back to whoever asked (the distributor, or us). */
 export async function customerAnswers(id: string, answer: string): Promise<void> {
   const q = await append(id, { from: "customer", text: answer }, { stage: "RFQ_SENT", rfqSentAt: new Date(), rfqAlertedAt: null });
   const auto = await getAutomationSettings();
   const ref = rfqReference(q);
-  const asked = readThread(q).filter((m) => m.from === "distributor").at(-1)?.text;
+  const lastAsk = readThread(q).filter(asksCustomer).at(-1);
+  const asked = lastAsk?.text;
+  if (lastAsk?.from === "nuul") {
+    // We asked, so the answer comes to us, not to the distributor.
+    await sendEmail({
+      subject: `Харилцагч хариулсан (${q.company}) — ${ref}`,
+      html: `<div style="font-family:sans-serif">${asked ? `<p style="color:#666;margin-bottom:0">Таны асуулт:</p>${box(asked)}` : ""}<p style="color:#666;margin-bottom:0">Хариулт:</p>${box(answer)}</div>`,
+    }).catch(() => undefined);
+    await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `Харилцагч Нүүлийн асуултад хариулсан (${ref})` });
+    return;
+  }
   if (auto.distributorEmails.length) {
     await sendEmail({
       to: auto.distributorEmails,

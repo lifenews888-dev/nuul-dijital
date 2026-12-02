@@ -17,7 +17,9 @@ export default async function ClarifyPage({ params }: { params: Promise<{ token:
   const q = await db.softwareQuote.findUnique({ where: { id } }).catch(() => null);
   if (!q) notFound();
   const { vendors } = await getSoftwareCatalogue();
-  const asked = openQuestions(q).map((m) => m.text);
+  const open = openQuestions(q);
+  const asked = open.map((m) => m.text);
+  const askedBy = open.some((m) => m.from === "distributor") ? "Дистрибьюторын асуулт:" : "Нүүл Дижиталын асуулт:";
   const { questions: gaps } = assessRequest(q);
   const questions = asked.length ? asked : gaps;
   const saved = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
@@ -42,7 +44,7 @@ export default async function ClarifyPage({ params }: { params: Promise<{ token:
             <div className="mt-1">{q.products}</div>
             {questions.length > 0 && (
               <>
-                <div className="mt-3 text-muted-foreground">{asked.length ? "Дистрибьюторын асуулт:" : "Тодруулах зүйл:"}</div>
+                <div className="mt-3 text-muted-foreground">{asked.length ? askedBy : "Тодруулах зүйл:"}</div>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-warning">
                   {questions.map((x) => <li key={x} className="whitespace-pre-line">{x}</li>)}
                 </ul>

@@ -13,11 +13,12 @@ export function DistributorReply({ token, initial }: { token: string; initial: L
   const [lines, setLines] = useState<Line[]>(initial);
   const [note, setNote] = useState("");
   const [question, setQuestion] = useState("");
-  const [state, setState] = useState<"idle" | "loading" | "priced" | "asked" | "error">("idle");
+  const [reply, setReply] = useState("");
+  const [state, setState] = useState<"idle" | "loading" | "priced" | "asked" | "replied" | "error">("idle");
   const [error, setError] = useState("");
   const set = (i: number, patch: Partial<Line>) => setLines(lines.map((l, n) => (n === i ? { ...l, ...patch } : l)));
 
-  async function post(body: object, ok: "priced" | "asked") {
+  async function post(body: object, ok: "priced" | "asked" | "replied") {
     setState("loading");
     setError("");
     try {
@@ -37,13 +38,13 @@ export function DistributorReply({ token, initial }: { token: string; initial: L
     }
   }
 
-  if (state === "priced" || state === "asked") {
+  if (state === "priced" || state === "asked" || state === "replied") {
     return (
       <div className="flex flex-col items-center gap-3 rounded-3xl border border-accent/30 bg-accent/10 p-10 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-accent text-white"><Check className="size-7" /></div>
-        <h2 className="text-xl font-semibold">{state === "priced" ? "Үнэ хүлээн авлаа" : "Асуултыг эцсийн хэрэглэгч рүү илгээлээ"}</h2>
+        <h2 className="text-xl font-semibold">{state === "priced" ? "Үнэ хүлээн авлаа" : state === "replied" ? "Нүүл Дижиталд илгээлээ" : "Асуултыг эцсийн хэрэглэгч рүү илгээлээ"}</h2>
         <p className="text-muted-foreground">
-          {state === "priced" ? "Баярлалаа. Үнийн санал эцсийн хэрэглэгчид бэлтгэгдэж байна." : "Хариулт ирмэгц танд имэйлээр очно."}
+          {state === "priced" ? "Баярлалаа. Үнийн санал эцсийн хэрэглэгчид бэлтгэгдэж байна." : state === "replied" ? "Баярлалаа." : "Хариулт ирмэгц танд имэйлээр очно."}
         </p>
       </div>
     );
@@ -125,6 +126,21 @@ export function DistributorReply({ token, initial }: { token: string; initial: L
           onClick={() => post({ action: "ask", question }, "asked")}
         >
           <MessageSquare className="size-4" /> Асуулт илгээх
+        </Button>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-card p-6">
+        <h2 className="mb-1 text-lg font-semibold">3. Нүүл Дижиталд бичих</h2>
+        <p className="mb-4 text-sm text-muted-foreground">Бидний асуултад хариулах, эсвэл зөвхөн бидэнд хэлэх зүйл (эцсийн хэрэглэгчид харагдахгүй).</p>
+        <Textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} placeholder="Жишээ: Үнэд НӨАТ орсон. Upgrade хувилбар нь …" />
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3"
+          disabled={reply.trim().length < 2 || state === "loading"}
+          onClick={() => post({ action: "reply", question: reply }, "replied")}
+        >
+          <MessageSquare className="size-4" /> Нүүл Дижиталд илгээх
         </Button>
       </section>
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { guardMutation } from "@/lib/security";
 import { idFromDistributorToken } from "@/lib/licensing/clarify";
-import { distributorAsks, distributorPrices } from "@/lib/licensing/rfq-thread";
+import { distributorAsks, distributorPrices, distributorRepliesNuul } from "@/lib/licensing/rfq-thread";
 import type { RequestedItem } from "@/data/license-guide";
 
 const body = z.discriminatedUnion("action", [
@@ -23,6 +23,11 @@ const body = z.discriminatedUnion("action", [
       )
       .min(1)
       .max(30),
+  }),
+  z.object({
+    action: z.literal("reply"),
+    token: z.string().min(10).max(200),
+    question: z.string().min(2).max(4000),
   }),
   z.object({
     action: z.literal("ask"),
@@ -47,6 +52,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Энэ хүсэлт хаагдсан" }, { status: 409 });
     }
 
+    if (d.action === "reply") {
+      await distributorRepliesNuul(id, d.question.trim());
+      return NextResponse.json({ ok: true });
+    }
     if (d.action === "ask") {
       await distributorAsks(id, d.question.trim());
       return NextResponse.json({ ok: true });

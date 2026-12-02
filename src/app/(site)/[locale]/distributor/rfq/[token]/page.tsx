@@ -104,7 +104,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
           <div className="mt-6 space-y-3">
             {thread.map((m, i) => (
               <div key={i} className={`rounded-2xl border p-4 text-sm ${m.from === "customer" ? "border-accent/30 bg-accent/5" : "border-white/10 bg-card"}`}>
-                <div className="mb-1 text-xs text-muted-foreground">{WHO[m.from]} · {formatDate(m.at)}</div>
+                <div className="mb-1 text-xs text-muted-foreground">{WHO[m.from]}{m.to === "nuul" ? " → Нүүл Дижитал" : m.from === "nuul" && m.to === "customer" ? " → Эцсийн хэрэглэгч" : ""} · {formatDate(m.at)}</div>
                 <div className="whitespace-pre-line">{m.text}</div>
               </div>
             ))}

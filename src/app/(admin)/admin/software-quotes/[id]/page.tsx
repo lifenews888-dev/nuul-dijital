@@ -21,7 +21,7 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminAskThread, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
 import {
   assessRequest,
@@ -349,13 +349,28 @@ export default async function SoftwareQuoteDetailPage({
             {thread.map((m, i) => (
               <div key={i} className={`rounded-xl border p-3 text-sm ${m.from === "customer" ? "border-accent/30 bg-accent/5" : m.from === "distributor" ? "border-white/10 bg-white/[0.03]" : "border-success/30"}`}>
                 <div className="mb-1 text-xs text-muted-foreground">
-                  {m.from === "distributor" ? "MONT" : m.from === "customer" ? "Харилцагч" : "Нүүл"} · {formatDate(m.at)}
+                  {m.from === "distributor" ? (m.to === "nuul" ? "MONT → Нүүл" : "MONT") : m.from === "customer" ? "Харилцагч" : m.to === "distributor" ? "Нүүл → MONT" : m.to === "customer" ? "Нүүл → Харилцагч" : "Нүүл"} · {formatDate(m.at)}
                 </div>
                 <div className="whitespace-pre-line">{m.text}</div>
               </div>
             ))}
           </div>
         )}
+        <form action={adminAskThread} className="mt-4 space-y-2">
+          <input type="hidden" name="id" value={q.id} />
+          <textarea
+            name="text"
+            required
+            rows={3}
+            placeholder="Харилцагч эсвэл MONT руу асуулт, тайлбар бичих…"
+            className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-sm"
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" name="to" value="customer" variant="outline" size="sm">Харилцагч руу илгээх</Button>
+            <Button type="submit" name="to" value="distributor" variant="outline" size="sm">MONT руу илгээх</Button>
+            <span className="self-center text-xs text-muted-foreground">Хариу энэ хэсэгт ирж, танд имэйлээр мэдэгдэнэ.</span>
+          </div>
+        </form>
       </div>
 
       {/* Sales pipeline: where this enquiry stands and the next automatic step */}
