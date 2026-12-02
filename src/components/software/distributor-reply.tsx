@@ -58,7 +58,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
       {questions.length > 0 && (
         <section className="rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.08] p-6">
           <h2 className="mb-1 text-lg font-semibold">Нүүл Дижиталын хариулаагүй асуулт ({questions.length})</h2>
-          <p className="mb-3 text-sm text-muted-foreground">Доорх хариултыг үнэтэй хамт илгээж болно, эсвэл зөвхөн хариултаа «Нүүл Дижиталд илгээх» товчоор илгээнэ.</p>
+          <p className="mb-3 text-sm text-muted-foreground">Доорх хариултыг үнэтэй хамт илгээж болно, эсвэл «Зөвхөн хариултаа илгээх» товчоор тусад нь илгээнэ.</p>
           <div className="mb-3 space-y-2">
             {questions.map((q, i) => (
               <div key={i} className="whitespace-pre-line rounded-xl border border-white/10 bg-background/60 p-3 text-sm">{q}</div>
