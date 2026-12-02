@@ -39,9 +39,19 @@ export type MontPage = {
   poc: string;
   /** Internal: what to watch for when quoting. */
   watch: string;
+  /** Internal: official vendor documentation links to verify against. */
+  sources: string[];
 };
 
-export type MontCategory = { id: number; title: string; mn: string };
+export type MontCategory = {
+  id: number;
+  title: string;
+  mn: string;
+  /** What the customer needs in this category. */
+  need?: string;
+  /** Vendors MONT carries in this category. */
+  vendors?: string;
+};
 
 type RawPage = {
   vendor: string;
@@ -55,6 +65,7 @@ type RawPage = {
   question: string;
   poc: string;
   watch: string;
+  sources?: string[];
 };
 
 const raw = montCatalog as { updated: string; categories: MontCategory[]; pages: RawPage[] };
@@ -75,6 +86,7 @@ export const MONT_PAGES: MontPage[] = raw.pages.map((p) => ({
   question: p.question,
   poc: p.poc,
   watch: p.watch,
+  sources: p.sources ?? [],
 }));
 
 export const montPagesForVendor = (slug: string): MontPage[] =>

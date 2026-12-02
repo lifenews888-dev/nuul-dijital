@@ -98,6 +98,17 @@ export default async function LicensingGuidePage({
         ))}
       </div>
 
+      {(() => {
+        const c = MONT_CATEGORIES.find((x) => x.id === cat);
+        return c && (c.need || c.vendors) ? (
+          <div className="-mt-4 mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
+            <p className="font-medium">{c.mn}</p>
+            {c.need ? <p className="mt-1 text-muted-foreground">Хэрэгцээ: {c.need}</p> : null}
+            {c.vendors ? <p className="mt-1 text-muted-foreground">Вендорууд: {c.vendors}</p> : null}
+          </div>
+        ) : null;
+      })()}
+
       {pages.length === 0 ? (
         <p className="text-sm text-muted-foreground">Илэрц олдсонгүй.</p>
       ) : (
@@ -162,6 +173,27 @@ export default async function LicensingGuidePage({
                 </table>
               </div>
 
+              {p.sources.length > 0 ? (
+                <div className="mt-4 border-t border-white/5 pt-3">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Албан эх сурвалж (вендорын баримт бичиг)
+                  </p>
+                  <ul className="mt-1.5 flex flex-col gap-1 text-xs">
+                    {p.sources.map((u) => (
+                      <li key={u}>
+                        <a
+                          href={u}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 break-all text-accent hover:underline"
+                        >
+                          {u.replace(/^https?:\/\//, "")} <ExternalLink className="size-3 shrink-0" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </article>
           ))}
         </div>
