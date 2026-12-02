@@ -22,7 +22,7 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminAskCustomer, adminAskDistributor, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminSendMsSetup, adminSaveMsInvite, adminAskCustomer, adminAskDistributor, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
 import {
   assessRequest,
@@ -39,6 +39,7 @@ import {
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { priceProduct, formatMnt as formatLicenseMnt } from "@/lib/licensing/price";
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
+import { msSetupUrl, quoteNeedsAzure } from "@/lib/licensing/ms-setup";
 import { readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
@@ -104,7 +105,10 @@ export default async function SoftwareQuoteDetailPage({
   const assessment = assessRequest(q);
   const thread = readThread(q);
   const msTenant = (q.msTenant ?? null) as MsTenant | null;
-  const showMs = needsMsTenant(requested);
+  const showMs =
+    needsMsTenant(requested) ||
+    (Array.isArray(q.quotedItems) && (q.quotedItems as { vendorSlug?: string }[]).some((l) => l.vendorSlug === "microsoft"));
+  const azure = quoteNeedsAzure(q);
   const portalLines = requested.filter(isPortalPriced);
   // Catalogue SKUs that look like the requested portal-priced editions.
   const [skuRows, pricing] = portalLines.length
@@ -260,12 +264,17 @@ export default async function SoftwareQuoteDetailPage({
               <span>Домэйн: <span className="text-foreground">{msTenant?.domain || "—"}</span></span>
               <span>Tenant ID: <span className="text-foreground">{msTenant?.tenantId || "—"}</span></span>
               <span>Global admin: <span className="text-foreground">{msTenant?.adminEmail || "—"}</span></span>
+              {azure && (
+                <span className="sm:col-span-2">
+                  Azure owner: <span className="text-foreground">{msTenant?.azureOwners?.join(", ") || "—"}</span>
+                </span>
+              )}
               <span className="sm:col-span-2">
                 MCA (Microsoft Customer Agreement):{" "}
                 {msTenant?.mcaAcceptedAt ? (
                   <span className="text-success">
                     ✓ зөвшөөрсөн {formatDate(new Date(msTenant.mcaAcceptedAt))} · {msTenant.mcaAcceptedBy}
-                    {msTenant.mcaVia === "admin" ? " (гараар бүртгэсэн)" : " (төлбөр хийхдээ)"}
+                    {msTenant.mcaVia === "admin" ? " (гараар бүртгэсэн)" : msTenant.mcaVia === "setup" ? " (идэвхжүүлэх хуудсаар)" : " (төлбөр хийхдээ)"}
                   </span>
                 ) : (
                   <span className="text-warning">зөвшөөрөөгүй</span>
@@ -283,10 +292,36 @@ export default async function SoftwareQuoteDetailPage({
                 <Button type="submit" variant="outline" size="sm">MCA зөвшөөрснийг бүртгэх</Button>
               </form>
             )}
-            {msTenantGaps(msTenant).length > 0 && (
+            {msTenantGaps(msTenant, { azure }).length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-warning">
-                {msTenantGaps(msTenant).map((g) => <li key={g}>{g}</li>)}
+                {msTenantGaps(msTenant, { azure }).map((g) => <li key={g}>{g}</li>)}
               </ul>
+            )}
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <form action={adminSendMsSetup}>
+                <input type="hidden" name="id" value={q.id} />
+                <Button type="submit" size="sm" variant="outline" disabled={!mailConfigured}>
+                  <Mail className="size-4" /> {msTenant?.setupSentAt ? "Идэвхжүүлэх мэдээллийн хүсэлтийг дахин илгээх" : "Идэвхжүүлэх мэдээлэл + MCA-г албан бичгээр асуух"}
+                </Button>
+              </form>
+              <a href={msSetupUrl(q.id)} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">Харилцагчийн хуудас →</a>
+              {msTenant?.setupSentAt && <span className="text-xs text-muted-foreground">Асуусан: {formatDate(new Date(msTenant.setupSentAt))}</span>}
+              {msTenant?.setupSubmittedAt && <span className="text-xs text-success">Хариулсан: {formatDate(new Date(msTenant.setupSubmittedAt))}</span>}
+            </div>
+            {msTenant?.has !== "NO" && (
+              <form action={adminSaveMsInvite} className="mt-3 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={q.id} />
+                <input
+                  name="inviteUrl"
+                  defaultValue={msTenant?.inviteUrl ?? ""}
+                  placeholder="MCD импортын имэйлээр ирсэн reseller урилгын холбоос (https://admin.microsoft.com/…)"
+                  className="h-8 min-w-[320px] flex-1 rounded-md border border-border bg-background px-2 text-xs"
+                />
+                <label className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <input type="checkbox" name="send" /> Global admin-д албан бичгээр илгээх
+                </label>
+                <Button type="submit" variant="outline" size="sm">Хадгалах</Button>
+              </form>
             )}
             <ol className="mt-3 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
               <li>MCD → Settings → Importing a Microsoft Profile: харилцагчийн Tenant ID-г оруулж «Send Email».</li>
@@ -294,7 +329,10 @@ export default async function SoftwareQuoteDetailPage({
               <li>Статус «Import Completed» болтол (~1 цаг) хүлээгээд MCA-г харилцагчийн нэрээр батална (дээрх «MCA» мөр ✓ байх ёстой).</li>
               <li>Catalog → бүтээгдэхүүн → Create: Payer = Нүүл Дижитал, Customer = энэ байгууллага{q.orgType === "EDUCATION" ? ", Academic шинж тэмдэг тавьж support-оор батлуулна" : ""}.</li>
               <li>Tenant байхгүй бол бид шинээр үүсгэж, домэйныг холбоод дээрх алхмыг хийнэ.</li>
+              {azure && <li>Azure: «Administrator» талбарт дээрх Owner имэйлүүдийг (2 хүртэл) заавал бичиж, зарцуулалтын зогсоох хязгаарыг тавина.</li>}
+              <li>Захиалгын Note-д {q.quoteNumber ?? "үнийн саналын дугаар"}-ыг бичнэ. «Creating» байхад давхар бүү үүсгэ.</li>
             </ol>
+            <Link href="/admin/licensing/mcd" className="mt-2 inline-block text-xs text-accent hover:underline">MCD-ийн бүрэн заавар →</Link>
           </div>
         )}
         {!assessment.ready && (

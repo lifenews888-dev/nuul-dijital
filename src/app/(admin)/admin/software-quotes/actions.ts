@@ -201,3 +201,43 @@ async function adminAskThread(formData: FormData) {
   else if (to === "distributor") await nuulAsksDistributor(id, text);
   revalidatePath(`/admin/software-quotes/${id}`);
 }
+
+/** Official letter asking the customer / their IT admin for Microsoft activation details. */
+export async function adminSendMsSetup(formData: FormData) {
+  await requirePermission("leads", "update");
+  requireMail();
+  const id = str(formData, "id");
+  const { sendMsSetupRequest } = await import("@/lib/licensing/ms-setup");
+  await sendMsSetupRequest(id, { by: "admin" });
+  revalidatePath(`/admin/software-quotes/${id}`);
+}
+
+/** Saves the reseller invitation link (from the distributor's import email); optionally sends it at once. */
+export async function adminSaveMsInvite(formData: FormData) {
+  await requirePermission("leads", "update");
+  const id = str(formData, "id");
+  const raw = str(formData, "inviteUrl").trim();
+  let url: URL | null = null;
+  try {
+    url = new URL(raw);
+  } catch {
+    url = null;
+  }
+  // Only Microsoft's own pages: anything else in a letter to an admin would look like phishing.
+  const host = url?.hostname.toLowerCase() ?? "";
+  const ok =
+    url?.protocol === "https:" &&
+    (host === "microsoft.com" || host.endsWith(".microsoft.com") || host.endsWith(".office.com") || host === "office.com");
+  if (!ok) throw new Error("Урилгын холбоос https://…microsoft.com эсвэл …office.com байх ёстой.");
+  const q = await db.softwareQuote.findUnique({ where: { id }, select: { msTenant: true } });
+  if (!q) return;
+  const tenant = { ...((q.msTenant ?? {}) as Record<string, unknown>), inviteUrl: url!.toString() };
+  await db.softwareQuote.update({ where: { id }, data: { msTenant: tenant } });
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: "Microsoft reseller урилгын холбоос хадгалсан" });
+  if (bool(formData, "send")) {
+    requireMail();
+    const { sendMsInvite } = await import("@/lib/licensing/ms-setup");
+    await sendMsInvite(id);
+  }
+  revalidatePath(`/admin/software-quotes/${id}`);
+}

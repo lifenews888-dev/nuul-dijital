@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { LicenseItemsEditor } from "@/components/software/license-items-editor";
 import { MsTenantFields, readMsTenant } from "@/components/software/ms-tenant-fields";
-import { ORG_TYPES, emptyItem, guideFor, itemGaps, itemsSummary, needsMsTenant, pickerVendors, type RequestedItem } from "@/data/license-guide";
+import { ORG_TYPES, emptyItem, guideFor, itemGaps, itemsSummary, needsAzureOwner, needsMsTenant, pickerVendors, type RequestedItem } from "@/data/license-guide";
 
 /** Turns a "?product=" prefill into a picker row when the guide knows it. */
 function initialItem(vendor?: string, product?: string, seats?: number): RequestedItem {
@@ -183,7 +183,7 @@ export function SoftwareQuoteForm({
         )}
       </div>
 
-      {needsMsTenant(items) && <MsTenantFields />}
+      {needsMsTenant(items) && <MsTenantFields azure={needsAzureOwner(items)} />}
 
       {hasRenewal && (
         <div className="flex flex-col gap-2">

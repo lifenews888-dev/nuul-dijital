@@ -16,6 +16,7 @@ import {
 import { SERVICE_ORDER_ACTION_LABELS } from "@/lib/services/order-status";
 import type { DomainOrderStatus, ServiceType } from "@prisma/client";
 import { cn } from "@/lib/utils";
+import { MCD_STATUSES, MCD_STATUS_LABEL, reduceWindowEnds, type McdStatus } from "@/data/mcd-guide";
 
 type ProvisionDetails = {
   cpanelUrl?: string;
@@ -24,6 +25,11 @@ type ProvisionDetails = {
   licenseKeys?: string;
   tenantDomain?: string;
   licenseNote?: string;
+  /** Distributor portal (MCD) bookkeeping — internal, never emailed. */
+  mcdSubscriptionId?: string;
+  vendorSubscriptionId?: string;
+  mcdStatus?: McdStatus;
+  mcdActivatedAt?: string;
   license?: {
     productName?: string;
     seats?: number;
@@ -54,6 +60,65 @@ function LicenseFields({ details, prefix }: { details: ProvisionDetails; prefix:
         <Label htmlFor={`${prefix}-note`}>Хэрэглэгчид очих тайлбар</Label>
         <Textarea id={`${prefix}-note`} name="licenseNote" rows={2} defaultValue={details.licenseNote ?? ""} />
       </div>
+      <fieldset className="grid gap-3 rounded-xl border border-white/10 p-3 sm:grid-cols-2">
+        <legend className="px-1 text-xs text-muted-foreground">MCD (дотоод — хэрэглэгчид очихгүй)</legend>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${prefix}-mcdId`}>MCD subscription ID</Label>
+          <Input id={`${prefix}-mcdId`} name="mcdSubscriptionId" defaultValue={details.mcdSubscriptionId ?? ""} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${prefix}-vendorId`}>Вендорын subscription ID</Label>
+          <Input id={`${prefix}-vendorId`} name="vendorSubscriptionId" defaultValue={details.vendorSubscriptionId ?? ""} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${prefix}-mcdStatus`}>MCD статус</Label>
+          <select
+            id={`${prefix}-mcdStatus`}
+            name="mcdStatus"
+            defaultValue={details.mcdStatus ?? ""}
+            className="h-10 w-full rounded-md border border-border bg-background px-2 text-sm"
+          >
+            <option value="">—</option>
+            {MCD_STATUSES.map((s) => (
+              <option key={s} value={s}>{MCD_STATUS_LABEL[s]}</option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${prefix}-mcdAt`}>Идэвхжсэн / сүүлд тоо нэмсэн огноо</Label>
+          <Input id={`${prefix}-mcdAt`} name="mcdActivatedAt" type="date" defaultValue={details.mcdActivatedAt?.slice(0, 10) ?? ""} />
+        </div>
+      </fieldset>
+    </div>
+  );
+}
+
+/** Where the subscription stands on the distributor portal, and whether seats can still be reduced. */
+function McdSummary({ details }: { details: ProvisionDetails }) {
+  if (!details.mcdSubscriptionId && !details.mcdStatus && !details.mcdActivatedAt) return null;
+  const ends = reduceWindowEnds(details.mcdActivatedAt);
+  const annual = (details.license?.termMonths ?? 12) >= 12;
+  const open = ends ? ends.getTime() > Date.now() : false;
+  return (
+    <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-sm">
+      <div className="text-xs font-medium text-muted-foreground">MCD</div>
+      <div className="mt-1 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        <span>Subscription ID: {details.mcdSubscriptionId || "—"}</span>
+        <span>Вендорын ID: {details.vendorSubscriptionId || "—"}</span>
+        <span className={cn(details.mcdStatus === "ERROR" && "text-warning", details.mcdStatus === "ACTIVE" && "text-success")}>
+          Статус: {details.mcdStatus ? MCD_STATUS_LABEL[details.mcdStatus] : "—"}
+        </span>
+        {annual && ends && (
+          <span className={open ? "text-warning" : "text-muted-foreground"}>
+            {open
+              ? `Тоо бууруулах/цуцлах боломжтой: ${ends.toLocaleDateString("mn-MN")} хүртэл`
+              : `Тоо бууруулах хугацаа дууссан (${ends.toLocaleDateString("mn-MN")}) — сунгалт хүртэл түгжигдсэн`}
+          </span>
+        )}
+      </div>
+      {details.mcdStatus === "CREATING" && (
+        <p className="mt-2 text-xs text-warning">«Creating» байхад ижил бүтээгдэхүүнд дахин захиалга бүү үүсгэ.</p>
+      )}
     </div>
   );
 }
@@ -121,6 +186,7 @@ export function ServiceOrderFulfillment({ order, canManage }: Props) {
             )}
           </dl>
         )}
+        {order.serviceType === "LICENSE" && <McdSummary details={details} />}
         {order.serviceType === "LICENSE" && (
           <p className="mt-4 text-xs text-muted-foreground">
             &quot;Үйлчилгээ идэвхжүүлсэн&quot; дарахад доорх идэвхжүүлэх мэдээлэл хэрэглэгчид автоматаар имэйлээр очно.

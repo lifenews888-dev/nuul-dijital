@@ -456,14 +456,42 @@ export type MsTenant = {
   /** Microsoft Customer Agreement acceptance (see lib/licensing/microsoft-terms) */
   mcaAcceptedAt?: string;
   mcaAcceptedBy?: string;
-  mcaVia?: "checkout" | "admin";
+  mcaVia?: "checkout" | "admin" | "setup";
+  /** Azure: up to two users who get the Owner role (must be on the tenant's own domains). */
+  azureOwners?: string[];
+  /** Reseller invitation link to forward to the global admin (from the distributor's import email). */
+  inviteUrl?: string;
+  /** When we asked for these details / when the customer sent them from the setup page. */
+  setupSentAt?: string;
+  setupSubmittedAt?: string;
 };
 
 export const needsMsTenant = (items: RequestedItem[]) => items.some((i) => i.vendor === "microsoft");
 
+/** Azure needs named Owner users on the subscription, or the customer cannot see it. */
+export const needsAzureOwner = (items: Pick<RequestedItem, "vendor" | "product" | "edition">[]) =>
+  items.some((i) => (i.vendor ?? "").toLowerCase() === "microsoft" && /azure/i.test(`${i.product ?? ""} ${i.edition ?? ""}`));
+
+/** "a@x.mn, b@x.mn" → at most two trimmed, lower-cased addresses. */
+export function splitEmails(raw: string): string[] {
+  return raw
+    .split(/[,;\s]+/)
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))
+    .slice(0, 2);
+}
+
+export const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** What is still missing before the subscription can be created in MCD. */
-export function msTenantGaps(t: MsTenant | null | undefined): string[] {
+export function msTenantGaps(t: MsTenant | null | undefined, opts: { azure?: boolean } = {}): string[] {
   const gaps: string[] = [];
+  if (t?.tenantId && !GUID_RE.test(t.tenantId.trim())) {
+    gaps.push(`Tenant ID буруу хэлбэртэй («${t.tenantId}») — 8-4-4-4-12 тэмдэгттэй GUID байх ёстой, домэйн нэр биш`);
+  }
+  if (opts.azure && !(t?.azureOwners?.length)) {
+    gaps.push("Azure-ийн Owner эрх авах 1–2 хэрэглэгчийн имэйл (tenant-д холбогдсон домэйн дээрх)");
+  }
   if (!t?.has || t.has === "UNKNOWN") gaps.push("Microsoft 365 / Azure одоо ашиглаж байгаа эсэх (tenant байгаа эсэх)");
   if (t?.has === "YES") {
     if (!t.domain && !t.tenantId) gaps.push("Одоогийн Microsoft домэйн (жишээ: company.mn эсвэл company.onmicrosoft.com) эсвэл Tenant ID");

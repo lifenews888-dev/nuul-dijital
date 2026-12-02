@@ -1,5 +1,6 @@
 import { LICENSE_GUIDES } from "@/data/license-guide";
 import { OFFICIAL_ASSISTANT_RULES } from "@/data/official-licence";
+import { MCD_ASSISTANT_RULES } from "@/data/mcd-guide";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
@@ -46,6 +47,8 @@ ${priceLines ? `ШУУД ҮНЭ (эцсийн үнэ):\n${priceLines}\nБүх ү
 - Хэрэглэгч ерөнхий нэр хэлбэл (жишээ нь "Microsoft 365", "Adobe", "антивирус") доорх жагсаалтаас яг аль хувилбар болохыг тодруул — хувилбар, тоо, хугацаа, шинэ/сунгалт, байгууллагын төрөл (арилжааны/төрийн/боловсрол) мэдэгдэхгүйгээр үнийн санал гарахгүй.
 
 ${OFFICIAL_ASSISTANT_RULES}
+
+${MCD_ASSISTANT_RULES}
 
 БҮТЭЭГДЭХҮҮНИЙ ЖАГСААЛТ (каталог):
 ${guideLines}

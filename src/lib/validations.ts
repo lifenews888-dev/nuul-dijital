@@ -126,6 +126,7 @@ export const softwareQuoteSchema = z.object({
       domain: z.string().max(200).optional(),
       tenantId: z.string().max(60).optional(),
       adminEmail: z.string().email().max(200).optional().or(z.literal("")),
+      azureOwners: z.array(z.string().email().max(200)).max(2).optional(),
     })
     .optional(),
   /** Honeypot — accepted by the schema so the route can drop bots quietly. */

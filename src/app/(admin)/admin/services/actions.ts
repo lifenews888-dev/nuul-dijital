@@ -155,7 +155,17 @@ function mergeProvisionDetails(
       ? { ...(existing as Record<string, unknown>) }
       : {};
   let changed = false;
-  for (const key of ["cpanelUrl", "cpanelUser", "licenseKeys", "tenantDomain", "licenseNote"]) {
+  for (const key of [
+    "cpanelUrl",
+    "cpanelUser",
+    "licenseKeys",
+    "tenantDomain",
+    "licenseNote",
+    "mcdSubscriptionId",
+    "vendorSubscriptionId",
+    "mcdStatus",
+    "mcdActivatedAt",
+  ]) {
     const v = optStr(formData, key);
     if (v) {
       base[key] = v;
