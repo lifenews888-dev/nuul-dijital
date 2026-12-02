@@ -75,6 +75,7 @@ export async function distributorAsks(id: string, question: string): Promise<voi
   const ref = rfqReference(q);
   await sendEmail({
     to: q.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject: `Таны лицензийн хүсэлтэд тодруулга хэрэгтэй — ${ref}`,
     html: `<div style="font-family:sans-serif;max-width:600px;color:#111">
@@ -99,6 +100,7 @@ export async function nuulAsksCustomer(id: string, question: string): Promise<vo
   const ref = rfqReference(q);
   await sendEmail({
     to: q.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject: `Таны лицензийн хүсэлтийн талаар — ${ref}`,
     html: `<div style="font-family:sans-serif;max-width:600px;color:#111">
@@ -121,6 +123,7 @@ export async function nuulAsksDistributor(id: string, question: string): Promise
   const who = distributorRecipients(auto, { microsoft: /microsoft/i.test(q.vendor ?? "") });
   await sendEmail({
     to: who.to,
+    sign: "person",
     cc: who.cc.length ? who.cc : undefined,
     replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
     subject: `Тодруулга — ${ref} (${q.company})`,
@@ -169,6 +172,7 @@ export async function customerAnswers(id: string, answer: string): Promise<void>
     const who = distributorRecipients(auto, { microsoft: /microsoft/i.test(q.vendor ?? "") });
     await sendEmail({
       to: who.to,
+      sign: "person",
       cc: who.cc.length ? who.cc : undefined,
       replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
       subject: `Харилцагчийн тодруулга — ${ref}`,

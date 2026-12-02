@@ -8,6 +8,7 @@ import { getCompanyProfile } from "@/lib/company-profile";
 import { getBankSettings, isBankConfigured } from "@/lib/domains/bank-settings";
 import { readQuotedItems } from "@/lib/licensing/quotes";
 import { formatMnt, termLabel } from "@/lib/licensing/price";
+import { mntInWords } from "@/lib/amount-words";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { LogoMark } from "@/components/shared/logo";
 import { PrintBar } from "@/components/admin/print-bar";
@@ -145,6 +146,9 @@ export default async function LicenseQuotePage({
               <td colSpan={5} className="pt-2 text-right text-base font-bold">Нийт дүн</td>
               <td className="pt-2 text-right text-base font-bold">{formatMnt(total)}</td>
             </tr>
+            <tr>
+              <td colSpan={6} className="pt-1 text-right text-sm italic text-zinc-600">({mntInWords(total)})</td>
+            </tr>
           </tfoot>
         </table>
 
@@ -179,10 +183,32 @@ export default async function LicenseQuotePage({
           <OfficialLicencePoints light className="mt-3" />
         </div>
 
-        <p className="mt-10 text-xs text-zinc-400">
-          Энэхүү үнийн саналыг {siteConfig.name}-ийн систем автоматаар үүсгэв. Дурдсан бүтээгдэхүүний нэр, барааны тэмдэг нь
-          эрх эзэмшигчийн өмч юм.
-        </p>
+        {/* Signature and seal — what makes the page an official document */}
+        <div className="mt-12 flex flex-wrap items-end justify-between gap-8 break-inside-avoid">
+          <div className="text-sm text-zinc-700">
+            <div>Хүндэтгэсэн,</div>
+            <div className="mt-1 font-semibold">{company.legalName || siteConfig.name}</div>
+          </div>
+          <div className="relative min-w-[300px] text-sm text-zinc-700">
+            {company.stampUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={company.stampUrl} alt="" className="pointer-events-none absolute -top-16 left-24 h-28 w-auto opacity-90" />
+            )}
+            <div className="flex items-end gap-3">
+              <span className="whitespace-nowrap">{company.signatoryTitle || "Гүйцэтгэх захирал"}</span>
+              <span className="mb-1 inline-block w-36 border-b border-zinc-400" aria-hidden />
+              <span className="whitespace-nowrap font-semibold">{company.signatoryName || ""}</span>
+            </div>
+            {!company.stampUrl && <div className="mt-2 text-xs text-zinc-400">(Тамга)</div>}
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-zinc-200 pt-4 text-[11px] leading-relaxed text-zinc-500">
+          <span className="font-semibold text-zinc-700">{company.legalName || siteConfig.name}</span>
+          {company.regNumber ? ` · ТТД ${company.regNumber}` : ""} · {siteConfig.address} · {siteConfig.phone} · {siteConfig.email} ·{" "}
+          {siteConfig.url.replace(/^https?:\/\//, "")}
+          <div className="mt-1">Дурдсан бүтээгдэхүүний нэр, барааны тэмдэг нь тухайн эрх эзэмшигчийн өмч юм.</div>
+        </div>
       </div>
 
       {!expired && items.length > 0 && q.stage !== "WON" && (

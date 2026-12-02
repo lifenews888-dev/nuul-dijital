@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { siteConfig } from "./site";
 import { adminRecipients } from "./notify-recipients";
 import { htmlToPreview, sendAdminPush } from "./push";
+import { wrapOfficial, type Signature } from "./official-email";
 
 const apiKey = process.env.RESEND_API_KEY;
 const resend = apiKey ? new Resend(apiKey) : null;
@@ -14,6 +15,13 @@ type SendArgs = {
   cc?: string | string[];
   /** Admin alerts only: the admin page to open (path like /admin/leads). */
   adminPath?: string;
+  /**
+   * Outgoing mail (with `to`) goes on letterhead. "person" signs with the
+   * signatory's name and title (letters, quotations), "company" with the legal
+   * name only (receipts, codes). `plain: true` skips the letterhead.
+   */
+  sign?: Signature;
+  plain?: boolean;
 };
 
 /** Subject prefix on every admin alert, so a mail filter can catch them all. */
@@ -35,7 +43,7 @@ function adminFooter(path: string): string {
  * so forms still work end-to-end during development.
  * `to` overrides the default inbox (used to email quotes to customers).
  */
-export async function sendEmail({ subject, html, replyTo, to, cc, adminPath }: SendArgs) {
+export async function sendEmail({ subject, html, replyTo, to, cc, adminPath, sign, plain }: SendArgs) {
   // No `to` → an alert for us: send it to every inbox set in Admin → Тохиргоо,
   // tag the subject, and add a button straight to the admin page.
   const isAdminAlert = !to;
@@ -48,6 +56,8 @@ export async function sendEmail({ subject, html, replyTo, to, cc, adminPath }: S
     });
     if (!subject.startsWith(ADMIN_ALERT_PREFIX)) subject = `${ADMIN_ALERT_PREFIX} ${subject}`;
     html = `${html}${adminFooter(adminPath ?? "/admin/inbox")}`;
+  } else if (!plain) {
+    html = await wrapOfficial(html, sign ?? "company");
   }
   if (!resend) {
     console.info("[mail] RESEND_API_KEY not set — email skipped:", subject);

@@ -29,6 +29,9 @@ export function CompanyProfileForm({ initial }: { initial: CompanyProfile }) {
       fd.set("companyRegNumber", form.regNumber);
       fd.set("companyVatNumber", form.vatNumber);
       fd.set("quoteValidDays", String(form.quoteValidDays));
+      fd.set("companySignatoryName", form.signatoryName);
+      fd.set("companySignatoryTitle", form.signatoryTitle);
+      fd.set("companyStampUrl", form.stampUrl);
       await saveCompanyProfile(fd);
       router.refresh();
     } finally {
@@ -51,8 +54,8 @@ export function CompanyProfileForm({ initial }: { initial: CompanyProfile }) {
         <div>
           <h2 className="text-lg font-semibold">Компанийн хуулийн мэдээлэл</h2>
           <p className="text-sm text-muted-foreground">
-            Албан ёсны үнийн саналын толгойд хэвлэгдэнэ. Байгууллагын худалдан авагч үнийг
-            уншихаасаа өмнө хэнтэй гэрээ хийхээ шалгадаг.
+            Үнийн санал, албан захидал, харилцагч руу явах бүх имэйлийн толгой, гарын үсгийн хэсэгт
+            хэвлэгдэнэ. Байгууллагын худалдан авагч үнийг уншихаасаа өмнө хэнтэй гэрээ хийхээ шалгадаг.
           </p>
         </div>
       </div>
@@ -84,6 +87,38 @@ export function CompanyProfileForm({ initial }: { initial: CompanyProfile }) {
             onChange={(e) => up("vatNumber", e.target.value)}
             placeholder="Хоосон бол үнийн саналд харагдахгүй"
           />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="companySignatoryTitle">Гарын үсэг зурах албан тушаал</Label>
+            <Input
+              id="companySignatoryTitle"
+              value={form.signatoryTitle}
+              onChange={(e) => up("signatoryTitle", e.target.value)}
+              placeholder="Гүйцэтгэх захирал"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="companySignatoryName">Нэр</Label>
+            <Input
+              id="companySignatoryName"
+              value={form.signatoryName}
+              onChange={(e) => up("signatoryName", e.target.value)}
+              placeholder="Б. Мөнхбат"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="companyStampUrl">Гарын үсэг + тамганы зураг (PNG, ил тод дэвсгэртэй — заавал биш)</Label>
+          <Input
+            id="companyStampUrl"
+            value={form.stampUrl}
+            onChange={(e) => up("stampUrl", e.target.value)}
+            placeholder="https://… (Медиа сангаас URL хуулж тавина)"
+          />
+          <p className="text-xs text-muted-foreground">
+            Хоосон бол хэвлэсэн үнийн санал дээр гараар гарын үсэг зурж, тамга дарах зай үлдэнэ.
+          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="quoteValidDays">Үнийн санал хүчинтэй хугацаа (хоног)</Label>

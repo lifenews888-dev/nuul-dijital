@@ -67,6 +67,7 @@ export async function sendClarificationRequest(
 
   await sendEmail({
     to: q.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject: `Үнийн санал гаргахад ${questions.length} зүйл тодруулах хэрэгтэй — ${siteConfig.name}`,
     html: `

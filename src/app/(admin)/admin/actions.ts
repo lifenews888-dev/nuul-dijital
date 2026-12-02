@@ -618,6 +618,7 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
 
   await sendEmail({
     to: q.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject,
     html: `
@@ -656,8 +657,7 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
         ${bankBlock}
 
         <p style="color:#666;margin-top:28px;font-size:14px">
-          Асуух зүйл байвал энэ имэйлд хариулах эсвэл ${siteConfig.phone} дугаараар холбогдоорой.<br/><br/>
-          Хүндэтгэсэн,<br/>${company.legalName || siteConfig.name}
+          Асуух зүйл байвал энэ имэйлд хариулах эсвэл ${siteConfig.phone} дугаараар холбогдоорой.
         </p>
       </div>`,
   });
@@ -752,19 +752,17 @@ export async function sendQuoteEmail(formData: FormData) {
 
   await sendEmail({
     to: b.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject: `Таны төслийн үнийн санал — ${siteConfig.name}`,
     html: `
       <div style="font-family:sans-serif;max-width:560px">
-        <h2 style="color:#2563EB;margin:0 0 4px">${siteConfig.name}</h2>
-        <p style="color:#666;margin:0 0 16px">${siteConfig.address} · ${siteConfig.phone}</p>
         <p>Сайн байна уу, ${escapeHtml(b.name)}.</p>
         <p>Таны илгээсэн төслийн брифийг үндэслэн дараах үнийн саналыг хүргүүлж байна:</p>
         <p style="font-size:24px;font-weight:800;color:#0A0A0A">${amount}</p>
         ${b.quoteNote ? `<p style="white-space:pre-line">${escapeHtml(b.quoteNote)}</p>` : ""}
         ${b.meetingAt ? `<p><strong>Санал болгож буй уулзалтын цаг:</strong> ${escapeHtml(b.meetingAt)}</p>` : ""}
         <p>Дэлгэрэнгүй ярилцахыг хүсвэл энэ имэйлд хариулна уу, эсвэл ${siteConfig.phone} дугаараар холбогдоорой.</p>
-        <p style="color:#666">Хүндэтгэсэн,<br/>${siteConfig.name}</p>
       </div>`,
   });
 
@@ -867,6 +865,9 @@ export async function saveCompanyProfile(formData: FormData) {
     "companyRegNumber",
     "companyVatNumber",
     "quoteValidDays",
+    "companySignatoryName",
+    "companySignatoryTitle",
+    "companyStampUrl",
   ] as const;
   for (const key of fields) {
     const value = str(formData, key);

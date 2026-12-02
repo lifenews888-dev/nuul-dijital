@@ -22,6 +22,12 @@ export type CompanyProfile = {
   legalName: string;
   /** How many days a quotation stays valid */
   quoteValidDays: number;
+  /** Who signs letters and quotations, e.g. "Б. Мөнхбат" */
+  signatoryName: string;
+  /** Their title, e.g. "Гүйцэтгэх захирал" */
+  signatoryTitle: string;
+  /** Optional transparent PNG of the signature + company seal for printed documents */
+  stampUrl: string;
 };
 
 const KEYS = [
@@ -29,6 +35,9 @@ const KEYS = [
   "companyVatNumber",
   "companyLegalName",
   "quoteValidDays",
+  "companySignatoryName",
+  "companySignatoryTitle",
+  "companyStampUrl",
 ] as const;
 
 export const EMPTY_PROFILE: CompanyProfile = {
@@ -36,6 +45,9 @@ export const EMPTY_PROFILE: CompanyProfile = {
   vatNumber: "",
   legalName: "",
   quoteValidDays: 14,
+  signatoryName: "",
+  signatoryTitle: "",
+  stampUrl: "",
 };
 
 export async function getCompanyProfile(): Promise<CompanyProfile> {
@@ -49,6 +61,9 @@ export async function getCompanyProfile(): Promise<CompanyProfile> {
       vatNumber: map.companyVatNumber?.trim() || "",
       legalName: map.companyLegalName?.trim() || "",
       quoteValidDays: Number.isFinite(days) && days > 0 ? days : EMPTY_PROFILE.quoteValidDays,
+      signatoryName: map.companySignatoryName?.trim() || "",
+      signatoryTitle: map.companySignatoryTitle?.trim() || "",
+      stampUrl: map.companyStampUrl?.trim() || "",
     };
   } catch {
     return EMPTY_PROFILE;

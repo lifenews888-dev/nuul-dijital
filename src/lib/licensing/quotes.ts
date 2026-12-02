@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { mntInWords } from "@/lib/amount-words";
 import { officialLicenceEmailHtml } from "@/data/official-licence";
 import type { Prisma, SoftwareQuote } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -175,6 +176,7 @@ export async function sendQuotationEmails(
 
   await sendEmail({
     to: quote.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject: `Үнийн санал ${quote.quoteNumber} — ${siteConfig.name}`,
     html: `
@@ -186,6 +188,7 @@ export async function sendQuotationEmails(
           <tr style="color:#666"><th style="padding:6px 12px;text-align:left">Бүтээгдэхүүн</th><th style="padding:6px 12px">Тоо</th><th style="padding:6px 12px;text-align:left">Хугацаа</th><th style="padding:6px 12px;text-align:right">Дүн</th></tr>
           ${lines}
           <tr><td colspan="3" style="padding:8px 12px;font-weight:700">Нийт</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
+          <tr><td colspan="4" style="padding:0 12px 8px;text-align:right;font-size:12px;font-style:italic;color:#555">(${mntInWords(totalMnt)})</td></tr>
         </table>
         <p>Хүчинтэй хугацаа: <strong>${validUntil.toISOString().slice(0, 10)}</strong> хүртэл.</p>
         ${msTermsHtml(items)}
@@ -219,6 +222,7 @@ export async function sendEnquiryAcknowledgement(q: SoftwareQuote): Promise<void
   const e = escapeHtml;
   await sendEmail({
     to: q.email,
+    sign: "person",
     replyTo: siteConfig.email,
     subject: `Таны лицензийн хүсэлтийг хүлээн авлаа — ${siteConfig.name}`,
     html: `
@@ -330,6 +334,7 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
         const who = distributorRecipients(auto, { microsoft: /microsoft/i.test(q.vendor ?? ""), escalate: true });
         await sendEmail({
           to: who.to,
+          sign: "person",
           cc: who.cc.length ? who.cc : undefined,
           replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
           subject: `Сануулга: үнийн хүсэлт хүлээгдэж байна — ${rfqReference(q)}`,
@@ -337,7 +342,6 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
             <p>Сайн байна уу,</p>
             <p>${e(rfqReference(q))} (${e(q.company)} — ${e(q.products)}) хүсэлтэд үнэ хараахан ирээгүй байна. Эцсийн хэрэглэгч хүлээж байгаа тул боломжтой бол өнөөдөртөө үнэ эсвэл тодруулах асуултаа доорх холбоосоор илгээнэ үү.</p>
             <p style="margin:20px 0"><a href="${distributorUrl(q.id)}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнэ оруулах / асуух</a></p>
-            <p>Хүндэтгэсэн,<br/>Нүүл Дижитал ХХК (D000165)</p>
           </div>`,
         }).catch(() => undefined);
       }
@@ -362,6 +366,7 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
     if (!ordered) {
       await sendEmail({
         to: q.email,
+        sign: "person",
         replyTo: siteConfig.email,
         subject: `Үнийн санал ${q.quoteNumber} — асуух зүйл байна уу?`,
         html: `
@@ -405,6 +410,7 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
 
     await sendEmail({
       to: sub.organization.billingEmail,
+      sign: "person",
       replyTo: siteConfig.email,
       subject: `Лицензийн хугацаа ${periodKey}-нд дуусна — ${label}`,
       html: `

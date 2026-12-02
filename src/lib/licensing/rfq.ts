@@ -90,6 +90,7 @@ export async function sendDistributorRfq(
   const who = distributorRecipients(auto, { microsoft });
   await sendEmail({
     to: who.to,
+    sign: "person",
     cc: [...who.cc, RFQ_REPLY_TO],
     replyTo: RFQ_REPLY_TO,
     subject: `Үнийн санал хүсэх — ${company.legalName || "Нүүл Дижитал ХХК"} (${DEALER_CODE}) — ${ref}`,
@@ -115,7 +116,6 @@ export async function sendDistributorRfq(
         ${q.message ? `<p style="color:#666;margin-bottom:4px">Эцсийн хэрэглэгчийн тайлбар:</p><div style="white-space:pre-line;background:#f3f4f6;border-radius:10px;padding:10px 12px">${e(q.message)}</div>` : ""}
         <p style="margin:22px 0"><a href="${distributorUrl(q.id)}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнэ оруулах эсвэл тодруулга асуух</a></p>
         <p style="color:#444;font-size:13px">Дээрх холбоосоор үнээ оруулбал эцсийн хэрэглэгчид үнийн санал автоматаар очно. Тодруулах зүйл байвал тэнд бичихэд эцсийн хэрэглэгч рүү шууд илгээгдэж, хариулт нь танд ирнэ. Энэ имэйлд (${RFQ_REPLY_TO}) хариу бичиж ч болно.</p>
-        <p>Хүндэтгэсэн,<br/>${e(company.legalName || "Нүүл Дижитал ХХК")}<br/>${siteConfig.phone}</p>
       </div>`,
   });
 
