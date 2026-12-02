@@ -24,7 +24,12 @@ async function waitingCounts(): Promise<Record<string, number>> {
   if (!process.env.DATABASE_URL) return {};
   const [briefs, softwareQuotes, leads, contacts, meetings, support, serviceOrders, domainOrders] = await Promise.all([
     count(() => db.projectBrief.count({ where: { status: "NEW" } })),
-    count(() => db.softwareQuote.count({ where: { status: "NEW" } })),
+    // New requests, plus ones where MONT has priced but nobody sent the quote yet.
+    count(() =>
+      db.softwareQuote.count({
+        where: { OR: [{ status: "NEW" }, { distributorRepliedAt: { not: null }, totalMnt: null, status: { not: "LOST" } }] },
+      })
+    ),
     count(() => db.lead.count({ where: { status: "NEW" } })),
     count(() => db.contactMessage.count({ where: { read: false } })),
     count(() => db.meeting.count({ where: { status: "REQUESTED" } })),

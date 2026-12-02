@@ -54,6 +54,7 @@ export async function POST(req: Request) {
 
     await sendEmail({
       subject: `Лицензийн хүсэлт — ${d.company}`,
+      adminPath: saved ? `/admin/software-quotes/${saved.id}` : "/admin/software-quotes",
       replyTo: d.email,
       html: `
         <h2 style="font-family:sans-serif">Программ хангамжийн лицензийн хүсэлт</h2>

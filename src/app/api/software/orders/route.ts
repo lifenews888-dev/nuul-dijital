@@ -49,6 +49,7 @@ export async function POST(req: Request) {
 
     await sendEmail({
       subject: `Шинэ лицензийн захиалга — ${order.orderNumber}`,
+      adminPath: `/admin/services/orders/${order.id}`,
       replyTo: order.customerEmail,
       html: `
         <h2 style="font-family:sans-serif">Шинэ лицензийн захиалга</h2>

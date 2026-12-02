@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { siteConfig } from "./site";
+import { adminRecipients } from "./notify-recipients";
 
 const apiKey = process.env.RESEND_API_KEY;
 const resend = apiKey ? new Resend(apiKey) : null;
@@ -10,7 +11,22 @@ type SendArgs = {
   replyTo?: string;
   to?: string | string[];
   cc?: string | string[];
+  /** Admin alerts only: the admin page to open (path like /admin/leads). */
+  adminPath?: string;
 };
+
+/** Subject prefix on every admin alert, so a mail filter can catch them all. */
+export const ADMIN_ALERT_PREFIX = "[Nuul]";
+
+function adminFooter(path: string): string {
+  const url = `${siteConfig.url}${path}`;
+  const all = `${siteConfig.url}/admin/inbox`;
+  return `
+    <div style="font-family:sans-serif;margin-top:24px;padding-top:16px;border-top:1px solid #eee">
+      <a href="${url}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Админд нээх →</a>
+      ${path !== "/admin/inbox" ? `<a href="${all}" style="margin-left:12px;color:#2563eb">Бүх ирсэн хүсэлт</a>` : ""}
+    </div>`;
+}
 
 /**
  * Sends a transactional email via Resend.
@@ -18,19 +34,32 @@ type SendArgs = {
  * so forms still work end-to-end during development.
  * `to` overrides the default inbox (used to email quotes to customers).
  */
-export async function sendEmail({ subject, html, replyTo, to, cc }: SendArgs) {
+export async function sendEmail({ subject, html, replyTo, to, cc, adminPath }: SendArgs) {
+  // No `to` → an alert for us: send it to every inbox set in Admin → Тохиргоо,
+  // tag the subject, and add a button straight to the admin page.
+  const isAdminAlert = !to;
+  if (isAdminAlert) {
+    if (!subject.startsWith(ADMIN_ALERT_PREFIX)) subject = `${ADMIN_ALERT_PREFIX} ${subject}`;
+    html = `${html}${adminFooter(adminPath ?? "/admin/inbox")}`;
+  }
   if (!resend) {
     console.info("[mail] RESEND_API_KEY not set — email skipped:", subject);
     return { skipped: true };
   }
-  await resend.emails.send({
+  const result = await resend.emails.send({
     from: process.env.CONTACT_FROM_EMAIL ?? "Nuul Digital <noreply@nuul.digital>",
-    to: to ?? process.env.CONTACT_TO_EMAIL ?? siteConfig.email,
+    to: to ?? (await adminRecipients()),
     subject,
     html,
     ...(replyTo ? { replyTo } : {}),
     ...(cc ? { cc } : {}),
   });
+  // Resend reports failures in the result instead of throwing — surface them,
+  // otherwise a rejected alert disappears without a trace.
+  if (result.error) {
+    console.error("[mail] send failed:", subject, result.error);
+    return { sent: false, error: result.error.message };
+  }
   return { sent: true };
 }
 

@@ -73,6 +73,7 @@ export async function distributorAsks(id: string, question: string): Promise<voi
   });
   await sendEmail({
     subject: `MONT асуулт → харилцагч (${q.company}) — ${ref}`,
+    adminPath: `/admin/software-quotes/${id}`,
     html: `<p style="font-family:sans-serif">${escapeHtml(q.company)}-д автоматаар илгээсэн:</p>${box(question)}`,
   }).catch(() => undefined);
   await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT тодруулга асуусан → харилцагч руу илгээсэн (${ref})` });
@@ -127,6 +128,7 @@ export async function distributorRepliesNuul(id: string, text: string): Promise<
   const ref = rfqReference(q);
   await sendEmail({
     subject: `MONT хариулсан (${q.company}) — ${ref}`,
+    adminPath: `/admin/software-quotes/${id}`,
     html: `<div style="font-family:sans-serif"><p>${escapeHtml(q.company)}-ийн хүсэлтийн талаар MONT бичсэн:</p>${box(text)}</div>`,
   }).catch(() => undefined);
   await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT Нүүлд хариулсан (${ref})` });
@@ -143,6 +145,7 @@ export async function customerAnswers(id: string, answer: string): Promise<void>
     // We asked, so the answer comes to us, not to the distributor.
     await sendEmail({
       subject: `Харилцагч хариулсан (${q.company}) — ${ref}`,
+      adminPath: `/admin/software-quotes/${id}`,
       html: `<div style="font-family:sans-serif">${asked ? `<p style="color:#666;margin-bottom:0">Таны асуулт:</p>${box(asked)}` : ""}<p style="color:#666;margin-bottom:0">Хариулт:</p>${box(answer)}</div>`,
     }).catch(() => undefined);
     await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `Харилцагч Нүүлийн асуултад хариулсан (${ref})` });
@@ -190,6 +193,7 @@ export async function distributorPrices(
       const q = await quoteFromDistributor(id, lines, { vendorSlug, saveAsSku: true });
       await sendEmail({
         subject: `MONT үнэ ирж, үнийн санал автоматаар илгээгдлээ — ${q.company} (${ref})`,
+        adminPath: `/admin/software-quotes/${id}`,
         html: `<p style="font-family:sans-serif">${escapeHtml(q.company)}: ${q.totalMnt?.toLocaleString("en-US")}₮ — №${q.quoteNumber}.</p>`,
       }).catch(() => undefined);
       await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: `MONT үнэ оруулсан → үнийн санал автоматаар илгээгдсэн (${ref})` });
@@ -208,6 +212,7 @@ export async function distributorPrices(
   });
   await sendEmail({
     subject: `MONT үнэ ирлээ — баталгаажуулж илгээнэ үү (${q0.company}, ${ref})`,
+    adminPath: `/admin/software-quotes/${id}`,
     html: `<p style="font-family:sans-serif">${escapeHtml(q0.company)}-ийн хүсэлтэд MONT үнэ оруулсан. Админ → Лицензийн хүсэлт дээр шалгаад харилцагч руу илгээнэ үү.${
       over.length
         ? " Автоматаар илгээгээгүй: манай үнэ үйлдвэрлэгчийн албан үнээс өндөр гарч байна."

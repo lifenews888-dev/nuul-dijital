@@ -7,20 +7,27 @@ import { BankSettingsForm } from "@/components/admin/bank-settings";
 import { CompanyProfileForm } from "@/components/admin/company-settings";
 import { LogoSettings } from "@/components/admin/logo-settings";
 import { VercelSettings } from "@/components/admin/vercel-settings";
+import { NotifySettingsForm } from "@/components/admin/notify-settings";
+import { db } from "@/lib/db";
+import { NOTIFY_EMAILS_KEY, defaultAdminRecipients, parseEmailList } from "@/lib/notify-recipients";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
   await requireUser();
-  const [logoUrl, vercel, bank, company] = await Promise.all([
+  const [logoUrl, vercel, bank, company, notifyRow] = await Promise.all([
     getLogoUrl(),
     getVercelConfig(),
     getBankSettings(),
     getCompanyProfile(),
+    process.env.DATABASE_URL
+      ? db.siteSetting.findUnique({ where: { key: NOTIFY_EMAILS_KEY } }).catch(() => null)
+      : Promise.resolve(null),
   ]);
   return (
     <div className="space-y-8">
-      <AdminHeader title="Тохиргоо" description="Лого, компанийн мэдээлэл, банк, сошиал холбоос, Vercel зэрэг ерөнхий тохиргоо." />
+      <AdminHeader title="Тохиргоо" description="Мэдэгдэл, лого, компанийн мэдээлэл, банк, сошиал холбоос, Vercel зэрэг ерөнхий тохиргоо." />
+      <NotifySettingsForm saved={parseEmailList(notifyRow?.value)} fallback={defaultAdminRecipients()} />
       <LogoSettings current={logoUrl} />
       <CompanyProfileForm initial={company} />
       <BankSettingsForm initial={bank} />

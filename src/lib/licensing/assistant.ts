@@ -88,6 +88,7 @@ export async function captureChatLicenseLead(
 
   await sendEmail({
     subject: "AI чатаас лицензийн сонирхол ирлээ",
+    adminPath: `/admin/software-quotes/${quote.id}`,
     replyTo: email,
     html: `
       <h2 style="font-family:sans-serif">AI чат → лицензийн лид</h2>

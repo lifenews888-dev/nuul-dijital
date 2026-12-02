@@ -32,6 +32,7 @@ export async function POST(req: Request) {
 
     await sendEmail({
       subject: `Шинэ уулзалтын хүсэлт — ${d.name}`,
+      adminPath: "/admin/meetings",
       replyTo: d.email,
       html: `
         <h2 style="font-family:sans-serif">Шинэ уулзалтын хүсэлт</h2>

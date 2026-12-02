@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
+import { row, sendEmail } from "@/lib/mail";
 import { captureChatLicenseLead, licenseKnowledge } from "@/lib/licensing/assistant";
 
 export const runtime = "nodejs";
@@ -147,6 +148,12 @@ async function* fallbackStream(text: string): AsyncGenerator<string> {
 async function persistExchange(sessionId: string, userText: string, reply: string, ua: string | undefined) {
   const email = userText.match(EMAIL_RE)?.[0];
   const phone = userText.match(PHONE_RE)?.[0];
+  // Only the first time a visitor leaves contact details is worth an alert.
+  const before =
+    email || phone
+      ? await persist((db) => db.chatSession.findUnique({ where: { id: sessionId }, select: { email: true, phone: true } }))
+      : null;
+  const firstContact = Boolean(email || phone) && !before?.email && !before?.phone;
   await persist((db) =>
     db.chatSession.upsert({
       where: { id: sessionId },
@@ -176,6 +183,20 @@ async function persistExchange(sessionId: string, userText: string, reply: strin
       },
     })
   );
+  if (firstContact) {
+    await sendEmail({
+      subject: `AI чатаар холбоо барих мэдээлэл үлдээлээ — ${email ?? phone}`,
+      ...(email ? { replyTo: email } : {}),
+      adminPath: `/admin/chats/${sessionId}`,
+      html: `
+        <h2 style="font-family:sans-serif">AI чатаас холбоо барих мэдээлэл ирлээ</h2>
+        <table style="font-family:sans-serif;border-collapse:collapse">
+          ${row("Имэйл", email)}
+          ${row("Утас", phone)}
+          ${row("Зочны зурвас", userText.slice(0, 1000))}
+        </table>`,
+    }).catch((err) => console.error("[chat] alert", err));
+  }
 }
 
 export async function POST(req: Request) {

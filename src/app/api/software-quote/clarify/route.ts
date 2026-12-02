@@ -67,6 +67,7 @@ export async function POST(req: Request) {
       }
       await sendEmail({
         subject: `Лицензийн хүсэлт тодорлоо — ${q.company}`,
+        adminPath: `/admin/software-quotes/${id}`,
         html: `<p style="font-family:sans-serif">${escapeHtml(q.company)} хүсэлтээ тодрууллаа: <strong>${escapeHtml(q.products)}</strong>.<br/>${
           rfq ? "Дистрибьютор руу автоматаар үнийн хүсэлт илгээсэн." : "Админ дээрээс шалгаж дистрибьютор руу илгээнэ үү."
         }</p>`,

@@ -76,6 +76,7 @@ export async function POST(req: Request) {
 
     await sendEmail({
       subject: `Шинэ төслийн бриф — ${d.name}`,
+      adminPath: brief ? `/admin/briefs/${brief.id}` : "/admin/briefs",
       replyTo: d.email,
       html: `
         <h2 style="font-family:sans-serif">Шинэ төслийн бриф</h2>

@@ -23,6 +23,7 @@ export async function POST(req: Request) {
 
     await sendEmail({
       subject: `Шинэ холбоо барих хүсэлт — ${name}`,
+      adminPath: "/admin/contacts",
       replyTo: email,
       html: `
         <h2 style="font-family:sans-serif">Шинэ холбоо барих хүсэлт</h2>

@@ -64,6 +64,7 @@ export async function POST(req: Request) {
 
     await sendEmail({
       subject: `⏳ ${serviceLabel} waitlist — ${d.email}`,
+      adminPath: "/admin/leads",
       replyTo: d.email,
       html: `
         <h2 style="font-family:sans-serif">Шинэ waitlist бүртгэл</h2>

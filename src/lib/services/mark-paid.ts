@@ -95,6 +95,7 @@ export async function markServiceOrderPaid(
 
   await sendEmail({
     subject: `${serviceLabel} төлбөр хүлээн авлаа — ${order.orderNumber}`,
+    adminPath: `/admin/services/orders/${order.id}`,
     replyTo: order.customerEmail,
     html: `
       <h2 style="font-family:sans-serif">Төлбөр хүлээн авлаа</h2>

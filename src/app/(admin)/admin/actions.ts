@@ -19,6 +19,8 @@ import {
 import { assertCan } from "@/lib/rbac";
 import { snapshotRevision, type RevisionEntity } from "@/lib/revisions";
 import { logActivity } from "@/lib/activity";
+import { sendEmail } from "@/lib/mail";
+import { NOTIFY_EMAILS_KEY, adminRecipients, parseEmailList } from "@/lib/notify-recipients";
 
 type Results = { label: string; value: string }[];
 type Quote = { quote: string; author: string; role: string } | undefined;
@@ -900,4 +902,43 @@ export async function deleteChat(formData: FormData) {
   await db.chatSession.delete({ where: { id } });
   await logActivity({ action: "DELETE", entity: "ChatSession", entityId: id, summary: "AI чат устгасан" });
   revalidatePath("/admin/chats");
+}
+
+// ---------------- Admin alert inboxes ----------------
+
+/** Inboxes that receive "new request" alerts (comma / newline separated). */
+export async function saveNotifyEmails(formData: FormData): Promise<{ ok: boolean; saved: string[]; error?: string }> {
+  await requirePermission("settings", "update");
+  const raw = str(formData, "emails");
+  const list = parseEmailList(raw);
+  if (raw && !list.length) return { ok: false, saved: [], error: "Зөв имэйл хаяг олдсонгүй." };
+  if (list.length) {
+    const value = list.join(", ");
+    await db.siteSetting.upsert({ where: { key: NOTIFY_EMAILS_KEY }, update: { value }, create: { key: NOTIFY_EMAILS_KEY, value } });
+  } else {
+    await db.siteSetting.deleteMany({ where: { key: NOTIFY_EMAILS_KEY } });
+  }
+  await logActivity({
+    action: "UPDATE",
+    entity: "SiteSetting",
+    summary: list.length ? `Мэдэгдлийн имэйл: ${list.join(", ")}` : "Мэдэгдлийн имэйлийг анхны утганд буцаасан",
+  });
+  revalidatePath("/admin/settings");
+  return { ok: true, saved: list };
+}
+
+/** Send one test alert to the saved inboxes, so delivery can be checked. */
+export async function sendTestNotification(): Promise<{ ok: boolean; to: string[]; error?: string }> {
+  await requirePermission("settings", "update");
+  const to = await adminRecipients();
+  const res = await sendEmail({
+    subject: "Туршилт — мэдэгдэл хүрч байна",
+    adminPath: "/admin/inbox",
+    html: `<p style="font-family:sans-serif">Энэ имэйл ирсэн бол сайтаар ирсэн шинэ хүсэлтийн мэдэгдэл энэ хаягт хүрнэ.</p>
+      <p style="font-family:sans-serif;color:#666">Gmail-д шүүлтүүр тавих бол: <b>subject:[Nuul]</b> гэсэн гарчигтай бүх имэйл админы мэдэгдэл.</p>`,
+  });
+  await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: `Туршилтын мэдэгдэл илгээсэн → ${to.join(", ")}` });
+  if ("skipped" in res) return { ok: false, to, error: "RESEND_API_KEY тохируулаагүй — имэйл явахгүй байна." };
+  if (!res.sent) return { ok: false, to, error: res.error ?? "Илгээж чадсангүй." };
+  return { ok: true, to };
 }

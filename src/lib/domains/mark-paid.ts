@@ -138,6 +138,7 @@ export async function markOrderPaid(
       ? `Домэйн шинэчлэлтийн төлбөр — ${order.orderNumber}`
       : `Домэйн төлбөр хүлээн авлаа — ${order.orderNumber}`,
     replyTo: order.customerEmail,
+    adminPath: `/admin/domains/orders/${order.id}`,
     html: `
       <h2 style="font-family:sans-serif">Төлбөр хүлээн авлаа</h2>
       <table style="font-family:sans-serif;border-collapse:collapse">

@@ -39,7 +39,9 @@ import {
   LogOut,
   BadgeDollarSign,
   Gauge,
+  BellRing,
 } from "lucide-react";
+import { InboxBell, useAdminInbox } from "@/components/admin/inbox-bell";
 import { LogoMark } from "@/components/shared/logo";
 import { ROLE_LABELS, visibleSections, type Role } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
@@ -67,6 +69,7 @@ const GROUPS: NavGroup[] = [
   {
     title: "Хүсэлт ба борлуулалт",
     items: [
+      { href: "/admin/inbox", label: "Ирсэн бүх хүсэлт", icon: BellRing, section: "leads", badge: "inbox" },
       { href: "/admin/briefs", label: "Төслийн хүсэлт", icon: ClipboardList, section: "leads", badge: "briefs" },
       { href: "/admin/software-quotes", label: "Лицензийн хүсэлт", icon: KeyRound, section: "leads", badge: "softwareQuotes" },
       { href: "/admin/leads", label: "Үнийн санал хүсэлт", icon: Inbox, section: "leads", badge: "leads" },
@@ -147,6 +150,8 @@ export function AdminShell({
   }, [contentActive]);
   const roleLabel = ROLE_LABELS[(user.role as Role) ?? "USER"] ?? user.role;
   const [open, setOpen] = useState(false);
+  const inbox = useAdminInbox();
+  const allCounts = { ...counts, inbox: inbox.unseen.length };
 
   // close the mobile drawer on navigation
   useEffect(() => {
@@ -164,12 +169,15 @@ export function AdminShell({
           "lg:translate-x-0"
         )}
       >
-        <Link href="/admin" className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
-          <LogoMark size={30} />
-          <span className="font-bold">
-            nuul<span className="text-accent">.</span> admin
-          </span>
-        </Link>
+        <div className="flex items-center justify-between border-b border-white/10 py-3 pl-5 pr-3">
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <LogoMark size={30} />
+            <span className="font-bold">
+              nuul<span className="text-accent">.</span> admin
+            </span>
+          </Link>
+          <InboxBell inbox={inbox} className="hidden lg:flex" />
+        </div>
 
         <nav className="flex flex-1 flex-col gap-4 overflow-y-auto p-3">
           {groups.map((group, gi) => {
@@ -195,7 +203,7 @@ export function AdminShell({
                 {expanded &&
                   group.items.map((item) => {
                     const active = isActive(item, pathname);
-                    const count = item.badge ? counts[item.badge] ?? 0 : 0;
+                    const count = item.badge ? allCounts[item.badge as keyof typeof allCounts] ?? 0 : 0;
                     return (
                       <Link
                         key={item.href}
@@ -260,9 +268,12 @@ export function AdminShell({
             <LogoMark size={26} />
             <span className="font-bold">admin</span>
           </Link>
-          <button onClick={() => signOut({ callbackUrl: "/" })} aria-label="Гарах" className="text-sm text-muted-foreground">
-            <LogOut className="size-5" />
-          </button>
+          <div className="flex items-center gap-1">
+            <InboxBell inbox={inbox} />
+            <button onClick={() => signOut({ callbackUrl: "/" })} aria-label="Гарах" className="flex size-9 items-center justify-center text-sm text-muted-foreground">
+              <LogOut className="size-5" />
+            </button>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-[1280px] p-5 lg:p-8">{children}</main>

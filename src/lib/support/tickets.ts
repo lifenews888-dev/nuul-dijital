@@ -8,6 +8,45 @@ import { db } from "@/lib/db";
 import { computeSlaDueAt, resolveOrgSlaPlan } from "@/lib/support/sla";
 import { generateUniqueTicketNumber } from "@/lib/support/ticket-number";
 import type { PublicTicketDetail, PublicTicketMessage, PublicTicketSummary } from "@/lib/support/types";
+import { escapeHtml, row, sendEmail } from "@/lib/mail";
+
+const PRIORITY_MN: Record<string, string> = { LOW: "Бага", NORMAL: "Энгийн", HIGH: "Өндөр", URGENT: "Яаралтай" };
+
+/** Tell the team a customer opened or answered a ticket. Never throws. */
+async function alertSupportTeam(ticketId: string, body: string, kind: "new" | "reply"): Promise<void> {
+  try {
+    const t = await db.supportTicket.findUnique({
+      where: { id: ticketId },
+      select: {
+        number: true,
+        subject: true,
+        priority: true,
+        category: true,
+        organization: { select: { name: true } },
+        user: { select: { name: true, email: true } },
+      },
+    });
+    if (!t) return;
+    const urgent = t.priority === "URGENT" || t.priority === "HIGH";
+    await sendEmail({
+      subject: `${urgent ? "🔴 " : ""}${kind === "new" ? "Шинэ дэмжлэгийн хүсэлт" : "Харилцагч тикетэд хариулсан"} ${t.number} — ${t.subject}`,
+      replyTo: t.user.email,
+      adminPath: `/admin/support/${ticketId}`,
+      html: `
+        <h2 style="font-family:sans-serif">${kind === "new" ? "Шинэ дэмжлэгийн хүсэлт" : "Тикетэд шинэ зурвас"}</h2>
+        <table style="font-family:sans-serif;border-collapse:collapse">
+          ${row("Тикет", t.number)}
+          ${row("Байгууллага", t.organization.name)}
+          ${row("Илгээсэн", `${t.user.name ?? ""} <${t.user.email}>`)}
+          ${row("Ач холбогдол", PRIORITY_MN[t.priority] ?? t.priority)}
+          ${row("Гарчиг", t.subject)}
+        </table>
+        <div style="font-family:sans-serif;white-space:pre-wrap;margin-top:12px;padding:12px;background:#f6f6f6;border-radius:8px">${escapeHtml(body.slice(0, 4000))}</div>`,
+    });
+  } catch (err) {
+    console.error("[support] alert", err);
+  }
+}
 
 type TicketRow = {
   id: string;
@@ -146,6 +185,8 @@ export async function createSupportTicket(
     return created;
   });
 
+  await alertSupportTeam(ticket.id, input.body, "new");
+
   return {
     ...toSummary(ticket),
     domainOrderId: ticket.domainOrderId,
@@ -186,6 +227,8 @@ export async function addCustomerTicketMessage(
       },
     });
   });
+
+  await alertSupportTeam(ticketId, body, "reply");
 
   return getOrgTicketDetail(orgId, ticketId, userId);
 }
