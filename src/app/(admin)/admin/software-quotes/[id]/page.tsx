@@ -281,6 +281,39 @@ export default async function SoftwareQuoteDetailPage({
                 )}
               </span>
             </div>
+            <details className="mt-3 rounded-lg border border-white/10 p-3">
+              <summary className="cursor-pointer text-xs font-medium text-accent">MCD-д хуулах мэдээлэл (Customer, Profile for Vendor, MCA)</summary>
+              <dl className="mt-2 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+                {[
+                  ["Customer name / Company name", q.company],
+                  ["INN (Tax ID) — регистр", q.regNumber || "— дутуу"],
+                  ["Profile email", q.email],
+                  ["Овог нэр (First / Last name)", q.contactName],
+                  ["Phone", q.phone],
+                  ["Address", msTenant?.profile?.address || "— дутуу"],
+                  ["City", msTenant?.profile?.city || "— дутуу"],
+                  ["Postal code", msTenant?.profile?.postalCode || "— дутуу"],
+                  ["Country", "Mongolia"],
+                  ["Domain prefix", msTenant?.domain || "—"],
+                  ["Educational organization", q.orgType === "EDUCATION" ? "Тийм (support-оор батлуулна)" : "Үгүй"],
+                  ["Microsoft ID (Tenant ID)", msTenant?.tenantId || "—"],
+                  [
+                    "MCA: Name / Surname / E-mail / Telephone",
+                    msTenant?.mcaAcceptor
+                      ? `${msTenant.mcaAcceptor.firstName} / ${msTenant.mcaAcceptor.lastName} / ${msTenant.mcaAcceptor.email} / ${msTenant.mcaAcceptor.phone ?? "—"}`
+                      : msTenant?.mcaAcceptedAt
+                        ? msTenant.mcaAcceptedBy ?? "—"
+                        : "— зөвшөөрөөгүй",
+                  ],
+                  ["MCA Date of Agreement", msTenant?.mcaAcceptedAt ? formatDate(new Date(msTenant.mcaAcceptedAt)) : "—"],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex gap-2">
+                    <dt className="text-muted-foreground">{k}:</dt>
+                    <dd className={String(v).startsWith("—") ? "text-warning" : "select-all text-foreground"}>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
             {!msTenant?.mcaAcceptedAt && (
               <form action={adminMarkMca} className="mt-2 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={q.id} />

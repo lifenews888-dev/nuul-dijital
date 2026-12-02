@@ -40,9 +40,13 @@ export default async function MsSetupPage({ params }: { params: Promise<{ token:
                 tenantId: t.tenantId ?? "",
                 adminEmail: t.adminEmail ?? "",
                 azureOwners: t.azureOwners?.join(", ") ?? "",
+                address: t.profile?.address ?? "",
+                city: t.profile?.city ?? "Улаанбаатар",
+                postalCode: t.profile?.postalCode ?? "",
               }}
               mcaAccepted={t.mcaAcceptedAt ? (t.mcaAcceptedBy ?? "Зөвшөөрсөн") : null}
               mcaUrl={MCA_URL}
+              needReg={!q.regNumber}
             />
           </div>
           <aside className="flex flex-col gap-4 text-sm">

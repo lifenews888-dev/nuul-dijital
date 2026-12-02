@@ -464,6 +464,10 @@ export type MsTenant = {
   /** When we asked for these details / when the customer sent them from the setup page. */
   setupSentAt?: string;
   setupSubmittedAt?: string;
+  /** Customer profile the distributor portal requires for Microsoft ("Profile for Vendor"). */
+  profile?: { address?: string; city?: string; postalCode?: string };
+  /** The person who accepted the MCA — the portal's MCA form needs name, surname, email and phone. */
+  mcaAcceptor?: { firstName: string; lastName: string; title?: string; email: string; phone?: string };
 };
 
 export const needsMsTenant = (items: RequestedItem[]) => items.some((i) => i.vendor === "microsoft");
@@ -498,6 +502,12 @@ export function msTenantGaps(t: MsTenant | null | undefined, opts: { azure?: boo
     if (!t.adminEmail) gaps.push("Global admin-ий имэйл — reseller урилгыг тэр хүн баталгаажуулна");
   }
   if (t?.has === "NO" && !t.domain) gaps.push("Шинэ tenant-ийн нэр (xxx.onmicrosoft.com-ийн xxx хэсэг)");
+  if (!t?.profile?.address || !t?.profile?.city || !t?.profile?.postalCode) {
+    gaps.push("Байгууллагын хаяг, хот, шуудангийн код (Microsoft-ын харилцагчийн профайлд заавал)");
+  }
+  if (t?.mcaAcceptedAt && t.mcaVia !== "checkout" && !t.mcaAcceptor?.email) {
+    gaps.push("MCA зөвшөөрсөн хүний овог, нэр, имэйл, утас (MCA маягтад заавал)");
+  }
   if (!t?.mcaAcceptedAt) gaps.push("Microsoft Customer Agreement (MCA)-ыг харилцагч зөвшөөрөөгүй — төлбөр хийхдээ зөвшөөрнө, эсвэл утсаар баталгаажуулаад тэмдэглэнэ");
   return gaps;
 }

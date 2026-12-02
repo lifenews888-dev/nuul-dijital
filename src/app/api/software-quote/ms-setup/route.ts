@@ -15,9 +15,16 @@ const bodySchema = z.object({
   tenantId: z.string().trim().max(60).optional(),
   adminEmail: z.string().trim().email().max(200).optional().or(z.literal("")),
   azureOwners: z.string().max(400).optional(),
+  regNumber: z.string().trim().regex(/^\d{7}$/).optional(),
+  address: z.string().trim().max(300).optional(),
+  city: z.string().trim().max(100).optional(),
+  postalCode: z.string().trim().max(20).optional(),
   mcaAccept: z.boolean().optional(),
-  mcaName: z.string().trim().max(120).optional(),
+  mcaFirstName: z.string().trim().max(80).optional(),
+  mcaLastName: z.string().trim().max(80).optional(),
   mcaTitle: z.string().trim().max(120).optional(),
+  mcaEmail: z.string().trim().email().max(200).optional().or(z.literal("")),
+  mcaPhone: z.string().trim().max(40).optional(),
 });
 
 /** The customer (or their IT admin) sends Microsoft activation details from /software/ms-setup/[token]. */
@@ -38,7 +45,7 @@ export async function POST(req: Request) {
     if (tenantId && !GUID_RE.test(tenantId)) {
       return NextResponse.json({ error: "tenantId" }, { status: 422 });
     }
-    if (d.mcaAccept && (!d.mcaName || !d.mcaTitle)) {
+    if (d.mcaAccept && (!d.mcaFirstName || !d.mcaLastName || !d.mcaTitle || !d.mcaEmail || !d.mcaPhone)) {
       return NextResponse.json({ error: "mca" }, { status: 422 });
     }
 
@@ -52,15 +59,34 @@ export async function POST(req: Request) {
       tenantId: tenantId ?? prev.tenantId,
       adminEmail: d.adminEmail || prev.adminEmail,
       ...(owners.length ? { azureOwners: owners } : {}),
+      profile: {
+        address: d.address || prev.profile?.address,
+        city: d.city || prev.profile?.city,
+        postalCode: d.postalCode || prev.profile?.postalCode,
+      },
       setupSubmittedAt: now,
       // Acceptance is recorded once, with who accepted and in what role.
       ...(d.mcaAccept && !prev.mcaAcceptedAt
-        ? { mcaAcceptedAt: now, mcaAcceptedBy: `${d.mcaName}, ${d.mcaTitle}`, mcaVia: "setup" as const }
+        ? {
+            mcaAcceptedAt: now,
+            mcaAcceptedBy: `${d.mcaLastName} ${d.mcaFirstName}, ${d.mcaTitle}`,
+            mcaVia: "setup" as const,
+            mcaAcceptor: {
+              firstName: d.mcaFirstName!,
+              lastName: d.mcaLastName!,
+              title: d.mcaTitle,
+              email: d.mcaEmail!,
+              phone: d.mcaPhone,
+            },
+          }
         : {}),
     };
     const saved = await db.softwareQuote.update({
       where: { id },
-      data: { msTenant: next as unknown as Prisma.InputJsonValue },
+      data: {
+        msTenant: next as unknown as Prisma.InputJsonValue,
+        ...(d.regNumber && !q.regNumber ? { regNumber: d.regNumber } : {}),
+      },
     });
 
     await logActivity({
@@ -80,6 +106,7 @@ export async function POST(req: Request) {
         <p>Домэйн: <strong>${e(next.domain ?? "—")}</strong> · Tenant ID: <strong>${e(next.tenantId ?? "—")}</strong> · Admin: <strong>${e(next.adminEmail ?? "—")}</strong>${
           next.azureOwners?.length ? ` · Azure owner: <strong>${e(next.azureOwners.join(", "))}</strong>` : ""
         }</p>
+        <p>Хаяг: ${e([next.profile?.address, next.profile?.city, next.profile?.postalCode].filter(Boolean).join(", ") || "—")}</p>
         <p>MCA: ${next.mcaAcceptedAt ? `✓ ${e(next.mcaAcceptedBy ?? "")}` : "зөвшөөрөөгүй"}</p>
         ${gaps.length ? `<p>Дутуу: ${gaps.map(e).join("; ")}</p>` : "<p>Бүрэн — MCD-д профайл импортлоход бэлэн.</p>"}
       </div>`,

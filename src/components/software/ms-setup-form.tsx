@@ -10,7 +10,16 @@ const SELECT =
   "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground outline-none focus:border-accent";
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Initial = { has: "" | "YES" | "NO"; domain: string; tenantId: string; adminEmail: string; azureOwners: string };
+type Initial = {
+  has: "" | "YES" | "NO";
+  domain: string;
+  tenantId: string;
+  adminEmail: string;
+  azureOwners: string;
+  address: string;
+  city: string;
+  postalCode: string;
+};
 
 /** Microsoft activation details, from the link in our letter. */
 export function MsSetupForm({
@@ -19,7 +28,9 @@ export function MsSetupForm({
   initial,
   mcaAccepted,
   mcaUrl,
+  needReg = false,
 }: {
+  needReg?: boolean;
   token: string;
   azure: boolean;
   initial: Initial;
@@ -28,8 +39,9 @@ export function MsSetupForm({
 }) {
   const [f, setF] = useState(initial);
   const [mca, setMca] = useState(false);
-  const [mcaName, setMcaName] = useState("");
-  const [mcaTitle, setMcaTitle] = useState("");
+  const [reg, setReg] = useState("");
+  const [acc, setAcc] = useState({ firstName: "", lastName: "", title: "", email: "", phone: "" });
+  const setA = (k: keyof typeof acc) => (e: React.ChangeEvent<HTMLInputElement>) => setAcc((p) => ({ ...p, [k]: e.target.value }));
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const set = (k: keyof Initial) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -43,7 +55,9 @@ export function MsSetupForm({
     if (!f.domain.trim()) return setError(f.has === "YES" ? "Microsoft-д бүртгэлтэй домэйнээ бичнэ үү." : "Шинэ бүртгэлийн нэрээ бичнэ үү.");
     if (f.has === "YES" && !f.adminEmail.trim()) return setError("Global admin-ий имэйлийг бичнэ үү.");
     if (tenantBad) return setError("Tenant ID буруу хэлбэртэй байна (8-4-4-4-12 тэмдэгт).");
-    if (mca && (!mcaName.trim() || !mcaTitle.trim())) return setError("MCA-г зөвшөөрч буй хүний нэр, албан тушаалыг бичнэ үү.");
+    if (needReg && !/^\d{7}$/.test(reg.trim())) return setError("Байгууллагын регистрийн дугаарыг (7 оронтой) бичнэ үү.");
+    if (!f.address.trim() || !f.city.trim() || !f.postalCode.trim()) return setError("Байгууллагын хаяг, хот, шуудангийн кодыг бичнэ үү.");
+    if (mca && Object.values(acc).some((v) => !v.trim())) return setError("MCA-г зөвшөөрч буй хүний овог, нэр, албан тушаал, имэйл, утсыг бичнэ үү.");
     setState("loading");
     try {
       const res = await fetch("/api/software-quote/ms-setup", {
@@ -56,9 +70,20 @@ export function MsSetupForm({
           tenantId: f.tenantId.trim() || undefined,
           adminEmail: f.adminEmail.trim(),
           azureOwners: f.azureOwners,
+          ...(needReg ? { regNumber: reg.trim() } : {}),
+          address: f.address.trim(),
+          city: f.city.trim(),
+          postalCode: f.postalCode.trim(),
           mcaAccept: mca || undefined,
-          mcaName: mcaName.trim() || undefined,
-          mcaTitle: mcaTitle.trim() || undefined,
+          ...(mca
+            ? {
+                mcaFirstName: acc.firstName.trim(),
+                mcaLastName: acc.lastName.trim(),
+                mcaTitle: acc.title.trim(),
+                mcaEmail: acc.email.trim(),
+                mcaPhone: acc.phone.trim(),
+              }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -136,6 +161,28 @@ export function MsSetupForm({
         </div>
       )}
 
+      <div className="grid gap-4 sm:grid-cols-3">
+        {needReg && (
+          <div className="flex flex-col gap-1.5 sm:col-span-3">
+            <Label htmlFor="regNumber">Байгууллагын регистрийн дугаар</Label>
+            <Input id="regNumber" value={reg} onChange={(e) => setReg(e.target.value)} placeholder="1234567" inputMode="numeric" />
+          </div>
+        )}
+        <div className="flex flex-col gap-1.5 sm:col-span-3">
+          <Label htmlFor="address">Байгууллагын хаяг</Label>
+          <Input id="address" value={f.address} onChange={set("address")} placeholder="Дүүрэг, хороо, гудамж, байр" />
+        </div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <Label htmlFor="city">Хот / аймаг</Label>
+          <Input id="city" value={f.city} onChange={set("city")} placeholder="Улаанбаатар" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="postalCode">Шуудангийн код</Label>
+          <Input id="postalCode" value={f.postalCode} onChange={set("postalCode")} placeholder="14200" />
+        </div>
+        <p className="text-xs text-muted-foreground sm:col-span-3">Microsoft-д бүртгэгдэх байгууллагын мэдээлэлд заавал шаардлагатай.</p>
+      </div>
+
       <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-sm">
         <div className="font-medium">Microsoft Customer Agreement (MCA)</div>
         {mcaAccepted ? (
@@ -155,8 +202,11 @@ export function MsSetupForm({
             </label>
             {mca && (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <Input value={mcaName} onChange={(e) => setMcaName(e.target.value)} placeholder="Овог нэр" />
-                <Input value={mcaTitle} onChange={(e) => setMcaTitle(e.target.value)} placeholder="Албан тушаал" />
+                <Input value={acc.lastName} onChange={setA("lastName")} placeholder="Овог" />
+                <Input value={acc.firstName} onChange={setA("firstName")} placeholder="Нэр" />
+                <Input value={acc.title} onChange={setA("title")} placeholder="Албан тушаал" />
+                <Input value={acc.email} onChange={setA("email")} type="email" placeholder="Имэйл" />
+                <Input value={acc.phone} onChange={setA("phone")} placeholder="Утас" />
               </div>
             )}
           </>
