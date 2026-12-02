@@ -71,7 +71,7 @@ export function scrubForDistributor(
   // and the contact person's given name on its own.
   const GENERIC = /^(ххк|ххн|тбб|нөхөрлөл|газар|компани|байгууллага|төв|сургууль|яам|агентлаг|алба|хороо|групп|llc|ltd|inc)$/i;
   const stems = [
-    ...(q.company ?? "").split(/[\s,.()«»"'-]+/).filter((w) => w.length >= 5 && !GENERIC.test(w)).map((w) => w.slice(0, Math.max(4, w.length - 2))),
+    ...(q.company ?? "").split(/[\s,.()«»"'-]+/).filter((w) => w.length >= 5 && !GENERIC.test(w)).map((w) => w.slice(0, Math.max(5, w.length - 1))),
     ...(q.contactName ?? "").split(/[\s,.]+/).filter((w) => w.length >= 3),
   ];
   for (const st of stems) t = t.replace(new RegExp(`(?<!\\p{L})${escapeRe(st)}\\p{L}*`, "giu"), "[нууцлагдсан]");
