@@ -17,6 +17,14 @@ export type ListPrice = {
 
 export const LIST_PRICES_CHECKED = "2026-12-01";
 
+/**
+ * Tax a buyer in Mongolia pays on top of a vendor's list price (VAT 10%).
+ * Fixed here on purpose: our own "tax uplift" setting describes our costs
+ * (0 when the distributor's price already includes VAT) and must not move
+ * the ceiling we compare against.
+ */
+export const LIST_TAX_PCT = 10;
+
 export const LIST_PRICES: ListPrice[] = [
   // Microsoft — microsoft.com, annual commitment, from 1 July 2026
   { vendor: "microsoft", match: ["business basic"], usdPerYear: 84, label: "Microsoft 365 Business Basic $7/сар", source: "microsoft.com" },

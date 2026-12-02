@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { formatMnt, marginFor, priceProduct, termLabel } from "@/lib/licensing/price";
-import { checkAgainstList, listCheckMessage } from "@/data/list-prices";
+import { LIST_TAX_PCT, checkAgainstList, listCheckMessage } from "@/data/list-prices";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +61,7 @@ export default async function AdminLicensesPage() {
           <Input name="marginPct" type="number" step="0.1" defaultValue={settings.marginPct} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium" title="НӨАТ төлөгч биш үед: дистрибьюторт төлөх НӨАТ буцаагдахгүй тул зардал болж үнэд шингэнэ. Харилцагчид НӨАТ гэж харагдахгүй.">Татварын нэмэгдэл %</span>
+          <span className="font-medium" title="Дистрибьюторын үнэд НӨАТ ороогүй бол 10 гэж тавина (НӨАТ төлөгч биш тул зардал болно). MONT-ын үнэ НӨАТ-тэй ирдэг тул 0.">Татварын нэмэгдэл %</span>
           <Input name="vatPct" type="number" step="0.1" defaultValue={settings.vatPct} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
@@ -146,7 +146,7 @@ export default async function AdminLicensesPage() {
                           unitMnt: price.unitMnt,
                           costMnt: price.costMnt,
                           usdRate: settings.usdRate,
-                          taxPct: settings.vatPct,
+                          taxPct: LIST_TAX_PCT,
                         });
                         if (!c) return null;
                         return (

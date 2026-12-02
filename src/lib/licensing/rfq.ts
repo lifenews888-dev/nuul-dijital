@@ -8,7 +8,7 @@ import { getCompanyProfile } from "@/lib/company-profile";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { applyProfitFloor, priceProduct } from "@/lib/licensing/price";
-import { checkAgainstList, listCheckMessage, type ListCheck } from "@/data/list-prices";
+import { LIST_TAX_PCT, checkAgainstList, listCheckMessage, type ListCheck } from "@/data/list-prices";
 import { sendQuotationEmails, type QuotedItem } from "@/lib/licensing/quotes";
 import { distributorUrl } from "@/lib/licensing/clarify";
 import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
@@ -177,7 +177,7 @@ export async function priceDistributorLines(lines: DistributorLine[], vendorSlug
       unitMnt: l.unitMnt,
       costMnt,
       usdRate: settings.usdRate,
-      taxPct: settings.vatPct,
+      taxPct: LIST_TAX_PCT,
     }),
   }));
 }

@@ -55,7 +55,7 @@ export function DistributorReply({ token, initial }: { token: string; initial: L
     <div className="flex flex-col gap-8">
       <section className="rounded-2xl border border-white/10 bg-card p-6">
         <h2 className="mb-1 text-lg font-semibold">1. Дилерийн үнэ оруулах</h2>
-        <p className="mb-4 text-sm text-muted-foreground">Нэг лицензийн (нэг хэрэглэгч/төхөөрөмж) нэг хугацааны дилерийн үнэ, НӨАТ-гүй.</p>
+        <p className="mb-4 text-sm text-muted-foreground">Нэг лицензийн (нэг хэрэглэгч/төхөөрөмж) нэг хугацааны дилерийн үнэ, НӨАТ-тэй (порталд харагддаг шиг).</p>
         <div className="flex flex-col gap-3">
           {lines.map((l, i) => (
             <div key={i} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[1fr_80px_90px_120px_90px_auto] sm:items-end">
