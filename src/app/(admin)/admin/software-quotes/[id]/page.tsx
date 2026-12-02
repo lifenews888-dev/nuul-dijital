@@ -40,6 +40,7 @@ import { readPricingSettings } from "@/lib/licensing/pricing";
 import { priceProduct, formatMnt as formatLicenseMnt } from "@/lib/licensing/price";
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
 import { msSetupUrl, quoteNeedsAzure } from "@/lib/licensing/ms-setup";
+import { MS_CSP_READY } from "@/data/mcd-guide";
 import { readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
@@ -281,6 +282,12 @@ export default async function SoftwareQuoteDetailPage({
                 )}
               </span>
             </div>
+            {!MS_CSP_READY && (
+              <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/[0.06] p-2 text-xs text-warning">
+                Манай MPA / CSP Indirect Reseller бүртгэл дуусаагүй — MCD-д захиалга үүсгэх боломжгүй байж магадгүй. Идэвхжүүлэх хугацааг амлахаас өмнө{" "}
+                <Link href="/admin/licensing/mcd" className="underline">шалгах жагсаалтыг</Link> хар.
+              </p>
+            )}
             <details className="mt-3 rounded-lg border border-white/10 p-3">
               <summary className="cursor-pointer text-xs font-medium text-accent">MCD-д хуулах мэдээлэл (Customer, Profile for Vendor, MCA)</summary>
               <dl className="mt-2 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">

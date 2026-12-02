@@ -233,15 +233,52 @@ export const MCD_BLOCKS: McdBlock[] = [
   },
 ];
 
-/** One-time partner setup that must be in place before any Microsoft sale. */
-export const MCD_PARTNER_CHECKLIST = [
-  "MCD нэвтрэх эрх ажиллаж байна, ажилтан бүр өөрийн login-тэй.",
-  "Payer (Нүүл Дижитал)-ийн Tenant ID Settings → Tenant ID-д оруулсан.",
-  "Partner ID (MPN) Payer-т холбогдож «Verify Status» хүчинтэй гэж гарсан, дуусах огноо оруулсан.",
-  "MPA зөвшөөрсөн.",
-  "Дистрибьютортой гэрээ хүчинтэй (Payer блоклогдоогүй), дуусах огноо календарьт.",
-  "Сар бүрийн Documents-ийн нэхэмжлэлийг тулгах хүн тодорхой.",
+/**
+ * One-time partner setup that must be in place before any Microsoft sale,
+ * with where we stand. Update `done` / `note` as each step is confirmed.
+ * Partner identifiers are deliberately not written here.
+ */
+export type PartnerStep = { text: string; done: boolean; note?: string };
+
+export const MCD_PARTNER_CHECKLIST: PartnerStep[] = [
+  {
+    text: "Partner Center: компанийн баталгаажуулалт «Authorized».",
+    done: true,
+    note: "Шалгасан 2026-12-02. Microsoft AI Cloud Partner Program-д 2026-11-30-нд бүртгэгдсэн.",
+  },
+  {
+    text: "Partner ID (PartnerLocation) тодорхой — MONT болон CSP захиалгад өгөх дугаар.",
+    done: true,
+    note: "PartnerGlobal дугаарыг Microsoft-ын дэмжлэгээс өөр хэнд ч өгөхгүй.",
+  },
+  {
+    text: "Нүүл Дижиталын Microsoft tenant (NUULDIGITAL.onmicrosoft.com) ба Tenant ID тодорхой.",
+    done: true,
+  },
+  {
+    text: "Microsoft Partner Agreement (MPA)-д гарын үсэг зурсан, Programs хэсэгт CSP Indirect Reseller гарсан.",
+    done: false,
+    note: "2026-12-02-нд ЗУРААГҮЙ. MONT-оос indirect reseller урилга авч, Partner Center дээр захирал өөрөө зурна. Үүнгүйгээр Microsoft CSP захиалга үүсгэх эрх нээгдэхгүй байж магадгүй.",
+  },
+  {
+    text: "MCD → Settings → Tenant ID-д Нүүл Дижиталын Tenant ID оруулсан (нэг л удаа, засах боломжгүй).",
+    done: false,
+    note: "MONT-оос оруулах эсэхийг баталгаажуулсны дараа.",
+  },
+  {
+    text: "MCD-д Partner ID оруулж «Verify Status» хүчинтэй гарсан, дуусах огноо оруулсан.",
+    done: false,
+  },
+  { text: "MCD нэвтрэх эрх ажиллаж байна, ажилтан бүр өөрийн login-тэй.", done: false },
+  { text: "Дистрибьютортой гэрээ хүчинтэй (Payer блоклогдоогүй), дуусах огноо календарьт.", done: false },
+  { text: "Сар бүрийн Documents-ийн нэхэмжлэлийг тулгах хүн тодорхой.", done: false },
 ];
+
+/**
+ * True once MPA is signed and the CSP Indirect Reseller enrolment shows in
+ * Partner Center. Until then Microsoft cloud quotes carry a warning in admin.
+ */
+export const MS_CSP_READY = false;
 
 /** Lifecycle of a subscription on the distributor portal. */
 export const MCD_STATUSES = ["CREATING", "ACTIVE", "SUSPENDED", "ERROR", "DEACTIVATED"] as const;

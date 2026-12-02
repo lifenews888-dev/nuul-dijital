@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/admin";
 import { AdminHeader } from "@/components/admin/ui";
-import { MCD_BLOCKS, MCD_MANUAL, MCD_PARTNER_CHECKLIST } from "@/data/mcd-guide";
+import { MCD_BLOCKS, MCD_MANUAL, MCD_PARTNER_CHECKLIST, MS_CSP_READY } from "@/data/mcd-guide";
 
 export const dynamic = "force-dynamic";
 
@@ -30,12 +30,22 @@ export default async function McdGuidePage() {
       </div>
 
       <section className="mb-8 rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] p-5">
-        <h2 className="font-semibold text-amber-300">Microsoft борлуулахаас өмнө нэг удаа шалгах</h2>
-        <ul className="mt-3 space-y-1.5 text-sm">
+        <h2 className="font-semibold text-amber-300">
+          Microsoft борлуулахаас өмнө нэг удаа шалгах ({MCD_PARTNER_CHECKLIST.filter((c) => c.done).length}/{MCD_PARTNER_CHECKLIST.length})
+        </h2>
+        {!MS_CSP_READY && (
+          <p className="mt-2 text-sm text-warning">
+            MPA зурагдаж CSP Indirect Reseller нээгдэх хүртэл Microsoft-ын үүлэн лицензийн захиалгыг MCD-д үүсгэж чадахгүй байж магадгүй — харилцагчид идэвхжүүлэх хугацааг амлахаас өмнө шалга.
+          </p>
+        )}
+        <ul className="mt-3 space-y-2 text-sm">
           {MCD_PARTNER_CHECKLIST.map((c) => (
-            <li key={c} className="flex gap-2">
-              <span className="text-amber-300">☐</span>
-              <span>{c}</span>
+            <li key={c.text} className="flex gap-2">
+              <span className={c.done ? "text-success" : "text-amber-300"}>{c.done ? "✓" : "☐"}</span>
+              <span>
+                {c.text}
+                {c.note && <span className="block text-xs text-muted-foreground">{c.note}</span>}
+              </span>
             </li>
           ))}
         </ul>
