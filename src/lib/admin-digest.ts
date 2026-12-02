@@ -26,7 +26,9 @@ async function safe<T>(fn: () => Promise<T[]>): Promise<T[]> {
 
 function age(d?: Date): string {
   if (!d) return "";
-  const h = Math.floor((Date.now() - d.getTime()) / 3_600_000);
+  const min = Math.floor((Date.now() - d.getTime()) / 60_000);
+  if (min < 60) return min < 2 ? "дөнгөж сая" : `${min} мин`;
+  const h = Math.floor(min / 60);
   if (h < 24) return `${h} цаг`;
   return `${Math.floor(h / 24)} хоног`;
 }
