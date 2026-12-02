@@ -10,12 +10,13 @@ import { VercelSettings } from "@/components/admin/vercel-settings";
 import { NotifySettingsForm } from "@/components/admin/notify-settings";
 import { db } from "@/lib/db";
 import { NOTIFY_EMAILS_KEY, defaultAdminRecipients, parseEmailList } from "@/lib/notify-recipients";
+import { digestEnabled } from "@/lib/admin-digest";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
   await requireUser();
-  const [logoUrl, vercel, bank, company, notifyRow] = await Promise.all([
+  const [logoUrl, vercel, bank, company, notifyRow, digestOn] = await Promise.all([
     getLogoUrl(),
     getVercelConfig(),
     getBankSettings(),
@@ -23,11 +24,12 @@ export default async function AdminSettingsPage() {
     process.env.DATABASE_URL
       ? db.siteSetting.findUnique({ where: { key: NOTIFY_EMAILS_KEY } }).catch(() => null)
       : Promise.resolve(null),
+    digestEnabled(),
   ]);
   return (
     <div className="space-y-8">
       <AdminHeader title="Тохиргоо" description="Мэдэгдэл, лого, компанийн мэдээлэл, банк, сошиал холбоос, Vercel зэрэг ерөнхий тохиргоо." />
-      <NotifySettingsForm saved={parseEmailList(notifyRow?.value)} fallback={defaultAdminRecipients()} />
+      <NotifySettingsForm saved={parseEmailList(notifyRow?.value)} fallback={defaultAdminRecipients()} digestOn={digestOn} />
       <LogoSettings current={logoUrl} />
       <CompanyProfileForm initial={company} />
       <BankSettingsForm initial={bank} />

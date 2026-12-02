@@ -11,6 +11,8 @@ const body = z.discriminatedUnion("action", [
     action: z.literal("price"),
     token: z.string().min(10).max(200),
     note: z.string().max(2000).optional(),
+    /** Answer to our open questions, sent together with the prices. */
+    answer: z.string().max(4000).optional(),
     lines: z
       .array(
         z.object({
@@ -62,6 +64,7 @@ export async function POST(req: Request) {
     }
     const items = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
     const vendorSlug = items[0]?.vendor || q.vendor?.split(",")[0]?.trim().toLowerCase() || undefined;
+    if (d.answer?.trim()) await distributorRepliesNuul(id, d.answer.trim());
     const r = await distributorPrices(id, d.lines.map((l) => ({ ...l, marginPct: null })), d.note, vendorSlug);
     return NextResponse.json({ ok: true, quoted: r.quoted });
   } catch (err) {

@@ -21,6 +21,7 @@ import { snapshotRevision, type RevisionEntity } from "@/lib/revisions";
 import { logActivity } from "@/lib/activity";
 import { sendEmail } from "@/lib/mail";
 import { NOTIFY_EMAILS_KEY, adminRecipients, parseEmailList } from "@/lib/notify-recipients";
+import { DIGEST_KEY, sendDigest } from "@/lib/admin-digest";
 
 type Results = { label: string; value: string }[];
 type Quote = { quote: string; author: string; role: string } | undefined;
@@ -941,4 +942,20 @@ export async function sendTestNotification(): Promise<{ ok: boolean; to: string[
   if ("skipped" in res) return { ok: false, to, error: "RESEND_API_KEY тохируулаагүй — имэйл явахгүй байна." };
   if (!res.sent) return { ok: false, to, error: res.error ?? "Илгээж чадсангүй." };
   return { ok: true, to };
+}
+
+/** Turn the 09:00 summary email on or off. */
+export async function saveDigestEnabled(on: boolean): Promise<void> {
+  await requirePermission("settings", "update");
+  const value = on ? "on" : "off";
+  await db.siteSetting.upsert({ where: { key: DIGEST_KEY }, update: { value }, create: { key: DIGEST_KEY, value } });
+  await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: on ? "Өглөөний тойм асаасан" : "Өглөөний тойм унтраасан" });
+  revalidatePath("/admin/settings");
+}
+
+/** Send today's summary right now (to check what it looks like). */
+export async function sendDigestNow(): Promise<{ ok: boolean; waiting: number; arrived: number }> {
+  await requirePermission("settings", "update");
+  const r = await sendDigest({ force: true });
+  return { ok: r.sent, waiting: r.waiting, arrived: r.arrived };
 }

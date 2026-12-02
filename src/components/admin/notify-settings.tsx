@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BellRing, Check, Loader2, Send } from "lucide-react";
-import { saveNotifyEmails, sendTestNotification } from "@/app/(admin)/admin/actions";
+import { saveDigestEnabled, saveNotifyEmails, sendDigestNow, sendTestNotification } from "@/app/(admin)/admin/actions";
+import { PushToggle } from "@/components/admin/push-toggle";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
-export function NotifySettingsForm({ saved, fallback }: { saved: string[]; fallback: string[] }) {
+export function NotifySettingsForm({ saved, fallback, digestOn }: { saved: string[]; fallback: string[]; digestOn: boolean }) {
   const router = useRouter();
   const [emails, setEmails] = useState(saved.join("\n"));
-  const [busy, setBusy] = useState<"" | "save" | "test">("");
+  const [busy, setBusy] = useState<"" | "save" | "test" | "digest">("");
+  const [digest, setDigest] = useState(digestOn);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function onSave(e: React.FormEvent) {
@@ -38,6 +40,22 @@ export function NotifySettingsForm({ saved, fallback }: { saved: string[]; fallb
     try {
       const res = await sendTestNotification();
       setMsg(res.ok ? { ok: true, text: `Туршилтын имэйл илгээлээ → ${res.to.join(", ")}` } : { ok: false, text: res.error ?? "Илгээж чадсангүй." });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function onDigestToggle(on: boolean) {
+    setDigest(on);
+    await saveDigestEnabled(on);
+  }
+
+  async function onDigestNow() {
+    setBusy("digest");
+    setMsg(null);
+    try {
+      const r = await sendDigestNow();
+      setMsg(r.ok ? { ok: true, text: `Тойм илгээлээ: ${r.waiting} хүлээгдэж буй, сүүлийн 24 цагт ${r.arrived} ирсэн.` } : { ok: false, text: "Тойм илгээж чадсангүй." });
     } finally {
       setBusy("");
     }
@@ -71,6 +89,23 @@ export function NotifySettingsForm({ saved, fallback }: { saved: string[]; fallb
           Хоосон бол: <span className="text-foreground">{fallback.join(", ")}</span>. Өдөр бүр шалгадаг хаягаа (жишээ нь хувийн Gmail) нэмээрэй.
           Бүх мэдэгдлийн гарчиг <b>[Nuul]</b>-ээр эхэлнэ — Gmail-д шүүлтүүр тавьж «Чухал» болгож болно.
         </p>
+      </div>
+
+      <div className="mt-5 space-y-3 border-t border-white/10 pt-4">
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" className="mt-1" checked={digest} onChange={(e) => onDigestToggle(e.target.checked)} />
+          <span>
+            <span className="font-medium">Өглөө бүр 09:00-д товч тойм</span>
+            <span className="block text-xs text-muted-foreground">
+              Хүлээгдэж буй бүх зүйл нэг имэйлд: үнэ ирсэн ч илгээгээгүй санал, хариугүй MONT, тикет, төлбөр орсон захиалга.
+            </span>
+          </span>
+        </label>
+        <Button type="button" variant="ghost" size="sm" onClick={onDigestNow} disabled={busy !== ""}>
+          {busy === "digest" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+          Тоймыг одоо илгээж үзэх
+        </Button>
+        <PushToggle />
       </div>
 
       {msg && <p className={msg.ok ? "mt-3 text-sm text-emerald-400" : "mt-3 text-sm text-red-400"}>{msg.text}</p>}

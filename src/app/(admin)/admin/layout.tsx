@@ -8,6 +8,10 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Admin — Nuul Digital",
   robots: { index: false, follow: false },
+  // Installable as "Nuul Admin" (phone home screen / desktop app) for push alerts.
+  manifest: "/admin.webmanifest",
+  appleWebApp: { capable: true, title: "Nuul Admin", statusBarStyle: "black-translucent" as const },
+  icons: { apple: "/admin-icon-192.png" },
 };
 
 /** One failing count must never take the whole admin down. */

@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { siteConfig } from "./site";
 import { adminRecipients } from "./notify-recipients";
+import { htmlToPreview, sendAdminPush } from "./push";
 
 const apiKey = process.env.RESEND_API_KEY;
 const resend = apiKey ? new Resend(apiKey) : null;
@@ -39,6 +40,12 @@ export async function sendEmail({ subject, html, replyTo, to, cc, adminPath }: S
   // tag the subject, and add a button straight to the admin page.
   const isAdminAlert = !to;
   if (isAdminAlert) {
+    // Phones and desktops that turned on push get the same alert at once.
+    await sendAdminPush({
+      title: subject.replace(ADMIN_ALERT_PREFIX, "").trim(),
+      body: htmlToPreview(html),
+      url: adminPath ?? "/admin/inbox",
+    });
     if (!subject.startsWith(ADMIN_ALERT_PREFIX)) subject = `${ADMIN_ALERT_PREFIX} ${subject}`;
     html = `${html}${adminFooter(adminPath ?? "/admin/inbox")}`;
   }

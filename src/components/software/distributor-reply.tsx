@@ -9,11 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 type Line = { name: string; seats: number; termMonths: number; cost: number | ""; currency: "USD" | "MNT" };
 
 /** The distributor's reply page: enter prices, or ask the end customer something. */
-export function DistributorReply({ token, initial }: { token: string; initial: Line[] }) {
+export function DistributorReply({ token, initial, questions = [] }: { token: string; initial: Line[]; questions?: string[] }) {
   const [lines, setLines] = useState<Line[]>(initial);
   const [note, setNote] = useState("");
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState("");
+  const [answer, setAnswer] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "priced" | "asked" | "replied" | "error">("idle");
   const [error, setError] = useState("");
   const set = (i: number, patch: Partial<Line>) => setLines(lines.map((l, n) => (n === i ? { ...l, ...patch } : l)));
@@ -54,6 +55,28 @@ export function DistributorReply({ token, initial }: { token: string; initial: L
 
   return (
     <div className="flex flex-col gap-8">
+      {questions.length > 0 && (
+        <section className="rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.08] p-6">
+          <h2 className="mb-1 text-lg font-semibold">Нүүл Дижиталын хариулаагүй асуулт ({questions.length})</h2>
+          <p className="mb-3 text-sm text-muted-foreground">Доорх хариултыг үнэтэй хамт илгээж болно, эсвэл зөвхөн хариултаа «Нүүл Дижиталд илгээх» товчоор илгээнэ.</p>
+          <div className="mb-3 space-y-2">
+            {questions.map((q, i) => (
+              <div key={i} className="whitespace-pre-line rounded-xl border border-white/10 bg-background/60 p-3 text-sm">{q}</div>
+            ))}
+          </div>
+          <Textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={4} placeholder="Хариулт: хөнгөлөлт, нөхцөл, нийлүүлэх хугацаа …" />
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3"
+            disabled={answer.trim().length < 2 || state === "loading"}
+            onClick={() => post({ action: "reply", question: answer }, "replied")}
+          >
+            <MessageSquare className="size-4" /> Зөвхөн хариултаа илгээх
+          </Button>
+        </section>
+      )}
+
       <section className="rounded-2xl border border-white/10 bg-card p-6">
         <h2 className="mb-1 text-lg font-semibold">1. Дилерийн үнэ оруулах</h2>
         <p className="mb-4 text-sm text-muted-foreground">Нэг лицензийн (нэг хэрэглэгч/төхөөрөмж) нэг хугацааны дилерийн үнэ, НӨАТ-тэй (порталд харагддаг шиг).</p>
@@ -106,10 +129,10 @@ export function DistributorReply({ token, initial }: { token: string; initial: L
             type="button"
             variant="gradient"
             disabled={!valid || state === "loading"}
-            onClick={() => post({ action: "price", lines: lines.map((l) => ({ ...l, cost: Number(l.cost) })), note }, "priced")}
+            onClick={() => post({ action: "price", lines: lines.map((l) => ({ ...l, cost: Number(l.cost) })), note, answer: answer.trim() || undefined }, "priced")}
             className="self-start"
           >
-            {state === "loading" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Үнэ илгээх
+            {state === "loading" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {answer.trim() ? "Үнэ ба хариултаа илгээх" : "Үнэ илгээх"}
           </Button>
         </div>
       </section>

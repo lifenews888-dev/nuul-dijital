@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, BellRing, Volume2, VolumeX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { enablePush } from "@/components/admin/push-toggle";
 
 /** Mirrors InboxItem in src/lib/admin-inbox.ts (kept local: that file is server-only). */
 type Item = {
@@ -174,14 +175,17 @@ export function useAdminInbox() {
     });
   }, []);
 
+  const [pushError, setPushError] = useState("");
   const askPermission = useCallback(async () => {
     if (typeof Notification === "undefined") return;
-    const p = await Notification.requestPermission();
-    setPermission(p);
-    if (p === "granted") new Notification("Мэдэгдэл асаалаа", { body: "Шинэ хүсэлт ирэхэд энд мэдэгдэнэ.", tag: "nuul-inbox" });
+    // Push (works with the admin closed); falls back to in-page notifications.
+    const r = await enablePush().catch(() => ({ ok: false, error: "" }));
+    setPermission(Notification.permission);
+    setPushError(r.ok ? "" : r.error ?? "");
+    if (Notification.permission === "granted") new Notification("Мэдэгдэл асаалаа", { body: "Шинэ хүсэлт ирэхэд мэдэгдэнэ.", tag: "nuul-inbox" });
   }, []);
 
-  return { items, unseen, seenAt, sound, permission, error, markAllSeen, toggleSound, askPermission, refresh: poll };
+  return { items, unseen, seenAt, sound, permission, error, pushError, markAllSeen, toggleSound, askPermission, refresh: poll };
 }
 
 export function InboxBell({ inbox, className }: { inbox: AdminInbox; className?: string }) {
@@ -257,7 +261,7 @@ export function InboxBell({ inbox, className }: { inbox: AdminInbox; className?:
                 onClick={inbox.askPermission}
                 className="block w-full border-b border-white/10 bg-accent/10 px-4 py-2.5 text-left text-sm text-accent hover:bg-accent/15"
               >
-                🔔 Браузерын мэдэгдэл асаах — админ хаалттай таб дээр ч хүсэлт ирэхэд мэдэгдэнэ
+                🔔 Мэдэгдэл асаах — админ хаалттай байсан ч утас, компьютерт хүсэлт ирмэгц мэдэгдэнэ
               </button>
             )}
             {inbox.permission === "denied" && (
@@ -265,6 +269,7 @@ export function InboxBell({ inbox, className }: { inbox: AdminInbox; className?:
                 Браузерын мэдэгдэл хаалттай байна. Хаягийн мөрний 🔒 дүрс → Notifications → Allow.
               </div>
             )}
+            {inbox.pushError && <div className="border-b border-white/10 px-4 py-2 text-xs text-amber-300">{inbox.pushError}</div>}
             {inbox.error && <div className="border-b border-white/10 px-4 py-2 text-xs text-red-400">Шинэчилж чадсангүй — дахин оролдож байна.</div>}
 
             <div className="max-h-[52vh] overflow-y-auto">

@@ -48,6 +48,13 @@ export function openQuestions(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] 
   return t.filter((m, i) => asksCustomer(m) && i > lastCustomer);
 }
 
+/** Our questions to the distributor that it has not answered in words yet. */
+export function questionsForDistributor(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
+  const t = readThread(q);
+  const lastAnswer = t.map((m) => m.from === "distributor" && m.to === "nuul" && !isPriceEntry(m)).lastIndexOf(true);
+  return t.filter((m, i) => i > lastAnswer && m.from === "nuul" && m.to === "distributor");
+}
+
 async function append(id: string, msg: Omit<ThreadMsg, "at">, data: Prisma.SoftwareQuoteUpdateInput = {}) {
   const q = await db.softwareQuote.findUnique({ where: { id }, select: { rfqThread: true } });
   const thread = [...readThread({ rfqThread: q?.rfqThread ?? null }), { ...msg, at: new Date().toISOString() }];

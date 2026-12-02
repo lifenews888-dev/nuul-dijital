@@ -3,7 +3,7 @@ import { ThreadView } from "@/components/licensing/thread-view";
 import { db } from "@/lib/db";
 import { idFromDistributorToken } from "@/lib/licensing/clarify";
 import { rfqReference } from "@/lib/licensing/rfq";
-import { readThread } from "@/lib/licensing/rfq-thread";
+import { questionsForDistributor, readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorReply } from "@/components/software/distributor-reply";
 import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
 import { formatDate } from "@/lib/utils";
@@ -33,6 +33,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
   // only when the admin chose to ask (portal price missing, volume discount).
   const items = all;
   const thread = readThread(q);
+  const ourQuestions = questionsForDistributor(q).map((m) => m.text);
   const closed = ["QUOTED", "WON", "LOST"].includes(q.stage ?? "");
   const months = (m?: string) => (m?.includes("3 жил") ? 36 : m?.includes("2 жил") ? 24 : m?.includes("Сар") ? 1 : 12);
   const initial = items.length
@@ -110,7 +111,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
           {closed ? (
             <div className="rounded-2xl border border-white/10 bg-card p-6 text-sm text-muted-foreground">Энэ хүсэлтийн үнийн санал аль хэдийн илгээгдсэн. Баярлалаа.</div>
           ) : (
-            <DistributorReply token={token} initial={initial} />
+            <DistributorReply token={token} initial={initial} questions={ourQuestions} />
           )}
         </div>
       </div>
