@@ -35,7 +35,7 @@ export function DistributorPriceForm({
   );
   const [priced, setPriced] = useState<PricedLine[]>([]);
   const [vendor, setVendor] = useState(vendorSlug);
-  const [saveAsSku, setSaveAsSku] = useState(true);
+  const [saveAsSku, setSaveAsSku] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
 
