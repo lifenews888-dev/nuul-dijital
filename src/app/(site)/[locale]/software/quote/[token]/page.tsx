@@ -53,6 +53,9 @@ export default async function LicenseQuotePage({
   const expired = q.validUntil ? q.validUntil < new Date() : false;
   const single = items.length === 1 ? items[0] : null;
   const msTerms = microsoftTerms(items);
+  // The quotation's own date (not the day the enquiry arrived): it is issued
+  // quoteValidDays before it expires.
+  const issued = q.validUntil ? new Date(q.validUntil.getTime() - company.quoteValidDays * 86_400_000) : q.createdAt;
 
   return (
     <section className="container-wide py-10">
@@ -82,7 +85,7 @@ export default async function LicenseQuotePage({
             <div className="mt-1 font-mono text-sm text-zinc-500">№ {q.quoteNumber}</div>
           </div>
           <div className="text-right text-sm text-zinc-600">
-            <div>Огноо: {day(q.createdAt)}</div>
+            <div>Огноо: {day(issued)}</div>
             {q.validUntil && (
               <div className={expired ? "font-semibold text-red-600" : ""}>
                 Хүчинтэй: {day(q.validUntil)} хүртэл{expired ? " (хугацаа дууссан)" : ""}

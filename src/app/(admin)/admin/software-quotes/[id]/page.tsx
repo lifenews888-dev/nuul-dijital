@@ -135,8 +135,8 @@ export default async function SoftwareQuoteDetailPage({
         }))
       : [{ name: q.products.slice(0, 200), seats: q.seats ?? 1, termMonths: 12, cost: 0, currency: "USD", marginPct: null }];
   const profileComplete = isProfileComplete(company);
-  const ref = `NUUL-SW-${q.id.slice(-6).toUpperCase()}`;
-  const validUntil = new Date(Date.now() + company.quoteValidDays * 86_400_000)
+  const ref = q.quoteNumber && q.totalMnt ? q.quoteNumber : `NUUL-SW-${q.id.slice(-6).toUpperCase()}`;
+  const validUntil = (q.quoteNumber && q.totalMnt && q.validUntil ? q.validUntil : new Date(Date.now() + company.quoteValidDays * 86_400_000))
     .toISOString()
     .slice(0, 10);
 

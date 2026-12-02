@@ -587,10 +587,14 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
   const [company, bank] = await Promise.all([getCompanyProfile(), getBankSettings()]);
 
   const now = new Date();
-  const until = new Date(now.getTime() + company.quoteValidDays * 86_400_000);
   const day = (d: Date) => d.toISOString().slice(0, 10);
+  // Once a priced quotation exists the letter refers to it (its number, its
+  // validity, its page) instead of restating the raw enquiry.
+  const quoted = Boolean(q.quoteNumber && q.accessToken && q.totalMnt);
+  const until = quoted && q.validUntil ? q.validUntil : new Date(now.getTime() + company.quoteValidDays * 86_400_000);
   // Short, stable and quotable back at us over the phone.
-  const ref = `NUUL-SW-${q.id.slice(-6).toUpperCase()}`;
+  const ref = quoted ? q.quoteNumber! : `NUUL-SW-${q.id.slice(-6).toUpperCase()}`;
+  const quoteLink = quoted ? `${siteConfig.url}/software/quote/${q.accessToken}` : null;
 
   const e = escapeHtml;
   const line = (label: string, value?: string | null) =>
@@ -608,13 +612,6 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
        </table>`
     : "";
 
-  const identity = [
-    company.legalName || siteConfig.name,
-    company.regNumber ? `ТТД: ${company.regNumber}` : null,
-    company.vatNumber ? `НӨАТ: ${company.vatNumber}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   await sendEmail({
     to: q.email,
@@ -623,13 +620,10 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
     subject,
     html: `
       <div style="font-family:sans-serif;max-width:640px;color:#111">
-        <h2 style="color:#2563EB;margin:0 0 2px">${siteConfig.name}</h2>
-        <p style="color:#666;margin:0 0 2px;font-size:13px">${e(identity)}</p>
-        <p style="color:#666;margin:0 0 20px;font-size:13px">${siteConfig.address} · ${siteConfig.phone} · ${siteConfig.email}</p>
-
         <table style="font-size:14px;border-collapse:collapse;margin-bottom:20px">
           ${line("Үнийн санал №", ref)}
           ${line("Огноо", day(now))}
+          ${quoted ? line("Нийт дүн", `${q.totalMnt!.toLocaleString("en-US")}₮`) : ""}
           ${line("Хүчинтэй", `${day(until)} хүртэл`)}
           ${line("Хүлээн авагч", q.company)}
           ${line("Хариуцсан", q.contactName)}
@@ -637,18 +631,22 @@ export async function sendSoftwareQuoteReply(formData: FormData) {
 
         <div style="white-space:pre-line;font-size:15px;line-height:1.6">${e(body)}</div>
 
-        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#666;margin:24px 0 8px">Таны илгээсэн хүсэлт</h3>
+        ${
+          quoteLink
+            ? `<p style="margin:22px 0"><a href="${quoteLink}" style="display:inline-block;background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнийн санал ${e(ref)} нээх / PDF хадгалах</a></p>`
+            : `<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#666;margin:24px 0 8px">Таны илгээсэн хүсэлт</h3>
         <table style="font-size:14px;border-collapse:collapse">
           ${line("Үйлдвэрлэгч", q.vendor)}
           ${line("Бүтээгдэхүүн", q.products)}
           ${line("Хэрэглэгчийн тоо", q.seats ? String(q.seats) : null)}
           ${line("Хугацаа", q.term)}
           ${line("Нэмэлт", q.message)}
-        </table>
+        </table>`
+        }
 
         <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#666;margin:24px 0 8px">Нөхцөл</h3>
         <ul style="font-size:14px;line-height:1.7;padding-left:18px;margin:0">
-          <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлнэ.</li>
+          <li>Лицензийг албан ёсны дистрибьюторын сувгаар нийлүүлж, танай байгууллагын нэр дээр үйлдвэрлэгчийн системд бүртгэнэ.</li>
           <li>Гэрээ байгуулж, нэхэмжлэх ба И-баримт олгоно. Төлбөр төгрөгөөр.</li>
           <li>Лицензийн гэрчилгээ, идэвхжүүлэлтийн мэдээллийг хүлээлгэн өгнө.</li>
           <li>Дурдсан бүтээгдэхүүний нэр, барааны тэмдэг нь эрх эзэмшигчийн өмч юм.</li>
