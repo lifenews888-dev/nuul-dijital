@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/admin";
+import { SEEN_COOKIE_PREFIX } from "@/lib/admin-seen";
 import { db } from "@/lib/db";
 import { AdminShell } from "@/components/admin/admin-shell";
 
@@ -23,23 +25,40 @@ async function count(fn: () => Promise<number>): Promise<number> {
   }
 }
 
-/** Items waiting for someone — shown as badges in the sidebar. */
+/**
+ * Sidebar badges: items that arrived since the admin last opened that section.
+ *
+ * They used to count every item still in its first status, so a request the
+ * admin had read but not yet moved on stayed as a badge for days. Opening a
+ * section now stamps a cookie (see AdminShell), and only newer items count.
+ * The section's own list still shows every item's status.
+ */
 async function waitingCounts(): Promise<Record<string, number>> {
   if (!process.env.DATABASE_URL) return {};
+  const jar = await cookies();
+  const since = (key: string) => {
+    const v = Number(jar.get(`${SEEN_COOKIE_PREFIX}${key}`)?.value);
+    return Number.isFinite(v) && v > 0 ? new Date(v) : new Date(0);
+  };
   const [briefs, softwareQuotes, leads, contacts, meetings, support, serviceOrders, domainOrders] = await Promise.all([
-    count(() => db.projectBrief.count({ where: { status: "NEW" } })),
-    // New requests, plus ones where MONT has priced but nobody sent the quote yet.
+    count(() => db.projectBrief.count({ where: { status: "NEW", createdAt: { gt: since("briefs") } } })),
+    // New requests, plus ones where MONT has priced since the admin last looked.
     count(() =>
       db.softwareQuote.count({
-        where: { OR: [{ status: "NEW" }, { distributorRepliedAt: { not: null }, totalMnt: null, status: { not: "LOST" } }] },
+        where: {
+          OR: [
+            { status: "NEW", createdAt: { gt: since("softwareQuotes") } },
+            { distributorRepliedAt: { gt: since("softwareQuotes") }, totalMnt: null, status: { not: "LOST" } },
+          ],
+        },
       })
     ),
-    count(() => db.lead.count({ where: { status: "NEW" } })),
-    count(() => db.contactMessage.count({ where: { read: false } })),
-    count(() => db.meeting.count({ where: { status: "REQUESTED" } })),
-    count(() => db.supportTicket.count({ where: { status: "NEW" } })),
-    count(() => db.serviceOrder.count({ where: { status: { in: ["PAID", "FULFILLING"] } } })),
-    count(() => db.domainOrder.count({ where: { status: { in: ["PAID", "FULFILLING"] } } })),
+    count(() => db.lead.count({ where: { status: "NEW", createdAt: { gt: since("leads") } } })),
+    count(() => db.contactMessage.count({ where: { read: false, createdAt: { gt: since("contacts") } } })),
+    count(() => db.meeting.count({ where: { status: "REQUESTED", createdAt: { gt: since("meetings") } } })),
+    count(() => db.supportTicket.count({ where: { status: "NEW", createdAt: { gt: since("support") } } })),
+    count(() => db.serviceOrder.count({ where: { status: { in: ["PAID", "FULFILLING"] }, updatedAt: { gt: since("serviceOrders") } } })),
+    count(() => db.domainOrder.count({ where: { status: { in: ["PAID", "FULFILLING"] }, updatedAt: { gt: since("domainOrders") } } })),
   ]);
   return { briefs, softwareQuotes, leads, contacts, meetings, support, serviceOrders, domainOrders };
 }

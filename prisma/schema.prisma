@@ -1062,12 +1062,10 @@ model SoftwareQuote {
    * unless we chose to disclose it — { disclosed, reason, at, by }.
    */
   endUserDisclosure Json?
-  /**
-   * What the buyer told us about their setup and how they buy: employees,
-   * current software, deployment, budget, documents, vendor-specific answers.
-   * See src/data/license-advisory.ts.
-   */
-  requestProfile  Json?
+  // requestProfile JSONB (migration 20261202230000_request_profile) is read and
+  // written with raw SQL in src/lib/licensing/request-profile.ts, so it stays
+  // out of this model: every default Prisma select would otherwise fail on a
+  // database where the migration has not run yet.
   /** form | instant | chat — where the enquiry came from. Null on rows older than this field. */
   source          String?
   /** NQ-YYYYMMDD-XXXX, set when the site priced the request itself. */

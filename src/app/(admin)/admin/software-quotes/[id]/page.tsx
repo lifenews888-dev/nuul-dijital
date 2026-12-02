@@ -53,7 +53,8 @@ import { DistributorPriceForm } from "@/components/admin/distributor-price-form"
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
 import { buildAdvice } from "@/lib/licensing/advisor";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
-import { profileLines, readProfile } from "@/data/license-advisory";
+import { profileLines } from "@/data/license-advisory";
+import { loadRequestProfile } from "@/lib/licensing/request-profile";
 import { LicenseAdvisor } from "@/components/admin/license-advisor";
 
 export const dynamic = "force-dynamic";
@@ -117,7 +118,7 @@ export default async function SoftwareQuoteDetailPage({
   const requested = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
   const assessment = assessRequest(q);
   // Older rows (and databases before the requestProfile migration) have none.
-  const requestProfile = readProfile((q as { requestProfile?: unknown }).requestProfile);
+  const requestProfile = await loadRequestProfile(q.id);
   const advice = buildAdvice({
     items: requested,
     profile: requestProfile,

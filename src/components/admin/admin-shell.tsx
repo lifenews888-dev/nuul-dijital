@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { SEEN_COOKIE_PREFIX } from "@/lib/admin-seen";
 import { signOut } from "next-auth/react";
 import {
   BookOpen,
@@ -160,6 +161,23 @@ export function AdminShell({
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // Opening a section clears its badge: stamp "seen now" and refetch the
+  // layout so the count drops straight away. The inbox uses the bell's own
+  // seen marker.
+  const router = useRouter();
+  useEffect(() => {
+    const item = GROUPS.flatMap((g) => g.items).find((i) => i.badge && isActive(i, pathname));
+    if (!item?.badge) return;
+    if (item.badge === "inbox") {
+      if (inbox.unseen.length) inbox.markAllSeen();
+      return;
+    }
+    if (!(counts[item.badge] > 0)) return;
+    document.cookie = `${SEEN_COOKIE_PREFIX}${item.badge}=${Date.now()}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, counts, inbox.unseen.length]);
 
   return (
     <div className="admin-backdrop min-h-screen">

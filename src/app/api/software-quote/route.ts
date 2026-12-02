@@ -8,6 +8,7 @@ import { getAutomationSettings } from "@/lib/licensing/automation";
 import { sendDistributorRfq } from "@/lib/licensing/rfq";
 import { itemsSummary, orgTypeLabel } from "@/data/license-guide";
 import { profileLines } from "@/data/license-advisory";
+import { saveRequestProfile } from "@/lib/licensing/request-profile";
 
 export async function POST(req: Request) {
   const { response } = await guardMutation(req, {
@@ -101,12 +102,7 @@ export async function POST(req: Request) {
       );
       // Environment answers: newest column, its own write for the same reason.
       if (d.requestProfile && Object.keys(d.requestProfile).length) {
-        await persist((db) =>
-          db.softwareQuote.update({
-            where: { id: saved.id },
-            data: { requestProfile: d.requestProfile },
-          })
-        );
+        await persist((db) => saveRequestProfile(db, saved.id, d.requestProfile!));
       }
       const auto = await getAutomationSettings();
       if (auto.ackEmail) {
