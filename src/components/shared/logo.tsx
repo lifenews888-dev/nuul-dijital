@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { LogoImage } from "@/components/shared/logo-image";
 
 /**
  * Nuul Digital — Migration Mark.
@@ -71,21 +72,9 @@ export function Logo({
   /** Admin-uploaded logo URL (overrides the vector mark). */
   src?: string | null;
 }) {
-  if (src) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt="Nuul Digital"
-        height={size}
-        style={{ height: size, width: "auto" }}
-        className={cn("w-auto object-contain", className)}
-      />
-    );
-  }
-  return (
+  const lockup = (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <LogoMark size={size} live={live} />
+      <LogoMark size={Math.min(size, 40)} live={live} />
       {showText && (
         <span className="text-lg font-bold tracking-tight">
           nuul<span className="text-accent">.</span>
@@ -93,4 +82,6 @@ export function Logo({
       )}
     </span>
   );
+  if (src) return <LogoImage src={src} size={size} className={className} fallback={lockup} />;
+  return lockup;
 }
