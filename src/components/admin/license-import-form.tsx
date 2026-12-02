@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 export function LicenseImportForm() {
   const [state, action, pending] = useActionState(importLicensePriceList, null);
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-white/10 bg-card p-5">
+    <form action={action} className="space-y-3 admin-card p-5">
       <div>
         <h2 className="font-semibold">Үнийн жагсаалт оруулах</h2>
         <p className="mt-1 text-xs text-muted-foreground">

@@ -105,7 +105,7 @@ export default async function AdminServiceOrderDetailPage({
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-card p-6">
+          <div className="admin-card p-6">
             <h2 className="mb-4 text-lg font-semibold">Хэрэглэгч</h2>
             <div className="flex flex-col gap-4">
               <Field label="Нэр">{order.customerName}</Field>
@@ -121,7 +121,7 @@ export default async function AdminServiceOrderDetailPage({
           </div>
 
           {order.payment && (
-            <div className="rounded-2xl border border-white/10 bg-card p-6">
+            <div className="admin-card p-6">
               <h2 className="mb-4 text-lg font-semibold">Төлбөр</h2>
               <div className="flex flex-col gap-4">
                 <Field label="Арга">{order.payment.method}</Field>
@@ -148,7 +148,7 @@ export default async function AdminServiceOrderDetailPage({
           )}
 
           {provisionDetails && (
-            <div className="rounded-2xl border border-white/10 bg-card p-6">
+            <div className="admin-card p-6">
               <h2 className="mb-4 text-lg font-semibold">Тохируулгын мэдээлэл</h2>
               <div className="flex flex-col gap-4">
                 {provisionDetails.cpanelUrl != null && (
@@ -184,7 +184,7 @@ export default async function AdminServiceOrderDetailPage({
           />
 
           {(order.provisionedAt || order.provisionedBy) && (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6 text-sm text-muted-foreground">
+            <div className="mt-6 admin-card p-6 text-sm text-muted-foreground">
               {order.provisionedAt && <p>Дууссан: {formatDate(order.provisionedAt)}</p>}
               {order.provisionedBy && (
                 <p>Гүйцэтгэсэн: {order.provisionedBy.name ?? order.provisionedBy.email}</p>
@@ -193,7 +193,7 @@ export default async function AdminServiceOrderDetailPage({
           )}
 
           {(order.lead || order.journey) && (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6 text-sm">
+            <div className="mt-6 admin-card p-6 text-sm">
               <h2 className="mb-2 font-semibold">Холбоос</h2>
               {order.lead && (
                 <p>

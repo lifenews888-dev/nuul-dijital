@@ -39,7 +39,7 @@
   },
   "home": {
     "hero": {
-      "badge": "Mongolia's digital transformation partner",
+      "badge": "Technology partner for Mongolian business",
       "title1": "We build",
       "title2": "Mongolia's digital",
       "title3": "future",
@@ -115,6 +115,78 @@
       "estimateLabel": "Estimated range",
       "detailedQuote": "Get a detailed quote",
       "disclaimer": "* Final pricing depends on project scope. Fill out a detailed brief for an exact quote."
+    },
+    "tech": {
+      "badge": "Technology partner for Mongolian business",
+      "title1": "Move your business",
+      "title2": "forward with",
+      "title3": "technology",
+      "subtitle": "We build websites and web systems, and supply official Microsoft, Adobe, Autodesk and Kaspersky licences with invoice and e-receipt. One technology partner, one point of responsibility.",
+      "terminal": "nuul deploy --project your-business",
+      "terminalDone": "Deployed successfully",
+      "ctaPrimary": "Start a project",
+      "ctaSecondary": "Licence prices",
+      "status": "All systems normal",
+      "pillarsLabel": "// 01 — What we do",
+      "pillarsTitle": "Two things. <accent>Done very well.</accent>",
+      "pillarsDesc": "The system that is your business's face online, and the official software that runs it.",
+      "webTitle": "Websites & web systems",
+      "webDesc": "From company sites to online stores, booking and records systems. With QPay, e-receipt and an AI chatbot.",
+      "webPoints": [
+        "Perfect on mobile",
+        "QPay · SocialPay · e-receipt",
+        "24/7 AI chatbot",
+        "You own the source code"
+      ],
+      "webCta": "Estimate the price",
+      "licTitle": "Official licences",
+      "licDesc": "Microsoft 365, Windows, Adobe, Autodesk, Kaspersky and 36 vendors — through the official distributor, in tögrög.",
+      "licPoints": [
+        "100% official, guaranteed",
+        "Invoice and e-receipt",
+        "Prices shown openly",
+        "We remind you to renew"
+      ],
+      "licCta": "Price list",
+      "domainTitle": ".mn domains",
+      "domainDesc": "Search your brand name and register it right away.",
+      "domainCta": "Search domains",
+      "alsoLabel": "We also do:",
+      "buildLabel": "// 02 — How it gets built",
+      "buildTitle": "From a blank screen to <accent>a working system</accent>",
+      "buildSteps": [
+        {
+          "k": "01",
+          "title": "Discovery",
+          "desc": "We learn your business, customers and goals, and define what to build."
+        },
+        {
+          "k": "02",
+          "title": "Design",
+          "desc": "Structure, colour and look, matched to your brand."
+        },
+        {
+          "k": "03",
+          "title": "Development",
+          "desc": "Fast, secure, scalable code."
+        },
+        {
+          "k": "04",
+          "title": "Launch",
+          "desc": "Tested, launched, and improved together afterwards."
+        }
+      ],
+      "licRailLabel": "// 03 — Official licences",
+      "licRailTitle": "Global brands. <accent>Priced in tögrög.</accent>",
+      "licRailDesc": "Prices are shown openly. Not listed? We send an official quotation within 24 hours.",
+      "official": "Official",
+      "fromPrice": "from ₮{price}",
+      "askPrice": "Quote within 24h",
+      "viewVendor": "View",
+      "allVendors": "All 36 vendors",
+      "platformsLabel": "// 04 — Proof",
+      "platformsTitle": "Before building for others, <accent>we built our own</accent>",
+      "platformsDesc": "We develop and run these platforms ourselves, every day. The system we build for you rests on that experience."
     }
   },
   "ctaSection": {
@@ -1009,7 +1081,7 @@
     }
   },
   "footer": {
-    "tagline": "We build Mongolia's digital future. A modern agency accelerating the digital transformation of Mongolian organizations.",
+    "tagline": "Technology partner for Mongolian business. Websites, web systems and official software licences in one place.",
     "newsletterTitle": "Get digital insights",
     "newsletterSubtitle": "The best content on technology, design and business growth — once a month.",
     "rights": "All rights reserved.",

@@ -114,7 +114,7 @@ export default async function LicensingGuidePage({
       ) : (
         <div className="flex flex-col gap-6">
           {pages.map((p) => (
-            <article key={p.title} className="rounded-2xl border border-white/10 bg-card p-5">
+            <article key={p.title} className="admin-card p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-lg font-semibold">{p.title}</h2>
                 <Link

@@ -52,13 +52,13 @@ export default async function AdminInboxPage({ searchParams }: { searchParams: P
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-card p-8 text-center text-muted-foreground">Сүүлийн 30 хоногт хүсэлт ирээгүй.</p>
+        <p className="admin-card p-8 text-center text-muted-foreground">Сүүлийн 30 хоногт хүсэлт ирээгүй.</p>
       ) : (
         <div className="space-y-6">
           {[...byDay.entries()].map(([day, list]) => (
             <section key={day}>
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{day}</h2>
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-card">
+              <div className="overflow-hidden admin-card">
                 {list.map((i) => (
                   <Link key={i.key} href={i.href} className="flex items-start gap-4 border-b border-white/5 px-4 py-3 last:border-0 hover:bg-white/5">
                     <span className="w-12 shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">{ubTime(i.at)}</span>

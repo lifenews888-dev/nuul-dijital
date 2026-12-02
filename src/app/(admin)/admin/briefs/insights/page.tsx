@@ -55,7 +55,7 @@ export default async function BriefInsightsPage() {
       />
       <div className="grid gap-4">
         {stats.map(({ q, asked, answered, unsure, top, texts }) => (
-          <div key={q.id} className="rounded-2xl border border-white/10 bg-card p-5">
+          <div key={q.id} className="admin-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="text-[11px] uppercase tracking-wide text-accent">{q.topic}</div>

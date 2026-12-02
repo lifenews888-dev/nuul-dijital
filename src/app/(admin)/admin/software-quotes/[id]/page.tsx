@@ -475,7 +475,7 @@ export default async function SoftwareQuoteDetailPage({
       })()}
 
       {/* Automatic loop: distributor ↔ customer */}
-      <div className="mb-6 rounded-2xl border border-white/10 bg-card p-6">
+      <div className="mb-6 admin-card p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">Харилцаа: Харилцагч ↔ MONT ↔ Нүүл</h2>
@@ -513,7 +513,7 @@ export default async function SoftwareQuoteDetailPage({
       </div>
 
       {/* Sales pipeline: where this enquiry stands and the next automatic step */}
-      <div className="mb-6 space-y-4 rounded-2xl border border-white/10 bg-card p-6">
+      <div className="mb-6 space-y-4 admin-card p-6">
         <div className="flex flex-wrap items-center gap-2">
           {STAGES.map((s) => (
             <form key={s.value} action={setQuoteStage}>
@@ -563,7 +563,7 @@ export default async function SoftwareQuoteDetailPage({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         {/* What they asked for */}
-        <div className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-card p-6">
+        <div className="flex flex-col gap-5 admin-card p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             Хүсэлтийн мэдээлэл
             <span className="rounded-full border border-emerald-400/30 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-success">Байгууллагын нууц</span>
@@ -608,7 +608,7 @@ export default async function SoftwareQuoteDetailPage({
         </div>
 
         {/* Reply */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-card p-6">
+        <div className="flex flex-col gap-4 admin-card p-6">
           <div>
             <h2 className="text-lg font-semibold">Хариу илгээх</h2>
             <p className="mt-1 text-sm text-muted-foreground">

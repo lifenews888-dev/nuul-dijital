@@ -40,6 +40,7 @@ import {
   BadgeDollarSign,
   Gauge,
   BellRing,
+  ExternalLink,
 } from "lucide-react";
 import { InboxBell, useAdminInbox } from "@/components/admin/inbox-bell";
 import { LogoMark } from "@/components/shared/logo";
@@ -161,21 +162,26 @@ export function AdminShell({
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="admin-backdrop min-h-screen">
       {/* ---- Vertical sidebar (fixed; reliable, no breakpoint hiding) ---- */}
       <aside
         className={cn(
-          "no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/10 bg-card transition-transform duration-300",
+          "no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[0.07] bg-[#07090F]/95 backdrop-blur-xl transition-transform duration-300",
           // hidden off-canvas on mobile unless toggled; always on-screen ≥ lg
           open ? "translate-x-0" : "-translate-x-full",
           "lg:translate-x-0"
         )}
       >
-        <div className="flex items-center justify-between border-b border-white/10 py-3 pl-5 pr-3">
+        <div className="flex items-center justify-between border-b border-white/[0.07] py-4 pl-5 pr-3">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <LogoMark size={30} />
-            <span className="font-bold">
-              nuul<span className="text-accent">.</span> admin
+            <span className="rounded-xl bg-gradient-to-br from-accent/30 to-accent-cyan/20 p-1 ring-1 ring-white/10">
+              <LogoMark size={26} />
+            </span>
+            <span className="leading-tight">
+              <span className="block font-bold">
+                nuul<span className="text-accent-cyan">.</span>digital
+              </span>
+              <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">admin</span>
             </span>
           </Link>
           <InboxBell inbox={inbox} className="hidden lg:flex" />
@@ -192,13 +198,13 @@ export function AdminShell({
                       type="button"
                       onClick={() => setContentOpen((o) => !o)}
                       aria-expanded={expanded}
-                      className="flex items-center justify-between px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 hover:text-foreground"
+                      className="flex items-center justify-between px-3 pb-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground/60 hover:text-foreground"
                     >
                       {group.title}
                       <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
                     </button>
                   ) : (
-                    <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                    <div className="px-3 pb-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground/60">
                       {group.title}
                     </div>
                   ))}
@@ -211,16 +217,16 @@ export function AdminShell({
                         key={item.href}
                         href={item.href}
                         className={cn(
-                          "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                          "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
                           active
-                            ? "bg-accent/10 text-accent"
-                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                            ? "bg-gradient-to-r from-accent/20 to-accent/[0.03] text-white ring-1 ring-inset ring-accent/25 before:absolute before:-left-3 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-accent-cyan"
+                            : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
                         )}
                       >
-                        <item.icon className="size-4 shrink-0" />
+                        <item.icon className={cn("size-4 shrink-0", active && "text-accent-cyan")} />
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         {count > 0 && (
-                          <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                          <span className="rounded-full bg-gradient-to-r from-accent to-accent-cyan px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white shadow-[0_0_12px_rgba(34,211,238,0.35)]">
                             {count > 99 ? "99+" : count}
                           </span>
                         )}
@@ -232,17 +238,32 @@ export function AdminShell({
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-3">
-          <div className="px-2 py-2 text-xs">
-            <div className="truncate font-medium text-foreground">{user.email}</div>
-            <div className="tracking-wide text-accent">{roleLabel}</div>
-          </div>
-          <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
+        <div className="border-t border-white/[0.07] p-3">
+          <a
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            className="mb-2 flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
           >
-            <LogOut className="size-4" /> Гарах
-          </button>
+            <ExternalLink className="size-4" /> Сайтаа үзэх
+          </a>
+          <div className="flex items-center gap-3 rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.06]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-cyan text-sm font-bold text-white">
+              {(user.name || user.email || "?").trim().charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1 text-xs">
+              <div className="truncate font-medium text-foreground">{user.name || user.email}</div>
+              <div className="truncate text-accent-cyan">{roleLabel}</div>
+            </div>
+            <button
+              onClick={() => signOut({ callbackUrl: "/" })}
+              aria-label="Гарах"
+              title="Гарах"
+              className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -258,7 +279,7 @@ export function AdminShell({
       {/* ---- Content (offset by sidebar width on desktop) ---- */}
       <div className="min-w-0 overflow-x-clip lg:pl-64">
         {/* Mobile top bar with hamburger */}
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-card/90 px-4 py-3 backdrop-blur lg:hidden">
+        <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.07] bg-[#07090F]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
           <button
             onClick={() => setOpen(true)}
             aria-label="Цэс нээх"

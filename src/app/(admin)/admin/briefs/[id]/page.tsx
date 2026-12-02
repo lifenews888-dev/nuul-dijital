@@ -98,7 +98,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Brief details */}
-        <div className="rounded-2xl border border-white/10 bg-card p-6">
+        <div className="admin-card p-6">
           <h2 className="mb-4 text-lg font-semibold">Харилцагчийн хүсэлт</h2>
           <div className="flex flex-col gap-4">
             <Field label="Үйлчилгээ">{b.services.join(", ")}</Field>
@@ -143,7 +143,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
 
         {/* Estimate + quote */}
         <div className="flex flex-col gap-6">
-          <div className="rounded-2xl border border-white/10 bg-card p-6">
+          <div className="admin-card p-6">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
               <Calculator className="size-5 text-accent" /> Автомат урьдчилсан үнэлгээ
             </h2>
@@ -182,7 +182,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
           </div>
 
           {/* Final quote form */}
-          <form action={saveQuote} className="rounded-2xl border border-white/10 bg-card p-6">
+          <form action={saveQuote} className="admin-card p-6">
             <input type="hidden" name="id" value={b.id} />
             <h2 className="mb-4 text-lg font-semibold">Эцсийн үнэлгээ ба уулзалт</h2>
             <div className="flex flex-col gap-4">
@@ -205,7 +205,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
           </form>
 
           {/* Actions */}
-          <div className="rounded-2xl border border-white/10 bg-card p-6">
+          <div className="admin-card p-6">
             <h2 className="mb-4 text-lg font-semibold">Үйлдэл</h2>
             {b.quoteSentAt && (
               <p className="mb-3 text-sm text-accent-cyan">✓ Имэйл илгээгдсэн: {formatDate(b.quoteSentAt)}</p>
@@ -230,7 +230,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
         </div>
       </div>
       {/* Clarifying questions — sent automatically, answers stored as data */}
-      <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6">
+      <div className="mt-6 admin-card p-6">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <MessagesSquare className="size-5 text-accent" />
@@ -293,7 +293,7 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Development prompt built from the customer's answers */}
-      <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6">
+      <div className="mt-6 admin-card p-6">
         <div className="mb-1 flex items-center gap-2">
           <Terminal className="size-5 text-accent" />
           <h2 className="text-lg font-semibold">Хөгжүүлэлтийн промпт</h2>

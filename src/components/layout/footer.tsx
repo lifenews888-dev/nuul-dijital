@@ -1,12 +1,23 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Github, Globe, Instagram, Linkedin, Mail, MapPin, Phone, Twitter, Youtube, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { footerNav, siteConfig } from "@/lib/site";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Logo } from "@/components/shared/logo";
+import { getSocialLinks } from "@/lib/brand-settings";
+
+const SOCIAL_ICONS: Record<string, { icon: LucideIcon; label: string }> = {
+  facebook: { icon: Facebook, label: "Facebook" },
+  instagram: { icon: Instagram, label: "Instagram" },
+  linkedin: { icon: Linkedin, label: "LinkedIn" },
+  twitter: { icon: Twitter, label: "X (Twitter)" },
+  youtube: { icon: Youtube, label: "YouTube" },
+  github: { icon: Github, label: "GitHub" },
+  website: { icon: Globe, label: "Вэбсайт" },
+};
 
 export async function Footer({ logoUrl }: { logoUrl?: string | null }) {
-  const t = await getTranslations("footer");
+  const [t, social] = await Promise.all([getTranslations("footer"), getSocialLinks()]);
   const colTitle: Record<string, string> = {
     "Компани": t("colCompany"),
     "Үйлчилгээ": t("colServices"),
@@ -70,17 +81,23 @@ export async function Footer({ logoUrl }: { logoUrl?: string | null }) {
             © {new Date().getFullYear()} {siteConfig.name}. {t("rights")}
           </p>
           <div className="flex items-center gap-5">
-            {Object.entries(siteConfig.social).map(([key, href]) => (
-              <a
-                key={key}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm capitalize text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {key}
-              </a>
-            ))}
+            {Object.entries(social).map(([key, href]) => {
+              const meta = SOCIAL_ICONS[key] ?? { icon: Globe, label: key };
+              const Icon = meta.icon;
+              return (
+                <a
+                  key={key}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={meta.label}
+                  title={meta.label}
+                  className="flex size-10 items-center justify-center rounded-full border border-white/10 text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
+                >
+                  <Icon className="size-4" />
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>

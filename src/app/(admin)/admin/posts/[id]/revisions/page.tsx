@@ -37,7 +37,7 @@ export default async function PostRevisionsPage({ params }: { params: Promise<{ 
             return (
               <li
                 key={r.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-card p-5"
+                className="flex items-center justify-between gap-4 admin-card p-5"
               >
                 <div>
                   <div className="font-medium">

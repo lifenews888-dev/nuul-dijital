@@ -37,7 +37,7 @@ export default async function AdminBriefsPage() {
   return (
     <div>
       <AdminHeader title="Төслийн хүсэлтүүд" description="Сайт, систем, апп хийлгэх хүсэлт. Үнэлгээ нь одоогийн тарифаар автоматаар бодогдоно; дэлгэрэнгүйд эцсийн үнэ болон хөгжүүлэлтийн промпт гарна." />
-      <div className="-mt-4 mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-card px-4 py-3 text-sm">
+      <div className="-mt-4 mb-6 flex flex-wrap items-center gap-3 admin-card px-4 py-3 text-sm">
         <span>
           Шинэ хүсэлт ирэхэд мэргэжлийн тодруулгын асуулт автоматаар илгээх:{" "}
           <span className={autoClarify ? "font-semibold text-success" : "font-semibold text-warning"}>{autoClarify ? "Асаалттай" : "Унтраалттай"}</span>
@@ -61,7 +61,7 @@ export default async function AdminBriefsPage() {
             const fit = budgetFit(est, b.budget);
             const gaps = promptGaps(b).length;
             return (
-            <div key={b.id} className="rounded-2xl border border-white/10 bg-card p-6">
+            <div key={b.id} className="admin-card p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

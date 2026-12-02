@@ -40,11 +40,16 @@ function LoginForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="w-full max-w-sm rounded-3xl border border-white/10 bg-card p-8"
+      className="relative w-full max-w-sm rounded-3xl border border-white/10 bg-[#0A0D16]/80 p-8 shadow-2xl shadow-black/60 backdrop-blur-xl"
     >
       <div className="flex flex-col items-center text-center">
-        <LogoMark size={44} />
-        <h1 className="mt-5 text-2xl font-bold">Админд нэвтрэх</h1>
+        <span className="rounded-2xl bg-gradient-to-br from-accent/30 to-accent-cyan/20 p-2.5 ring-1 ring-white/10">
+          <LogoMark size={40} />
+        </span>
+        <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-success" /> secure · admin
+        </span>
+        <h1 className="mt-4 text-2xl font-bold">Админд нэвтрэх</h1>
         <p className="mt-1 text-sm text-muted-foreground">Nuul Digital удирдлагын самбар</p>
       </div>
 
@@ -102,8 +107,9 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+    <div className="admin-backdrop relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       <GradientMesh />
+      <div className="pointer-events-none absolute inset-0 bg-grid-dark [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>

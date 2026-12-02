@@ -981,3 +981,40 @@ export async function setBriefAutoClarify(formData: FormData) {
   await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: value === "on" ? "Брифийн автомат тодруулга асаасан" : "Брифийн автомат тодруулга унтраасан" });
   revalidatePath("/admin/briefs");
 }
+
+/**
+ * Footer social profiles and the "own platforms" list on the homepage.
+ * Saved as JSON in SiteSetting; an empty social map is stored on purpose so
+ * the owner can switch every network off.
+ */
+export async function saveBrandSettings(formData: FormData) {
+  await requirePermission("settings", "update");
+  const { SOCIAL_LINKS_KEY, OWN_PLATFORMS_KEY, parsePlatforms } = await import("@/lib/brand-settings");
+  const socialRaw = str(formData, "socialLinks");
+  let social: Record<string, string> = {};
+  try {
+    const v = socialRaw ? JSON.parse(socialRaw) : {};
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const [k, url] of Object.entries(v)) {
+        if (typeof url === "string" && /^https?:\/\//i.test(url.trim())) social[k] = url.trim();
+      }
+    }
+  } catch {
+    social = {};
+  }
+  const platforms = parsePlatforms(str(formData, "ownPlatforms")) ?? [];
+  const rows: [string, string][] = [
+    [SOCIAL_LINKS_KEY, JSON.stringify(social)],
+    [OWN_PLATFORMS_KEY, JSON.stringify(platforms)],
+  ];
+  for (const [key, value] of rows) {
+    await db.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
+  }
+  revalidateTag(SETTINGS_TAG);
+  await logActivity({
+    action: "UPDATE",
+    entity: "SiteSetting",
+    summary: "Сошиал холбоос, өөрийн платформуудын жагсаалт шинэчилсэн",
+  });
+  revalidatePath("/admin/settings");
+}

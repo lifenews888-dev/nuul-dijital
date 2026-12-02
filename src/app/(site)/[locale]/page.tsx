@@ -1,15 +1,18 @@
 import { setRequestLocale } from "next-intl/server";
-import { Hero } from "@/components/sections/hero";
+import { TechHero } from "@/components/home/tech-hero";
+import { Pillars } from "@/components/home/pillars";
+import { BuildSequence } from "@/components/home/build-sequence";
+import { LicenceRail, type RailVendor } from "@/components/home/licence-rail";
+import { OwnPlatforms } from "@/components/home/own-platforms";
+import { getOwnPlatforms } from "@/lib/brand-settings";
+import { getLicenseOffers } from "@/lib/licensing/catalog";
 import { TrustedBy } from "@/components/sections/trusted-by";
-import { InfrastructureProducts } from "@/components/domains/infrastructure-products";
-import { ServicesSection } from "@/components/sections/services-section";
 import { WhyNuul } from "@/components/sections/why-nuul";
 import { PortfolioShowcase } from "@/components/sections/portfolio-showcase";
 import { AISolutions } from "@/components/sections/ai-solutions";
 import { InstantEstimate } from "@/components/sections/instant-estimate";
 import { getEstimateRates } from "@/lib/estimate-rates";
 import { TestimonialsSection } from "@/components/sections/testimonials-section";
-import { ProcessSection } from "@/components/sections/process-section";
 import { FaqSection } from "@/components/sections/faq-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import {
@@ -17,8 +20,8 @@ import {
   getProjects,
   getStats,
   getValues,
-  getProcessSteps,
   getServices,
+  getSoftwareCatalogue,
 } from "@/lib/content";
 
 export default async function HomePage({
@@ -28,49 +31,60 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [testimonials, allProjects, stats, values, steps, services, estimateRates] = await Promise.all([
-    getTestimonials(),
-    getProjects(),
-    getStats(),
-    getValues(),
-    getProcessSteps(),
-    getServices(),
-    getEstimateRates(),
-  ]);
+  const [testimonials, allProjects, stats, values, services, estimateRates, platforms, catalogue, offers] =
+    await Promise.all([
+      getTestimonials(),
+      getProjects(),
+      getStats(),
+      getValues(),
+      getServices(),
+      getEstimateRates(),
+      getOwnPlatforms(),
+      getSoftwareCatalogue(),
+      getLicenseOffers(),
+    ]);
   const featured = allProjects.filter((p) => p.featured);
   const showcaseProjects = featured.length ? featured : allProjects.slice(0, 3);
+
+  // Licence rail: featured vendors first, each with its lowest live price.
+  const minPrice = new Map<string, number>();
+  for (const o of offers) {
+    if (o.unitMnt == null) continue;
+    const cur = minPrice.get(o.vendorSlug);
+    if (cur == null || o.unitMnt < cur) minPrice.set(o.vendorSlug, o.unitMnt);
+  }
+  const railVendors: RailVendor[] = [...catalogue.vendors]
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.priority - b.priority)
+    .slice(0, 10)
+    .map((v) => ({
+      slug: v.slug,
+      name: v.name,
+      tagline: v.tagline,
+      icon: v.icon,
+      accent: v.accent,
+      fromMnt: minPrice.get(v.slug) ?? null,
+    }));
+
   return (
     <>
-      <Hero stats={stats} />
+      {/* The story, top to bottom: who we are (hero) -> what we sell (two
+          pillars) -> how a site gets built -> the licences, priced -> proof
+          (our own platforms, then client work) -> price -> objections -> ask. */}
+      <TechHero stats={stats} />
       <TrustedBy />
-
-      {/* What we sell, in one block. These three were scattered down the page,
-          so the visitor was pitched a service, shown proof, then pitched again;
-          /services/ai-chatbots alone was linked three times from this page.
-          InfrastructureProducts renders its own <section>, so it is given the
-          container and the page's spacing rather than being wrapped in a second
-          one. */}
-      <InfrastructureProducts className="container-wide py-24 lg:py-32" />
-      <ServicesSection services={services} />
+      <Pillars services={services} />
+      <BuildSequence />
+      <LicenceRail vendors={railVendors} />
       <AISolutions />
-
-      {/* Then the argument, then the proof for it. */}
+      <OwnPlatforms platforms={platforms} />
       <WhyNuul values={values} />
       <PortfolioShowcase projects={showcaseProjects} />
       <TestimonialsSection items={testimonials} />
-
-      {/* How the work runs, before what it costs: the estimate is easier to
-          accept once the visitor knows what they get for it. */}
-      <ProcessSection steps={steps} />
       <InstantEstimate services={services} rates={estimateRates} />
 
       {/* Objections answered last, immediately before the ask. The JSON-LD is
           left to /contact so three pages do not all claim to be the FAQ. */}
       <FaqSection emitJsonLd={false} />
-
-      {/* ContactSection closes the page. CTASection sat here too, which asked
-          the visitor twice in a row - once to leave for /quote, then to fill in
-          the form right below it. */}
       <ContactSection />
     </>
   );

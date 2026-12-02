@@ -39,7 +39,7 @@ export default async function EstimateRatesPage() {
         description="Сайт, систем хийлгэх хүсэлтэд автоматаар гарах үнийн тооцоо эндээс хамаарна. Үйлчилгээ бүр багц — багцад багтсан функцийг дахин тооцохгүй. Нүүр хуудасны тооцоолуур болон админы үнэлгээ хоёулаа энэ тарифыг ашиглана."
       />
 
-      <div className="rounded-2xl border border-white/10 bg-card p-5">
+      <div className="admin-card p-5">
         <h2 className="mb-3 text-sm font-semibold">Одоогийн тарифаар жишээ үнэлгээ</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {EXAMPLES.map((e) => {
@@ -55,7 +55,7 @@ export default async function EstimateRatesPage() {
       </div>
 
       <form action={saveEstimateRates} className="space-y-6">
-        <div className="rounded-2xl border border-white/10 bg-card p-5">
+        <div className="admin-card p-5">
           <h2 className="mb-1 text-sm font-semibold">Үйлчилгээний багц</h2>
           <p className="mb-4 text-xs text-muted-foreground">Суурь үнэ (₮, НӨАТ-гүй) ба багцад аль хэдийн багтсан функцүүд.</p>
           <div className="space-y-4">
@@ -76,7 +76,7 @@ export default async function EstimateRatesPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-card p-5">
+        <div className="admin-card p-5">
           <h2 className="mb-1 text-sm font-semibold">Нэмэлт функц</h2>
           <p className="mb-4 text-xs text-muted-foreground">Багцад багтаагүй функц сонгогдвол нэмэгдэнэ. Тэмдэглэсэн нь "хүнд" функц.</p>
           <div className="mb-4 grid gap-4 sm:grid-cols-2">
@@ -93,7 +93,7 @@ export default async function EstimateRatesPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 rounded-2xl border border-white/10 bg-card p-5 sm:grid-cols-3">
+        <div className="grid gap-4 admin-card p-5 sm:grid-cols-3">
           <label className="flex flex-col gap-1.5 text-sm"><span className="font-medium">Багцад орох хуудас</span><Input name="pagesIncluded" type="number" defaultValue={rates.pagesIncluded} /></label>
           <label className="flex flex-col gap-1.5 text-sm"><span className="font-medium">Нэмэлт хуудас бүр (₮)</span><Input name="extraPage" type="number" step="50000" defaultValue={rates.extraPage} /></label>
           <label className="flex flex-col gap-1.5 text-sm"><span className="font-medium">Лого, брэнд (лого байхгүй үед, ₮)</span><Input name="branding" type="number" step="50000" defaultValue={rates.branding} /></label>
