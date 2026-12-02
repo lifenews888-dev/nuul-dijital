@@ -330,7 +330,7 @@ export default async function SoftwareQuoteDetailPage({
               <li>Catalog → бүтээгдэхүүн → Create: Payer = Нүүл Дижитал, Customer = энэ байгууллага{q.orgType === "EDUCATION" ? ", Academic шинж тэмдэг тавьж support-оор батлуулна" : ""}.</li>
               <li>Tenant байхгүй бол бид шинээр үүсгэж, домэйныг холбоод дээрх алхмыг хийнэ.</li>
               {azure && <li>Azure: «Administrator» талбарт дээрх Owner имэйлүүдийг (2 хүртэл) заавал бичиж, зарцуулалтын зогсоох хязгаарыг тавина.</li>}
-              <li>Захиалгын Note-д {q.quoteNumber ?? "үнийн саналын дугаар"}-ыг бичнэ. «Creating» байхад давхар бүү үүсгэ.</li>
+              <li>Захиалгын Note талбарт үнийн саналын дугаарыг бичнэ{q.quoteNumber ? ` (${q.quoteNumber})` : ""}. «Creating» байхад давхар бүү үүсгэ.</li>
             </ol>
             <Link href="/admin/licensing/mcd" className="mt-2 inline-block text-xs text-accent hover:underline">MCD-ийн бүрэн заавар →</Link>
           </div>
