@@ -25,10 +25,17 @@ export type ThreadMsg = {
   at: string;
   /** Who the message was for, when it isn't the obvious other side. */
   to?: "customer" | "distributor" | "nuul";
+  /** "price": the distributor entered prices — a record for us, never a question to the buyer. */
+  kind?: "price";
 };
 
+/** Price entries, including older ones saved as plain "Үнийн тайлбар: …" notes. */
+export const isPriceEntry = (m: ThreadMsg) =>
+  m.kind === "price" || (m.from === "distributor" && !m.to && m.text.startsWith("Үнийн тайлбар:"));
+
 /** A message the buyer is expected to answer. */
-const asksCustomer = (m: ThreadMsg) => (m.from === "distributor" && m.to !== "nuul") || (m.from === "nuul" && m.to === "customer");
+const asksCustomer = (m: ThreadMsg) =>
+  !isPriceEntry(m) && ((m.from === "distributor" && m.to !== "nuul") || (m.from === "nuul" && m.to === "customer"));
 
 export function readThread(q: Pick<SoftwareQuote, "rfqThread">): ThreadMsg[] {
   return Array.isArray(q.rfqThread) ? (q.rfqThread as unknown as ThreadMsg[]) : [];
@@ -177,7 +184,17 @@ export async function distributorPrices(
   note: string | undefined,
   vendorSlug: string | undefined
 ): Promise<{ quoted: boolean; reason?: string }> {
-  if (note?.trim()) await append(id, { from: "distributor", text: `Үнийн тайлбар: ${note.trim()}` });
+  // Every price entry goes into the thread — with or without a note — so the
+  // admin can see when MONT answered and with what.
+  const summary = lines
+    .map((l) => `• ${l.name} × ${l.seats} — ${l.cost.toLocaleString("en-US")} ${l.currency} / ${l.termMonths} сар (1 хэрэглэгчийн өртөг)`)
+    .join("\n");
+  await append(id, {
+    from: "distributor",
+    to: "nuul",
+    kind: "price",
+    text: note?.trim() ? `${summary}\n\nТайлбар: ${note.trim()}` : summary,
+  });
   const auto = await getAutomationSettings();
   const q0 = await db.softwareQuote.findUnique({ where: { id } });
   if (!q0) return { quoted: false, reason: "not found" };

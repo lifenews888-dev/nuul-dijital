@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThreadLegend, ThreadView } from "@/components/licensing/thread-view";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, AlertCircle } from "lucide-react";
 import { db } from "@/lib/db";
@@ -332,7 +333,10 @@ export default async function SoftwareQuoteDetailPage({
       {/* Automatic loop: distributor ↔ customer */}
       <div className="mb-6 rounded-2xl border border-white/10 bg-card p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">MONT ↔ харилцагчийн харилцаа</h2>
+          <div>
+            <h2 className="text-lg font-semibold">Харилцаа: Харилцагч ↔ MONT ↔ Нүүл</h2>
+            <ThreadLegend />
+          </div>
           <div className="flex flex-wrap gap-3 text-xs">
             <a href={distributorUrl(q.id)} target="_blank" rel="noreferrer" className="text-accent hover:underline">MONT-ийн хариу хуудас →</a>
             <a href={clarifyUrl(q.id)} target="_blank" rel="noreferrer" className="text-accent hover:underline">Харилцагчийн хуудас →</a>
@@ -345,16 +349,7 @@ export default async function SoftwareQuoteDetailPage({
               : "MONT руу хүсэлт хараахан явуулаагүй."}
           </p>
         ) : (
-          <div className="space-y-2">
-            {thread.map((m, i) => (
-              <div key={i} className={`rounded-xl border p-3 text-sm ${m.from === "customer" ? "border-accent/30 bg-accent/5" : m.from === "distributor" ? "border-white/10 bg-white/[0.03]" : "border-success/30"}`}>
-                <div className="mb-1 text-xs text-muted-foreground">
-                  {m.from === "distributor" ? (m.to === "nuul" ? "MONT → Нүүл" : "MONT") : m.from === "customer" ? "Харилцагч" : m.to === "distributor" ? "Нүүл → MONT" : m.to === "customer" ? "Нүүл → Харилцагч" : "Нүүл"} · {formatDate(m.at)}
-                </div>
-                <div className="whitespace-pre-line">{m.text}</div>
-              </div>
-            ))}
-          </div>
+          <ThreadView thread={thread} />
         )}
         <form action={adminAskCustomer} className="mt-4 space-y-2">
           <input type="hidden" name="id" value={q.id} />

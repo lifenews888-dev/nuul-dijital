@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ThreadView } from "@/components/licensing/thread-view";
 import { db } from "@/lib/db";
 import { idFromDistributorToken } from "@/lib/licensing/clarify";
 import { rfqReference } from "@/lib/licensing/rfq";
@@ -17,7 +18,6 @@ function lineName(r: RequestedItem): string {
   return product.toLowerCase().startsWith(vendor.toLowerCase()) ? product : [vendor, product].filter(Boolean).join(" ");
 }
 
-const WHO = { distributor: "MONT", customer: "Эцсийн хэрэглэгч", nuul: "Нүүл Дижитал" } as const;
 
 /** Distributor's reply page — reached only through the signed link in the RFQ email. */
 export default async function DistributorRfqPage({ params }: { params: Promise<{ token: string }> }) {
@@ -102,12 +102,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
 
         {thread.length > 0 && (
           <div className="mt-6 space-y-3">
-            {thread.map((m, i) => (
-              <div key={i} className={`rounded-2xl border p-4 text-sm ${m.from === "customer" ? "border-accent/30 bg-accent/5" : "border-white/10 bg-card"}`}>
-                <div className="mb-1 text-xs text-muted-foreground">{WHO[m.from]}{m.to === "nuul" ? " → Нүүл Дижитал" : m.from === "nuul" && m.to === "customer" ? " → Эцсийн хэрэглэгч" : ""} · {formatDate(m.at)}</div>
-                <div className="whitespace-pre-line">{m.text}</div>
-              </div>
-            ))}
+            <ThreadView thread={thread} perspective="distributor" />
           </div>
         )}
 

@@ -62,7 +62,7 @@ const cut = (s: string | null | undefined, n = 90) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 
-type ThreadMsg = { from?: string; to?: string; text?: string; at?: string };
+type ThreadMsg = { from?: string; to?: string; text?: string; at?: string; kind?: string };
 
 const ORDER_STATUS_MN: Record<string, string> = DOMAIN_ORDER_STATUS_LABELS;
 
@@ -139,20 +139,24 @@ export async function getInboxItems({ limit = 30, days = 30 }: { limit?: number;
     });
   for (const q of threads) {
     const thread = Array.isArray(q.rfqThread) ? (q.rfqThread as ThreadMsg[]) : [];
+    const hasPriceEntries = thread.some((m) => m?.kind === "price");
     thread.forEach((m, i) => {
       if (!m?.at || m.from === "nuul") return;
       if (new Date(m.at) < since) return;
+      const price = m.kind === "price";
       push({
         key: `thread:${q.id}:${i}`,
         kind: "licenceReply",
-        label: m.from === "distributor" ? "MONT хариулсан" : "Харилцагч хариулсан",
+        label: price ? "MONT үнэ оруулсан" : m.from === "distributor" ? "MONT хариулсан" : "Харилцагч хариулсан",
+        urgent: price && !q.totalMnt,
         title: q.company,
         detail: cut(m.text),
         at: new Date(m.at).toISOString(),
         href: `/admin/software-quotes/${q.id}`,
       });
     });
-    if (q.distributorRepliedAt && q.distributorRepliedAt >= since)
+    // Older requests have no price entry in the thread — use the timestamp.
+    if (!hasPriceEntries && q.distributorRepliedAt && q.distributorRepliedAt >= since)
       push({
         key: `price:${q.id}:${q.distributorRepliedAt.getTime()}`,
         kind: "licenceReply",
