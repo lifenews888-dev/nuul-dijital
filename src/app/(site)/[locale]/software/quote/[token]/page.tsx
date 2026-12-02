@@ -192,14 +192,15 @@ export default async function LicenseQuotePage({
             <div>Хүндэтгэсэн,</div>
             <div className="mt-1 font-semibold">{company.legalName || siteConfig.name}</div>
           </div>
-          <div className="relative min-w-[300px] text-sm text-zinc-700">
+          <div className="relative min-w-[360px] pt-[88px] text-sm text-zinc-700">
             {company.stampUrl && (
+              // Seal over the title, signature over the line — as on a hand-signed page.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={company.stampUrl} alt="" className="pointer-events-none absolute -top-16 left-24 h-28 w-auto opacity-90" />
+              <img src={company.stampUrl} alt="" className="pointer-events-none absolute left-12 top-2 h-32 w-auto" />
             )}
-            <div className="flex items-end gap-3">
+            <div className="relative flex items-end gap-3">
               <span className="whitespace-nowrap">{company.signatoryTitle || "Гүйцэтгэх захирал"}</span>
-              <span className="mb-1 inline-block w-36 border-b border-zinc-400" aria-hidden />
+              <span className="mb-1 inline-block w-52 border-b border-zinc-400" aria-hidden />
               <span className="whitespace-nowrap font-semibold">{company.signatoryName || ""}</span>
             </div>
             {!company.stampUrl && <div className="mt-2 text-xs text-zinc-400">(Тамга)</div>}
