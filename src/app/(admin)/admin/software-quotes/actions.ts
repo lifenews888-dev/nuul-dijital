@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
 import { requirePermission, str, bool } from "@/lib/admin";
 import { logActivity } from "@/lib/activity";
 import { CONTENT_TAG } from "@/lib/content";
@@ -239,5 +240,35 @@ export async function adminSaveMsInvite(formData: FormData) {
     const { sendMsInvite } = await import("@/lib/licensing/ms-setup");
     await sendMsInvite(id);
   }
+  revalidatePath(`/admin/software-quotes/${id}`);
+}
+
+/**
+ * Company confidential: disclose the end user's name to the distributor (or
+ * hide it again). Needs a reason; every change is logged.
+ */
+export async function adminSetEndUserDisclosure(formData: FormData) {
+  const user = await requirePermission("leads", "update");
+  const id = str(formData, "id");
+  const disclose = str(formData, "disclose") === "1";
+  const reason = str(formData, "reason").trim();
+  const note = str(formData, "note").trim();
+  if (disclose && !reason) throw new Error("Нэрийг нээх шалтгааныг сонгоно уу.");
+  if (disclose && reason === "OTHER" && !note) throw new Error("«Бусад» шалтгаанд тайлбар бичнэ үү.");
+  const value = disclose
+    ? { disclosed: true, reason: reason === "OTHER" ? `OTHER: ${note}` : reason, at: new Date().toISOString(), by: user.email ?? user.id }
+    : { disclosed: false, at: new Date().toISOString(), by: user.email ?? user.id };
+  await db.softwareQuote.update({
+    where: { id },
+    data: { endUserDisclosure: value } as unknown as Prisma.SoftwareQuoteUpdateInput,
+  });
+  await logActivity({
+    action: "UPDATE",
+    entity: "SoftwareQuote",
+    entityId: id,
+    summary: disclose
+      ? `Байгууллагын нууц: эцсийн хэрэглэгчийн нэрийг MONT-д нээсэн (${value.reason})`
+      : "Байгууллагын нууц: эцсийн хэрэглэгчийн нэрийг MONT-оос дахин нууцалсан",
+  });
   revalidatePath(`/admin/software-quotes/${id}`);
 }

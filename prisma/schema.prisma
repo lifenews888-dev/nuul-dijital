@@ -1057,6 +1057,11 @@ model SoftwareQuote {
   msTenant        Json?
   /** Questions and answers between distributor, buyer and us: [{ from, text, at }] */
   rfqThread       Json?
+  /**
+   * Company confidential: the end user's name is hidden from the distributor
+   * unless we chose to disclose it — { disclosed, reason, at, by }.
+   */
+  endUserDisclosure Json?
   /** form | instant | chat — where the enquiry came from. Null on rows older than this field. */
   source          String?
   /** NQ-YYYYMMDD-XXXX, set when the site priced the request itself. */

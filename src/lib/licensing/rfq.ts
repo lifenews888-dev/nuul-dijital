@@ -5,6 +5,7 @@ import { logActivity } from "@/lib/activity";
 import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
 import { getCompanyProfile } from "@/lib/company-profile";
+import { endUserForDistributor, scrubForDistributor } from "@/lib/licensing/end-user";
 import { getAutomationSettings, distributorRecipients } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { applyProfitFloor, priceProduct } from "@/lib/licensing/price";
@@ -52,6 +53,9 @@ export async function sendDistributorRfq(
 
   const company = await getCompanyProfile();
   const ref = rfqReference(q);
+  // Company confidential: the distributor sees the kind of organisation, not who it is.
+  const endUser = endUserForDistributor(q);
+  const scrub = (t: string | null | undefined) => scrubForDistributor(t, q);
   const e = escapeHtml;
   const line = (label: string, value?: string | number | null) =>
     value ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${label}</td><td style="padding:4px 0">${e(String(value))}</td></tr>` : "";
@@ -77,7 +81,7 @@ export async function sendDistributorRfq(
             return `<tr>
               <td style="${td}">${n + 1}</td>
               <td style="${td}">${e(g?.name ?? it.vendorName ?? it.vendor)}</td>
-              <td style="${td}"><strong>${e(product)}</strong>${g ? `<br/><span style="color:#666;font-size:12px">${e(it.product)}</span>` : ""}${it.note ? `<br/><span style="color:#666;font-size:12px">${e(it.note)}</span>` : ""}</td>
+              <td style="${td}"><strong>${e(product)}</strong>${g ? `<br/><span style="color:#666;font-size:12px">${e(it.product)}</span>` : ""}${it.note ? `<br/><span style="color:#666;font-size:12px">${e(scrub(it.note))}</span>` : ""}</td>
               <td style="${td}">${e(it.model ?? "")}</td>
               <td style="${td};text-align:right">${it.qty ?? ""} ${e(unit)}</td>
               <td style="${td}">${it.purchase === "RENEWAL" ? "Сунгалт" : "Шинэ"}</td>
@@ -107,13 +111,13 @@ export async function sendDistributorRfq(
           ${items.length ? "" : line("Хугацаа", q.term)}
           ${line("Байгууллагын төрөл", orgTypeLabel(q.orgType))}
           ${line("Худалдан авалт", q.purchaseType ? PURCHASE[q.purchaseType] ?? q.purchaseType : null)}
-          ${line("Одоогийн лиценз", q.existingLicense)}
+          ${line("Одоогийн лиценз", scrub(q.existingLicense))}
           ${line("Хэзээ хэрэгтэй", q.neededBy)}
-          ${line("Эцсийн хэрэглэгч", q.company)}
-          ${line("Эцсийн хэрэглэгчийн ТТД", q.regNumber)}
+          ${line("Эцсийн хэрэглэгч", endUser.name)}
+          ${line("Эцсийн хэрэглэгчийн ТТД", endUser.regNumber)}
           ${line("Худалдан авалтын хэлбэр", q.procurement === "TENDER" ? "Тендер" : q.procurement === "DIRECT" ? "Шууд" : null)}
         </table>
-        ${q.message ? `<p style="color:#666;margin-bottom:4px">Эцсийн хэрэглэгчийн тайлбар:</p><div style="white-space:pre-line;background:#f3f4f6;border-radius:10px;padding:10px 12px">${e(q.message)}</div>` : ""}
+        ${q.message ? `<p style="color:#666;margin-bottom:4px">Эцсийн хэрэглэгчийн тайлбар:</p><div style="white-space:pre-line;background:#f3f4f6;border-radius:10px;padding:10px 12px">${e(scrub(q.message))}</div>` : ""}
         <p style="margin:22px 0"><a href="${distributorUrl(q.id)}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнэ оруулах эсвэл тодруулга асуух</a></p>
         <p style="color:#444;font-size:13px">Дээрх холбоосоор үнээ оруулбал эцсийн хэрэглэгчид үнийн санал автоматаар очно. Тодруулах зүйл байвал тэнд бичихэд эцсийн хэрэглэгч рүү шууд илгээгдэж, хариулт нь танд ирнэ. Энэ имэйлд (${RFQ_REPLY_TO}) хариу бичиж ч болно.</p>
       </div>`,

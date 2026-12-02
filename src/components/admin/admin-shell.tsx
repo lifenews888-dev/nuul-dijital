@@ -79,6 +79,7 @@ const GROUPS: NavGroup[] = [
       { href: "/admin/licensing", label: "Лицензийн автоматжуулалт", icon: Gauge, section: "leads", exact: true },
       { href: "/admin/licensing/guide", label: "Борлуулалтын гарын авлага", icon: BookOpen, section: "leads" },
       { href: "/admin/licensing/mcd", label: "MCD (Microsoft) заавар", icon: BookOpen, section: "leads" },
+      { href: "/admin/licensing/confidential", label: "Байгууллагын нууц", icon: BookOpen, section: "leads" },
     ],
   },
   {

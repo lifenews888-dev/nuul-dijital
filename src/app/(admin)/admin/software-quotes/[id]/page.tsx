@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThreadLegend, ThreadView } from "@/components/licensing/thread-view";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, AlertCircle } from "lucide-react";
+import { ArrowLeft, Mail, AlertCircle, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/admin";
 import {
@@ -22,7 +22,7 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminSendMsSetup, adminSaveMsInvite, adminAskCustomer, adminAskDistributor, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminSendMsSetup, adminSaveMsInvite, adminSetEndUserDisclosure, adminAskCustomer, adminAskDistributor, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
 import {
   assessRequest,
@@ -41,6 +41,13 @@ import { priceProduct, formatMnt as formatLicenseMnt } from "@/lib/licensing/pri
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
 import { msSetupUrl, quoteNeedsAzure } from "@/lib/licensing/ms-setup";
 import { MS_CSP_READY } from "@/data/mcd-guide";
+import {
+  DISCLOSE_REASONS,
+  discloseReasonLabel,
+  disclosureSuggestions,
+  endUserForDistributor,
+  readDisclosure,
+} from "@/lib/licensing/end-user";
 import { readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
@@ -408,6 +415,65 @@ export default async function SoftwareQuoteDetailPage({
         </details>
       </div>
 
+      {/* Company confidential: what the distributor sees of this customer */}
+      {(() => {
+        const disclosure = readDisclosure(q);
+        const seen = endUserForDistributor(q);
+        const suggest = disclosureSuggestions(q);
+        return (
+          <div
+            className={`mb-6 rounded-2xl border p-5 text-sm ${
+              disclosure.disclosed ? "border-amber-400/30 bg-amber-400/[0.05]" : "border-emerald-400/25 bg-emerald-400/[0.04]"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-semibold">
+                <ShieldCheck className="size-4" /> Байгууллагын нууц — MONT-д харагдах эцсийн хэрэглэгч
+              </div>
+              <Link href="/admin/licensing/confidential" className="text-xs text-accent hover:underline">Дүрэм →</Link>
+            </div>
+            <p className="mt-2">
+              MONT харж байгаа нь: <strong>{seen.name}</strong>
+              {seen.regNumber ? ` (ТТД ${seen.regNumber})` : ""}
+              {disclosure.disclosed ? (
+                <span className="ml-2 text-warning">
+                  · Нэр нээгдсэн: {discloseReasonLabel(disclosure.reason?.split(":")[0])}
+                  {disclosure.reason?.startsWith("OTHER:") ? ` — ${disclosure.reason.slice(6).trim()}` : ""}
+                  {disclosure.at ? ` (${formatDate(new Date(disclosure.at))}, ${disclosure.by ?? ""})` : ""}
+                </span>
+              ) : (
+                <span className="ml-2 text-success">· Нэр, регистр, холбоо барих хүн, утас, имэйл, домэйн нууцлагдсан</span>
+              )}
+            </p>
+            {!disclosure.disclosed && suggest.length > 0 && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Нэр хэрэгтэй байж магадгүй: {suggest.map((r) => discloseReasonLabel(r).split(" — ")[0]).join("; ")}. Шаардлагатай болсон үед л нээнэ.
+              </p>
+            )}
+            {disclosure.disclosed ? (
+              <form action={adminSetEndUserDisclosure} className="mt-3">
+                <input type="hidden" name="id" value={q.id} />
+                <input type="hidden" name="disclose" value="0" />
+                <Button type="submit" size="sm" variant="outline">Дахин нууцлах</Button>
+              </form>
+            ) : (
+              <form action={adminSetEndUserDisclosure} className="mt-3 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={q.id} />
+                <input type="hidden" name="disclose" value="1" />
+                <select name="reason" defaultValue={suggest[0] ?? ""} className="h-8 rounded-md border border-border bg-background px-2 text-xs">
+                  <option value="" disabled>Нээх шалтгаан…</option>
+                  {DISCLOSE_REASONS.map((r) => (
+                    <option key={r.value} value={r.value}>{r.label}</option>
+                  ))}
+                </select>
+                <input name="note" placeholder="Тайлбар («Бусад» бол заавал)" className="h-8 min-w-[220px] flex-1 rounded-md border border-border bg-background px-2 text-xs" />
+                <Button type="submit" size="sm" variant="outline">MONT-д нэрийг нээх</Button>
+              </form>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Automatic loop: distributor ↔ customer */}
       <div className="mb-6 rounded-2xl border border-white/10 bg-card p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -498,7 +564,10 @@ export default async function SoftwareQuoteDetailPage({
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         {/* What they asked for */}
         <div className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-card p-6">
-          <h2 className="text-lg font-semibold">Хүсэлтийн мэдээлэл</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            Хүсэлтийн мэдээлэл
+            <span className="rounded-full border border-emerald-400/30 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-success">Байгууллагын нууц</span>
+          </h2>
           <Field label="Байгууллага" value={q.company} />
           <Field label="ТТД" value={q.regNumber} />
           <Field label="Холбоо барих" value={q.contactName} />

@@ -340,7 +340,7 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
           subject: `Сануулга: үнийн хүсэлт хүлээгдэж байна — ${rfqReference(q)}`,
           html: `<div style="font-family:sans-serif;max-width:640px;color:#111">
             <p>Сайн байна уу,</p>
-            <p>${e(rfqReference(q))} (${e(q.company)} — ${e(q.products)}) хүсэлтэд үнэ хараахан ирээгүй байна. Эцсийн хэрэглэгч хүлээж байгаа тул боломжтой бол өнөөдөртөө үнэ эсвэл тодруулах асуултаа доорх холбоосоор илгээнэ үү.</p>
+            <p>${e(rfqReference(q))} (${e(q.products)}) хүсэлтэд үнэ хараахан ирээгүй байна. Эцсийн хэрэглэгч хүлээж байгаа тул боломжтой бол өнөөдөртөө үнэ эсвэл тодруулах асуултаа доорх холбоосоор илгээнэ үү.</p>
             <p style="margin:20px 0"><a href="${distributorUrl(q.id)}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнэ оруулах / асуух</a></p>
           </div>`,
         }).catch(() => undefined);

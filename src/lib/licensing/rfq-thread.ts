@@ -4,6 +4,7 @@ import { logActivity } from "@/lib/activity";
 import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
 import { distributorRecipients, getAutomationSettings } from "@/lib/licensing/automation";
+import { scrubForDistributor } from "@/lib/licensing/end-user";
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
 import { listCheckText, overListLines, priceDistributorLines, quoteFromDistributor, rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
 
@@ -126,11 +127,11 @@ export async function nuulAsksDistributor(id: string, question: string): Promise
     sign: "person",
     cc: who.cc.length ? who.cc : undefined,
     replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
-    subject: `Тодруулга — ${ref} (${q.company})`,
+    subject: `Тодруулга — ${ref}`,
     html: `<div style="font-family:sans-serif;max-width:640px;color:#111">
       <p>Сайн байна уу,</p>
       <p>${ref} хүсэлтийн талаар Нүүл Дижитал ХХК (D000165)-аас:</p>
-      ${box(question)}
+      ${box(scrubForDistributor(question, q))}
       ${button(distributorUrl(q.id), "Хариулах / үнэ оруулах")}
       <p style="color:#666;font-size:13px">Энэ имэйлд шууд хариу бичиж ч болно.</p>
     </div>`,
@@ -180,7 +181,7 @@ export async function customerAnswers(id: string, answer: string): Promise<void>
         <p>Сайн байна уу,</p>
         <p>${ref} хүсэлтийн талаарх таны асуултад эцсийн хэрэглэгч хариулсан байна.</p>
         ${asked ? `<p style="color:#666;margin-bottom:0">Асуулт:</p>${box(asked)}` : ""}
-        <p style="color:#666;margin-bottom:0">Хариулт:</p>${box(answer)}
+        <p style="color:#666;margin-bottom:0">Хариулт:</p>${box(scrubForDistributor(answer, q))}
         ${button(distributorUrl(q.id), "Үнэ оруулах / дахин асуух")}
       </div>`,
     });
