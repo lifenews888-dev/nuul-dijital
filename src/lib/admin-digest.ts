@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
@@ -86,6 +87,15 @@ export async function buildDigest(): Promise<{ sections: Section[]; arrived: num
     ),
     getInboxItems({ limit: 50, days: 1 }).catch(() => []),
   ]);
+  type B = { id: string; name: string; company: string | null; clarifySentAt: Date | null; clarifyAnsweredAt: Date | null; quoteSentAt: Date | null; status: string };
+  const briefClarify = (await safe(() =>
+    db.projectBrief.findMany({
+      where: { clarifySentAt: { not: null }, status: { notIn: ["WON", "LOST"] } } as unknown as Prisma.ProjectBriefWhereInput,
+      take: 30,
+    })
+  )) as unknown as B[];
+  const briefAnswered = briefClarify.filter((b) => b.clarifyAnsweredAt && !b.quoteSentAt);
+  const briefWaiting = briefClarify.filter((b) => !b.clarifyAnsweredAt);
 
   const who = (name: string, company?: string | null) => (company ? `${name} · ${company}` : name);
   const now = Date.now();
@@ -104,6 +114,14 @@ export async function buildDigest(): Promise<{ sections: Section[]; arrived: num
       rows: [
         ...silent.map((q) => ({ label: "MONT хариугүй", title: q.company, href: `/admin/software-quotes/${q.id}`, since: q.rfqSentAt ?? undefined })),
         ...clarify.map((q) => ({ label: "Харилцагчаас тодруулж буй", title: q.company, href: `/admin/software-quotes/${q.id}`, since: q.clarifySentAt ?? undefined })),
+      ],
+    },
+    {
+      title: "Төслийн хүсэлт — тодруулга",
+      hint: "Хариулсан бол шийдлийн санал, үнэлгээ бэлтгэх; хариугүй бол утсаар холбогдох.",
+      rows: [
+        ...briefAnswered.map((b) => ({ label: "Хариулсан — санал бэлтгэх", title: who(b.name, b.company), href: `/admin/briefs/${b.id}`, since: b.clarifyAnsweredAt ?? undefined })),
+        ...briefWaiting.map((b) => ({ label: "Тодруулгын хариу хүлээж буй", title: who(b.name, b.company), href: `/admin/briefs/${b.id}`, since: b.clarifySentAt ?? undefined })),
       ],
     },
     {

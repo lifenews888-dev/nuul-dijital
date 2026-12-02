@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Printer, Mail, Calculator, Check, Terminal, AlertTriangle, CircleCheck } from "lucide-react";
+import { ArrowLeft, Printer, Mail, Calculator, Check, Terminal, AlertTriangle, CircleCheck, MessagesSquare, Send } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser, safe } from "@/lib/admin";
-import { saveQuote, sendQuoteEmail, setBriefStatus, deleteBrief } from "@/app/(admin)/admin/actions";
+import { saveQuote, sendQuoteEmail, setBriefStatus, deleteBrief, sendBriefClarificationAction } from "@/app/(admin)/admin/actions";
+import { briefClarifyUrl, clarifyMarkdown, clarifyOf, type BriefWithClarify } from "@/lib/brief-clarify";
+import { answerText, questionById, questionsFor } from "@/data/brief-questions";
 import { estimateBrief, budgetFit, phaseOnePlan, formatMnt } from "@/lib/estimate";
 import { readEstimateRates } from "@/lib/estimate-rates";
 import { buildDevPrompt, parseSpec, promptGaps, SPEC_FIELDS } from "@/lib/dev-prompt";
@@ -49,8 +51,21 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
   const fit = budgetFit(est, b.budget);
   const phase = phaseOnePlan(b, b.budget, rates);
   const { spec, rest: otherNotes } = parseSpec(b.notes);
-  const gaps = promptGaps(b);
-  const prompt = buildDevPrompt(b);
+  const bc = b as BriefWithClarify;
+  const clarify = clarifyOf(bc);
+  const answers = clarify?.answers ?? {};
+  const nextQuestions = questionsFor(b, answers);
+  // A gap the client has answered through the clarifying questions is closed.
+  const GAP_QUESTION: Record<string, string> = {
+    "Хэн хэрэглэх вэ": "spec_users",
+    "Гол үйлдлүүд — алхам алхмаар": "spec_flows",
+    "Заавал байх ёстой 3 зүйл": "spec_must",
+    "Жишээ сайт": "references_detail",
+    "Лого": "brand_assets",
+    "Өнгө, хэв маяг": "brand_assets",
+  };
+  const gaps = promptGaps(b).filter((g) => !(GAP_QUESTION[g.label] && answers[GAP_QUESTION[g.label]]));
+  const prompt = buildDevPrompt(b) + clarifyMarkdown(bc);
   const fitTone =
     fit.status === "fits" ? "border-success/30 bg-success/10 text-success"
     : fit.status === "tight" ? "border-warning/30 bg-warning/10 text-warning"
@@ -214,6 +229,69 @@ export default async function BriefDetailPage({ params }: { params: Promise<{ id
           </div>
         </div>
       </div>
+      {/* Clarifying questions — sent automatically, answers stored as data */}
+      <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <MessagesSquare className="size-5 text-accent" />
+            <h2 className="text-lg font-semibold">Тодруулга</h2>
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {clarify?.sentAt
+              ? `${clarify.round}-р шат илгээсэн ${formatDate(clarify.sentAt)} · ${Object.keys(answers).length} хариулт${clarify.answeredAt ? ` · сүүлд ${formatDate(clarify.answeredAt)}` : ""}`
+              : "Тодруулга хараахан илгээгээгүй"}
+          </div>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Харилцагчид мэргэжлийн асуулт илгээж, хариултыг бүтэцтэй хадгална. Хариулт промпт, үнэлгээ, асуултын статистикт ашиглагдана.
+        </p>
+
+        {clarify && clarify.questions.length > 0 && (
+          <div className="mb-4 divide-y divide-white/5 rounded-xl border border-white/10">
+            {[...new Map([...clarify.questions.map((q) => [q.id, q] as const), ...Object.keys(answers).map((id) => [id, { id, text: questionById(id)?.text ?? id, topic: questionById(id)?.topic ?? "" }] as const)]).values()].map((q) => {
+              const a = answers[q.id];
+              return (
+                <div key={q.id} className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[1fr_1fr] sm:gap-4">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{q.topic}</div>
+                    <div>{q.text}</div>
+                  </div>
+                  <div className={a ? (a.unsure ? "text-warning" : "text-foreground") : "text-muted-foreground"}>
+                    {a ? answerText(a) : "— хариулаагүй"}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          {nextQuestions.length > 0 ? (
+            <form action={sendBriefClarificationAction}>
+              <input type="hidden" name="id" value={b.id} />
+              <Button type="submit" variant={clarify?.sentAt ? "outline" : "gradient"} size="sm">
+                <Send className="size-4" /> {clarify?.sentAt ? "Дараагийн шат илгээх" : "Тодруулга илгээх"} ({nextQuestions.length} асуулт)
+              </Button>
+            </form>
+          ) : (
+            <span className="text-sm text-success">✓ Асуух шаардлагатай зүйл үлдээгүй</span>
+          )}
+          {clarify?.sentAt && (
+            <a href={briefClarifyUrl(b.id)} target="_blank" rel="noreferrer" className="text-sm text-accent hover:underline">
+              Харилцагчийн хуудас →
+            </a>
+          )}
+        </div>
+        {nextQuestions.length > 0 && (
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer text-muted-foreground">Илгээгдэх асуултууд</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+              {nextQuestions.map((q) => <li key={q.id}>{q.text}</li>)}
+            </ol>
+          </details>
+        )}
+      </div>
+
       {/* Development prompt built from the customer's answers */}
       <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6">
         <div className="mb-1 flex items-center gap-2">

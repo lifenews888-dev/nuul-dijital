@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { DOMAIN_ORDER_STATUS_LABELS } from "@/lib/domains/order-status";
 import { SERVICE_TYPE_LABELS } from "@/lib/services/order-status";
@@ -73,7 +74,7 @@ export async function getInboxItems({ limit = 30, days = 30 }: { limit?: number;
   const recent = { createdAt: { gte: since } };
   const newest = { createdAt: "desc" as const };
 
-  const [contacts, leads, briefs, meetings, quotes, threads, services, domains, tickets, chats, jobs, subs] = await Promise.all([
+  const [contacts, leads, briefs, meetings, quotes, threads, services, domains, tickets, chats, jobs, subs, briefAnswers] = await Promise.all([
     safe(() => db.contactMessage.findMany({ where: recent, orderBy: newest, take, select: { id: true, name: true, company: true, message: true, createdAt: true } })),
     safe(() => db.lead.findMany({ where: recent, orderBy: newest, take, select: { id: true, name: true, company: true, services: true, createdAt: true } })),
     safe(() => db.projectBrief.findMany({ where: recent, orderBy: newest, take, select: { id: true, name: true, company: true, createdAt: true } })),
@@ -113,6 +114,12 @@ export async function getInboxItems({ limit = 30, days = 30 }: { limit?: number;
     ),
     safe(() => db.jobApplication.findMany({ where: recent, orderBy: newest, take, select: { id: true, jobId: true, name: true, createdAt: true } })),
     safe(() => db.subscriber.findMany({ where: recent, orderBy: newest, take: 10, select: { id: true, email: true, createdAt: true } })),
+    safe(async () =>
+      (await db.projectBrief.findMany({
+        where: { clarifyAnsweredAt: { gte: since } } as unknown as Prisma.ProjectBriefWhereInput,
+        take: 20,
+      })) as unknown as { id: string; name: string; company: string | null; clarifyAnsweredAt: Date }[]
+    ),
   ]);
 
   const items: InboxItem[] = [];
@@ -125,6 +132,16 @@ export async function getInboxItems({ limit = 30, days = 30 }: { limit?: number;
     push({ key: `lead:${l.id}`, kind: "lead", title: l.company ? `${l.name} · ${l.company}` : l.name, detail: cut(l.services.join(", ")), at: l.createdAt.toISOString(), href: "/admin/leads" });
   for (const b of briefs)
     push({ key: `brief:${b.id}`, kind: "brief", title: b.company ? `${b.name} · ${b.company}` : b.name, at: b.createdAt.toISOString(), href: `/admin/briefs/${b.id}` });
+  for (const b of briefAnswers)
+    push({
+      key: `brief-answer:${b.id}:${b.clarifyAnsweredAt.getTime()}`,
+      kind: "brief",
+      label: "Төслийн тодруулгад хариулсан",
+      title: b.company ? `${b.name} · ${b.company}` : b.name,
+      at: b.clarifyAnsweredAt.toISOString(),
+      href: `/admin/briefs/${b.id}`,
+      urgent: true,
+    });
   for (const m of meetings)
     push({ key: `meeting:${m.id}`, kind: "meeting", title: m.company ? `${m.name} · ${m.company}` : m.name, at: m.createdAt.toISOString(), href: "/admin/meetings" });
   for (const q of quotes)

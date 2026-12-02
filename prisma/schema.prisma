@@ -594,6 +594,11 @@ model ProjectBrief {
   quoteNote    String?    @db.Text
   meetingAt    String? // scheduled meeting date/time
   quoteSentAt  DateTime? // when the final quote was emailed to the client
+  // Clarifying questions sent to the client and their answers (structured data):
+  // { round, questions: [{ id, text, topic }], answers: { [id]: { value, other, unsure, at } }, sentAt, answeredAt }
+  clarify           Json?
+  clarifySentAt     DateTime?
+  clarifyAnsweredAt DateTime?
   createdAt    DateTime   @default(now())
   domainOrders DomainOrder[]
 }

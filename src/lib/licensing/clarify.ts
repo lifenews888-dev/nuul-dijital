@@ -21,14 +21,14 @@ function secret(): string {
 }
 
 /** Signed link token — no extra column, cannot be guessed from the id. */
-export function signedToken(kind: "clarify" | "distributor", id: string): string {
+export function signedToken(kind: "clarify" | "distributor" | "brief", id: string): string {
   const sig = createHmac("sha256", secret()).update(`${kind}:${id}`).digest("base64url").slice(0, 22);
   // "-" not ".": the middleware skips any path with a dot (it treats it as a
   // file), so a dotted token never reached the localized page. cuids have no "-".
   return `${id}-${sig}`;
 }
 
-export function idFromSignedToken(kind: "clarify" | "distributor", token: string): string | null {
+export function idFromSignedToken(kind: "clarify" | "distributor" | "brief", token: string): string | null {
   const cut = token.search(/[-.]/);
   if (cut < 1) return null;
   const id = token.slice(0, cut);

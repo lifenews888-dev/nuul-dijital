@@ -5,6 +5,7 @@ import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
 import { estimateBrief, budgetFit, formatMnt } from "@/lib/estimate";
 import { readEstimateRates } from "@/lib/estimate-rates";
+import { briefAutoClarifyOn, sendBriefClarification } from "@/lib/brief-clarify";
 
 const yn = (v: boolean | null | undefined) => (v === true ? "Тийм" : v === false ? "Үгүй" : "—");
 const domainLabel: Record<string, string> = {
@@ -110,6 +111,14 @@ export async function POST(req: Request) {
           ${row("Нэмэлт тэмдэглэл", d.notes)}
         </table>`,
     });
+
+    // The client hears from us at once: the questions this project still
+    // needs, or a plain acknowledgement when the brief already says enough.
+    if (brief && (await briefAutoClarifyOn().catch(() => true))) {
+      await sendBriefClarification(brief.id, { by: "auto", ackIfNone: true }).catch((err) =>
+        console.error("[brief] clarify", err)
+      );
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

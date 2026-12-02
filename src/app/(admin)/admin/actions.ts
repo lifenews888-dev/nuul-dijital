@@ -958,3 +958,26 @@ export async function sendDigestNow(): Promise<{ ok: boolean; waiting: number; a
   const r = await sendDigest({ force: true });
   return { ok: r.sent, waiting: r.waiting, arrived: r.arrived };
 }
+
+// ---------------- Project brief clarification ----------------
+
+/** Send (or re-send) the next round of clarifying questions to a brief's client. */
+export async function sendBriefClarificationAction(formData: FormData) {
+  await requirePermission("leads", "update");
+  const id = str(formData, "id");
+  const { sendBriefClarification } = await import("@/lib/brief-clarify");
+  if (!process.env.RESEND_API_KEY) throw new Error("Имэйл тохируулаагүй байна (RESEND_API_KEY).");
+  await sendBriefClarification(id, { by: "admin" });
+  revalidatePath(`/admin/briefs/${id}`);
+  revalidatePath("/admin/briefs");
+}
+
+/** Turn automatic clarifying emails for new briefs on or off. */
+export async function setBriefAutoClarify(formData: FormData) {
+  await requirePermission("settings", "update");
+  const { BRIEF_AUTO_CLARIFY_KEY } = await import("@/lib/brief-clarify");
+  const value = str(formData, "on") === "1" ? "on" : "off";
+  await db.siteSetting.upsert({ where: { key: BRIEF_AUTO_CLARIFY_KEY }, update: { value }, create: { key: BRIEF_AUTO_CLARIFY_KEY, value } });
+  await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: value === "on" ? "Брифийн автомат тодруулга асаасан" : "Брифийн автомат тодруулга унтраасан" });
+  revalidatePath("/admin/briefs");
+}

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser, safe } from "@/lib/admin";
-import { setBriefStatus, deleteBrief } from "@/app/(admin)/admin/actions";
+import { setBriefStatus, deleteBrief, setBriefAutoClarify } from "@/app/(admin)/admin/actions";
+import { briefAutoClarifyOn } from "@/lib/brief-clarify";
 import { AdminHeader, EmptyState } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { StatusSelect } from "@/components/admin/status-select";
@@ -26,6 +27,7 @@ const yn = (v: boolean | null) => (v === true ? "Тийм" : v === false ? "Үг
 
 export default async function AdminBriefsPage() {
   await requireUser();
+  const autoClarify = await briefAutoClarifyOn().catch(() => true);
   const briefs = await safe(
     () => db.projectBrief.findMany({ orderBy: { createdAt: "desc" } }),
     [] as Awaited<ReturnType<typeof db.projectBrief.findMany>>
@@ -35,6 +37,21 @@ export default async function AdminBriefsPage() {
   return (
     <div>
       <AdminHeader title="Төслийн хүсэлтүүд" description="Сайт, систем, апп хийлгэх хүсэлт. Үнэлгээ нь одоогийн тарифаар автоматаар бодогдоно; дэлгэрэнгүйд эцсийн үнэ болон хөгжүүлэлтийн промпт гарна." />
+      <div className="-mt-4 mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-card px-4 py-3 text-sm">
+        <span>
+          Шинэ хүсэлт ирэхэд мэргэжлийн тодруулгын асуулт автоматаар илгээх:{" "}
+          <span className={autoClarify ? "font-semibold text-success" : "font-semibold text-warning"}>{autoClarify ? "Асаалттай" : "Унтраалттай"}</span>
+        </span>
+        <form action={setBriefAutoClarify}>
+          <input type="hidden" name="on" value={autoClarify ? "0" : "1"} />
+          <button type="submit" className="rounded-full border border-white/15 px-3 py-1 text-xs hover:bg-white/5">
+            {autoClarify ? "Унтраах" : "Асаах"}
+          </button>
+        </form>
+        <Link href="/admin/briefs/insights" className="ml-auto text-accent hover:underline">
+          Тодруулгын өгөгдөл →
+        </Link>
+      </div>
       {briefs.length === 0 ? (
         <EmptyState message="Бриф хүсэлт алга байна." />
       ) : (
