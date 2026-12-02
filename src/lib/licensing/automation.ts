@@ -14,8 +14,14 @@ export type AutomationSettings = {
   autoRfq: boolean;
   /** When the distributor enters its price on the reply page, send the quotation to the buyer at once. */
   autoQuote: boolean;
-  /** Who receives distributor price requests (comma separated). */
+  /** Distributor sales desk: every price request and question goes To these. */
   distributorEmails: string[];
+  /** Distributor channel manager (Microsoft CSP / MCD): copied on Microsoft requests. */
+  distributorChannelEmails: string[];
+  /** Distributor key account manager: copied when the sales desk stays silent. */
+  distributorAccountEmails: string[];
+  /** Remind the distributor (sales desk, account manager in copy) after 24h without a price. */
+  distributorNudge: boolean;
   /** Alert the team about unanswered enquiries and silent distributors. */
   adminAlerts: boolean;
   /** One nudge to a buyer three days after an unanswered quotation. */
@@ -26,17 +32,19 @@ export type AutomationSettings = {
   fxAuto: boolean;
 };
 
-export const DEFAULT_DISTRIBUTOR_EMAILS = [
-  "sales@monttech.mn",
-  "ariuntuya.b@monttech.mn",
-  "batmunkh.e@monttech.mn",
-];
+/** MONT TECH: sales desk for requests; the managers by role. */
+export const DEFAULT_DISTRIBUTOR_EMAILS = ["sales@monttech.mn"];
+export const DEFAULT_DISTRIBUTOR_CHANNEL = ["batmunkh.e@monttech.mn"];
+export const DEFAULT_DISTRIBUTOR_ACCOUNT = ["ariuntuya.b@monttech.mn"];
 
 const KEYS = {
   ackEmail: "licAutoAck",
   autoRfq: "licAutoRfq",
   autoQuote: "licAutoQuote",
   distributorEmails: "licDistributorEmails",
+  distributorChannelEmails: "licDistributorChannel",
+  distributorAccountEmails: "licDistributorAccount",
+  distributorNudge: "licDistributorNudge",
   adminAlerts: "licAdminAlerts",
   quoteFollowUp: "licQuoteFollowUp",
   renewalReminder: "licRenewalReminder",
@@ -50,6 +58,9 @@ export const DEFAULT_AUTOMATION: AutomationSettings = {
   autoRfq: true,
   autoQuote: true,
   distributorEmails: DEFAULT_DISTRIBUTOR_EMAILS,
+  distributorChannelEmails: DEFAULT_DISTRIBUTOR_CHANNEL,
+  distributorAccountEmails: DEFAULT_DISTRIBUTOR_ACCOUNT,
+  distributorNudge: false,
   adminAlerts: true,
   quoteFollowUp: true,
   renewalReminder: true,
@@ -71,12 +82,17 @@ export async function getAutomationSettings(): Promise<AutomationSettings> {
     const rows = await db.siteSetting.findMany({ where: { key: { in: Object.values(KEYS) } } });
     const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     const flag = (k: keyof typeof KEYS, d: boolean) => (map[KEYS[k]] == null ? d : map[KEYS[k]] === "true");
-    const emails = map[KEYS.distributorEmails] != null ? parseEmailList(map[KEYS.distributorEmails]) : DEFAULT_DISTRIBUTOR_EMAILS;
+    const list = (k: "distributorEmails" | "distributorChannelEmails" | "distributorAccountEmails", d: string[]) =>
+      map[KEYS[k]] != null ? parseEmailList(map[KEYS[k]]) : d;
+    const emails = list("distributorEmails", DEFAULT_DISTRIBUTOR_EMAILS);
     return {
       ackEmail: flag("ackEmail", DEFAULT_AUTOMATION.ackEmail),
       autoRfq: flag("autoRfq", DEFAULT_AUTOMATION.autoRfq),
       autoQuote: flag("autoQuote", DEFAULT_AUTOMATION.autoQuote),
       distributorEmails: emails,
+      distributorChannelEmails: list("distributorChannelEmails", DEFAULT_DISTRIBUTOR_CHANNEL),
+      distributorAccountEmails: list("distributorAccountEmails", DEFAULT_DISTRIBUTOR_ACCOUNT),
+      distributorNudge: flag("distributorNudge", DEFAULT_AUTOMATION.distributorNudge),
       adminAlerts: flag("adminAlerts", DEFAULT_AUTOMATION.adminAlerts),
       quoteFollowUp: flag("quoteFollowUp", DEFAULT_AUTOMATION.quoteFollowUp),
       renewalReminder: flag("renewalReminder", DEFAULT_AUTOMATION.renewalReminder),
@@ -85,6 +101,24 @@ export async function getAutomationSettings(): Promise<AutomationSettings> {
   } catch {
     return DEFAULT_AUTOMATION;
   }
+}
+
+/**
+ * Who gets a distributor email, by purpose:
+ * - every request and question → the sales desk (To)
+ * - Microsoft lines → the channel manager in copy (CSP / MCD activation)
+ * - a reminder after silence → the key account manager in copy
+ */
+export function distributorRecipients(
+  auto: AutomationSettings,
+  opts: { microsoft?: boolean; escalate?: boolean } = {}
+): { to: string[]; cc: string[] } {
+  const to = auto.distributorEmails;
+  const cc = [
+    ...(opts.microsoft ? auto.distributorChannelEmails : []),
+    ...(opts.escalate ? auto.distributorAccountEmails : []),
+  ].filter((e, i, a) => !to.includes(e) && a.indexOf(e) === i);
+  return { to, cc };
 }
 
 // ---------------- Exchange rate ----------------

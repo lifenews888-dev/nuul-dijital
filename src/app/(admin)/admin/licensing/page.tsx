@@ -186,10 +186,22 @@ export default async function LicensingControlPage() {
           <CheckboxField name="quoteFollowUp" label="3 хоногийн дараа харилцагчид дагалтын имэйл" defaultChecked={auto.quoteFollowUp} />
           <CheckboxField name="renewalReminder" label="Лиценз дуусахаас 30 хоногийн өмнө сануулга" defaultChecked={auto.renewalReminder} />
           <CheckboxField name="fxAuto" label="Монголбанкны ханшийг өдөр бүр автоматаар татах" defaultChecked={auto.fxAuto} />
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">Дистрибьюторын имэйлүүд (үнэ асуух)</span>
-            <Textarea name="distributorEmails" rows={2} defaultValue={auto.distributorEmails.join(", ")} />
-          </label>
+          <CheckboxField name="distributorNudge" label="MONT 24 цагт үнэ ирүүлээгүй бол MONT-д нэг удаа сануулах (account manager-ийг cc-д)" defaultChecked={auto.distributorNudge} />
+          <div className="space-y-3 rounded-xl border border-white/10 p-3">
+            <div className="text-sm font-medium">MONT-ын хаягууд — зориулалтаар</div>
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span>Борлуулалт (sales) — бүх үнийн хүсэлт, асуулт <em>To</em>-д</span>
+              <Textarea name="distributorEmails" rows={1} defaultValue={auto.distributorEmails.join(", ")} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span>Channel manager — Microsoft (CSP, MCD) хүсэлтэд <em>cc</em></span>
+              <Textarea name="distributorChannelEmails" rows={1} defaultValue={auto.distributorChannelEmails.join(", ")} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span>Key account manager — гэрээ, хариу удаашрахад сануулгын <em>cc</em></span>
+              <Textarea name="distributorAccountEmails" rows={1} defaultValue={auto.distributorAccountEmails.join(", ")} />
+            </label>
+          </div>
           <Button type="submit" variant="gradient">Хадгалах</Button>
         </form>
       </div>

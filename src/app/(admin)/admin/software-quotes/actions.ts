@@ -91,12 +91,14 @@ export async function sendDistributorQuote(
 
 export async function saveAutomationSettings(formData: FormData) {
   await requirePermission("settings", "update");
-  const toggles = ["ackEmail", "autoRfq", "autoQuote", "adminAlerts", "quoteFollowUp", "renewalReminder", "fxAuto"] as const;
+  const toggles = ["ackEmail", "autoRfq", "autoQuote", "adminAlerts", "quoteFollowUp", "renewalReminder", "fxAuto", "distributorNudge"] as const;
   const upsert = (key: string, value: string) =>
     db.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
   for (const t of toggles) await upsert(AUTOMATION_KEYS[t], bool(formData, t) ? "true" : "false");
   const emails = parseEmailList(str(formData, "distributorEmails"));
   await upsert(AUTOMATION_KEYS.distributorEmails, emails.join(", "));
+  await upsert(AUTOMATION_KEYS.distributorChannelEmails, parseEmailList(str(formData, "distributorChannelEmails")).join(", "));
+  await upsert(AUTOMATION_KEYS.distributorAccountEmails, parseEmailList(str(formData, "distributorAccountEmails")).join(", "));
   await logActivity({ action: "UPDATE", entity: "SiteSetting", summary: "Лицензийн автоматжуулалтын тохиргоо шинэчилсэн" });
   revalidatePath("/admin/licensing");
 }

@@ -395,7 +395,7 @@ export default async function SoftwareQuoteDetailPage({
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span>
-            Дистрибьютор: {automation.distributorEmails.join(", ") || "тохируулаагүй"} · лавлах {rfqReference(q)}
+            Дистрибьютор: {automation.distributorEmails.join(", ") || "тохируулаагүй"}{/microsoft/i.test(q.vendor ?? "") && automation.distributorChannelEmails.length ? ` (cc ${automation.distributorChannelEmails.join(", ")})` : ""} · лавлах {rfqReference(q)}
           </span>
           {q.rfqSentAt && <span>· үнэ асуусан {formatDate(q.rfqSentAt)}</span>}
           {q.distributorRepliedAt && <span>· үнэ ирсэн {formatDate(q.distributorRepliedAt)}</span>}

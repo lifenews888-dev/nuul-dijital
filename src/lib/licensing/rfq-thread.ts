@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
-import { getAutomationSettings } from "@/lib/licensing/automation";
+import { distributorRecipients, getAutomationSettings } from "@/lib/licensing/automation";
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
 import { listCheckText, overListLines, priceDistributorLines, quoteFromDistributor, rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
 
@@ -103,8 +103,10 @@ export async function nuulAsksDistributor(id: string, question: string): Promise
   if (!auto.distributorEmails.length) return false;
   const q = await append(id, { from: "nuul", to: "distributor", text: question });
   const ref = rfqReference(q);
+  const who = distributorRecipients(auto, { microsoft: /microsoft/i.test(q.vendor ?? "") });
   await sendEmail({
-    to: auto.distributorEmails,
+    to: who.to,
+    cc: who.cc.length ? who.cc : undefined,
     replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
     subject: `Тодруулга — ${ref} (${q.company})`,
     html: `<div style="font-family:sans-serif;max-width:640px;color:#111">
@@ -147,8 +149,10 @@ export async function customerAnswers(id: string, answer: string): Promise<void>
     return;
   }
   if (auto.distributorEmails.length) {
+    const who = distributorRecipients(auto, { microsoft: /microsoft/i.test(q.vendor ?? "") });
     await sendEmail({
-      to: auto.distributorEmails,
+      to: who.to,
+      cc: who.cc.length ? who.cc : undefined,
       replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
       subject: `Харилцагчийн тодруулга — ${ref}`,
       html: `<div style="font-family:sans-serif;max-width:640px;color:#111">

@@ -318,6 +318,28 @@ export async function runLicensingFollowUps(now = new Date()): Promise<FollowUpR
       data: { rfqAlertedAt: now },
     });
     result.distributorAlerts = silent.length;
+
+    // One reminder to the distributor itself: sales desk, key account manager in copy.
+    if (auto.distributorNudge && auto.distributorEmails.length) {
+      const { distributorRecipients } = await import("@/lib/licensing/automation");
+      const { distributorUrl } = await import("@/lib/licensing/clarify");
+      const { rfqReference } = await import("@/lib/licensing/rfq");
+      for (const q of silent) {
+        const who = distributorRecipients(auto, { microsoft: /microsoft/i.test(q.vendor ?? ""), escalate: true });
+        await sendEmail({
+          to: who.to,
+          cc: who.cc.length ? who.cc : undefined,
+          replyTo: process.env.RFQ_REPLY_TO || "munkhbat.b@nuul.digital",
+          subject: `Сануулга: үнийн хүсэлт хүлээгдэж байна — ${rfqReference(q)}`,
+          html: `<div style="font-family:sans-serif;max-width:640px;color:#111">
+            <p>Сайн байна уу,</p>
+            <p>${e(rfqReference(q))} (${e(q.company)} — ${e(q.products)}) хүсэлтэд үнэ хараахан ирээгүй байна. Эцсийн хэрэглэгч хүлээж байгаа тул боломжтой бол өнөөдөртөө үнэ эсвэл тодруулах асуултаа доорх холбоосоор илгээнэ үү.</p>
+            <p style="margin:20px 0"><a href="${distributorUrl(q.id)}" style="background:#2563EB;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Үнэ оруулах / асуух</a></p>
+            <p>Хүндэтгэсэн,<br/>Нүүл Дижитал ХХК (D000165)</p>
+          </div>`,
+        }).catch(() => undefined);
+      }
+    }
   }
 
   // 2. Quotations awaiting a decision

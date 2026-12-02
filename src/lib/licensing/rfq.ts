@@ -5,7 +5,7 @@ import { logActivity } from "@/lib/activity";
 import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
 import { getCompanyProfile } from "@/lib/company-profile";
-import { getAutomationSettings } from "@/lib/licensing/automation";
+import { getAutomationSettings, distributorRecipients } from "@/lib/licensing/automation";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { applyProfitFloor, priceProduct } from "@/lib/licensing/price";
 import { LIST_TAX_PCT, checkAgainstList, listCheckMessage, type ListCheck } from "@/data/list-prices";
@@ -86,9 +86,11 @@ export async function sendDistributorRfq(
           .join("")}</tbody></table>`
     : "";
 
+  const microsoft = allItems.some((i) => i.vendor === "microsoft") || /microsoft/i.test(q.vendor ?? "");
+  const who = distributorRecipients(auto, { microsoft });
   await sendEmail({
-    to: auto.distributorEmails,
-    cc: RFQ_REPLY_TO,
+    to: who.to,
+    cc: [...who.cc, RFQ_REPLY_TO],
     replyTo: RFQ_REPLY_TO,
     subject: `Үнийн санал хүсэх — ${company.legalName || "Нүүл Дижитал ХХК"} (${DEALER_CODE}) — ${ref}`,
     html: `
@@ -125,7 +127,7 @@ export async function sendDistributorRfq(
     action: "UPDATE",
     entity: "SoftwareQuote",
     entityId: q.id,
-    summary: `${opts.by === "admin" ? "Гараар" : "Автоматаар"} дистрибьютороос үнэ асуусан (${ref}) → ${auto.distributorEmails.join(", ")}`,
+    summary: `${opts.by === "admin" ? "Гараар" : "Автоматаар"} дистрибьютороос үнэ асуусан (${ref}) → ${who.to.join(", ")}${who.cc.length ? ` (cc ${who.cc.join(", ")})` : ""}`,
   });
   return { sent: true };
 }
