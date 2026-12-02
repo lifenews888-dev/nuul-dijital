@@ -139,11 +139,14 @@ export async function getInboxItems({ limit = 30, days = 30 }: { limit?: number;
     });
   for (const q of threads) {
     const thread = Array.isArray(q.rfqThread) ? (q.rfqThread as ThreadMsg[]) : [];
+    // Older price notes were saved as plain "Үнийн тайлбар: …" messages.
+    const isPrice = (m: ThreadMsg) =>
+      m?.kind === "price" || (m?.from === "distributor" && !m.to && (m.text ?? "").startsWith("Үнийн тайлбар:"));
     const hasPriceEntries = thread.some((m) => m?.kind === "price");
     thread.forEach((m, i) => {
       if (!m?.at || m.from === "nuul") return;
       if (new Date(m.at) < since) return;
-      const price = m.kind === "price";
+      const price = isPrice(m);
       push({
         key: `thread:${q.id}:${i}`,
         kind: "licenceReply",
