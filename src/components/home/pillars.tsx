@@ -24,7 +24,7 @@ export function Pillars({ services }: { services: Service[] }) {
     "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#080B13] p-7 sm:p-9 transition-colors hover:border-white/20";
 
   return (
-    <section id="services" className="relative py-24 lg:py-32">
+    <section id="services" className="relative overflow-x-clip py-24 lg:py-32">
       <div className="container-wide">
         <SectionHeading
           label={t("pillarsLabel")}

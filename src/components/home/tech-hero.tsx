@@ -71,7 +71,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
       <div className="pointer-events-none absolute -left-40 top-20 h-[420px] w-[420px] rounded-full bg-accent/20 blur-[120px]" />
       <div className="pointer-events-none absolute -right-20 bottom-0 h-[360px] w-[360px] rounded-full bg-accent-cyan/10 blur-[120px]" />
 
-      <div className="container-wide relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
+      <div className="container-wide relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] [&>*]:min-w-0">
         <div className="relative z-10 flex flex-col items-start">
           <motion.div {...fade(0)} className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white/70">
@@ -86,14 +86,14 @@ export function TechHero({ stats }: { stats: Stat[] }) {
             </span>
           </motion.div>
 
-          <h1 className="mt-7 text-[clamp(2.6rem,6.4vw,5.6rem)] font-extrabold leading-[0.98] tracking-tight">
+          <h1 className="mt-7 text-[clamp(2.4rem,5vw,4.6rem)] font-extrabold leading-[0.98] tracking-tight">
             <motion.span {...fade(0.1)} className="block">
               {t("title1")}
             </motion.span>
-            <motion.span {...fade(0.2)} className="block bg-gradient-to-r from-[#3B82F6] via-[#22D3EE] to-[#8B5CF6] bg-clip-text text-transparent">
-              {t("title2")}
-            </motion.span>
-            <motion.span {...fade(0.3)} className="block">
+            <motion.span {...fade(0.2)} className="block">
+              <span className="bg-gradient-to-r from-[#3B82F6] via-[#22D3EE] to-[#8B5CF6] bg-clip-text text-transparent">
+                {t("title2")}
+              </span>{" "}
               {t("title3")}
             </motion.span>
           </h1>
@@ -121,6 +121,14 @@ export function TechHero({ stats }: { stats: Stat[] }) {
               </Link>
             </Button>
           </motion.div>
+
+          <motion.ul {...fade(0.6)} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-white/45">
+            {["QPay · И-баримт", "Албан ёсны лиценз", ".mn домэйн", "AI туслах 24/7"].map((x) => (
+              <li key={x} className="flex items-center gap-1.5">
+                <span className="size-1 rounded-full bg-accent-cyan" /> {x}
+              </li>
+            ))}
+          </motion.ul>
 
           <motion.div {...fade(0.65)} className="w-full">
             <TerminalLine />
@@ -151,7 +159,11 @@ export function TechHero({ stats }: { stats: Stat[] }) {
           {...fade(0.9)}
           className="container-wide relative mt-12 lg:mt-16"
         >
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-4">
+          <div
+            className={`grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 ${
+              stats.length === 3 ? "grid-cols-3" : stats.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"
+            }`}
+          >
             {stats.map((s) => (
               <div key={s.label} className="bg-[#070A12] p-5 text-center">
                 <div className="font-mono text-3xl font-bold sm:text-4xl">
@@ -164,6 +176,8 @@ export function TechHero({ stats }: { stats: Stat[] }) {
           </div>
         </motion.div>
       )}
+      {/* Blend the hero's deeper black into the page background */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
     </section>
   );
 }

@@ -26,6 +26,7 @@ export const DEFAULT_OWN_PLATFORMS: OwnPlatform[] = [
   { name: "Илгээмж", description: "Хүргэлт, логистикийн систем" },
   { name: "Prinity", description: "Хэвлэл, дизайны платформ" },
   { name: "MODU", description: "Модульчлагдсан тавилгын платформ" },
+  { name: "Bizco.mn", description: "AI-аар төсөл, ТЭЗҮ бичих платформ" },
 ];
 
 function parseLinks(raw: string | undefined | null): Record<string, string> | null {

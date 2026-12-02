@@ -4,6 +4,8 @@ import { Pillars } from "@/components/home/pillars";
 import { BuildSequence } from "@/components/home/build-sequence";
 import { LicenceRail, type RailVendor } from "@/components/home/licence-rail";
 import { OwnPlatforms } from "@/components/home/own-platforms";
+import { WhoWeAre } from "@/components/home/who-we-are";
+import { getCompanyProfile } from "@/lib/company-profile";
 import { getOwnPlatforms } from "@/lib/brand-settings";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
 import { TrustedBy } from "@/components/sections/trusted-by";
@@ -31,7 +33,7 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [testimonials, allProjects, stats, values, services, estimateRates, platforms, catalogue, offers] =
+  const [testimonials, allProjects, stats, values, services, estimateRates, platforms, catalogue, offers, company] =
     await Promise.all([
       getTestimonials(),
       getProjects(),
@@ -42,6 +44,7 @@ export default async function HomePage({
       getOwnPlatforms(),
       getSoftwareCatalogue(),
       getLicenseOffers(),
+      getCompanyProfile(),
     ]);
   const featured = allProjects.filter((p) => p.featured);
   const showcaseProjects = featured.length ? featured : allProjects.slice(0, 3);
@@ -67,10 +70,15 @@ export default async function HomePage({
 
   return (
     <>
-      {/* The story, top to bottom: who we are (hero) -> what we sell (two
+      {/* The story, top to bottom: who we are (hero + company card) -> what we sell (two
           pillars) -> how a site gets built -> the licences, priced -> proof
           (our own platforms, then client work) -> price -> objections -> ask. */}
       <TechHero stats={stats} />
+      <WhoWeAre
+        legalName={company.legalName || "Нүүл Дижитал ХХК"}
+        regNumber={company.regNumber}
+        address="Логос төв, 701 тоот, Улаанбаатар"
+      />
       <TrustedBy />
       <Pillars services={services} />
       <BuildSequence />

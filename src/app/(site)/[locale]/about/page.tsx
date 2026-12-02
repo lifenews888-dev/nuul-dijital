@@ -13,7 +13,7 @@ const Accent = (c: React.ReactNode) => <span className="text-gradient-accent">{c
 export const metadata = buildMetadata({
   title: "Бидний тухай",
   description:
-    "Nuul Digital бол Монголын байгууллагуудын дижитал шилжилтийг түргэсгэдэг, чанар, үр дүнд тулгуурласан орчин үеийн агентлаг.",
+    "Nuul Digital бол вэбсайт, вэб систем бүтээж, албан ёсны програм хангамжийн лицензийг нийлүүлдэг Улаанбаатарын технологийн компани.",
   path: "/about",
 });
 
