@@ -21,7 +21,7 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminAskThread, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminAskCustomer, adminAskDistributor, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
 import {
   assessRequest,
@@ -356,7 +356,7 @@ export default async function SoftwareQuoteDetailPage({
             ))}
           </div>
         )}
-        <form action={adminAskThread} className="mt-4 space-y-2">
+        <form action={adminAskCustomer} className="mt-4 space-y-2">
           <input type="hidden" name="id" value={q.id} />
           <textarea
             name="text"
@@ -366,8 +366,8 @@ export default async function SoftwareQuoteDetailPage({
             className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-sm"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" name="to" value="customer" variant="outline" size="sm">Харилцагч руу илгээх</Button>
-            <Button type="submit" name="to" value="distributor" variant="outline" size="sm">MONT руу илгээх</Button>
+            <Button type="submit" variant="outline" size="sm">Харилцагч руу илгээх</Button>
+            <Button type="submit" formAction={adminAskDistributor} variant="outline" size="sm">MONT руу илгээх</Button>
             <span className="self-center text-xs text-muted-foreground">Хариу энэ хэсэгт ирж, танд имэйлээр мэдэгдэнэ.</span>
           </div>
         </form>

@@ -178,7 +178,16 @@ export async function adminMarkMca(formData: FormData) {
 }
 
 /** Admin writes its own question to the buyer or to MONT; it joins the request's thread. */
-export async function adminAskThread(formData: FormData) {
+export async function adminAskCustomer(formData: FormData) {
+  formData.set("to", "customer");
+  return adminAskThread(formData);
+}
+export async function adminAskDistributor(formData: FormData) {
+  formData.set("to", "distributor");
+  return adminAskThread(formData);
+}
+
+async function adminAskThread(formData: FormData) {
   await requirePermission("leads", "update");
   requireMail();
   const id = str(formData, "id");
