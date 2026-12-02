@@ -380,13 +380,38 @@
   body:has(.print-isolate) * {
     visibility: hidden;
   }
-  .print-isolate,
-  .print-isolate * {
+  /* Same :has() prefix as the hiding rule above, so this wins on specificity
+     (a bare .print-isolate lost to body:has(.print-isolate) * and printed a
+     blank page). */
+  body:has(.print-isolate) .print-isolate,
+  body:has(.print-isolate) .print-isolate * {
     visibility: visible;
   }
   .print-isolate {
     position: absolute;
     inset: 0 0 auto 0;
     width: 100%;
+  }
+}
+
+/* ---- Licence catalogue book: prints as a clean light document ---- */
+@media print {
+  .catalog-book,
+  .catalog-book * {
+    color: #111827 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+    -webkit-text-fill-color: #111827 !important;
+  }
+  .catalog-book .catalog-chapter {
+    break-before: page;
+  }
+  .catalog-book .catalog-entry > div > div,
+  .catalog-book .catalog-entry header {
+    break-inside: avoid;
+  }
+  .catalog-book [class*="lg:grid-cols"] {
+    display: block !important;
   }
 }
