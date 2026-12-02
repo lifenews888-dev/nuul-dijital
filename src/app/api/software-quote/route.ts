@@ -7,6 +7,7 @@ import { sendEnquiryAcknowledgement } from "@/lib/licensing/quotes";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { sendDistributorRfq } from "@/lib/licensing/rfq";
 import { itemsSummary, orgTypeLabel } from "@/data/license-guide";
+import { profileLines } from "@/data/license-advisory";
 
 export async function POST(req: Request) {
   const { response } = await guardMutation(req, {
@@ -75,6 +76,7 @@ export async function POST(req: Request) {
           ${row("Хэзээ", d.neededBy)}
           ${row("Хэлбэр", d.procurement)}
           ${row("Нэмэлт", d.message)}
+          ${profileLines(d.requestProfile ?? null).map(([k, v]) => row(k, v)).join("")}
         </table>`,
     });
 
@@ -97,6 +99,15 @@ export async function POST(req: Request) {
           },
         })
       );
+      // Environment answers: newest column, its own write for the same reason.
+      if (d.requestProfile && Object.keys(d.requestProfile).length) {
+        await persist((db) =>
+          db.softwareQuote.update({
+            where: { id: saved.id },
+            data: { requestProfile: d.requestProfile },
+          })
+        );
+      }
       const auto = await getAutomationSettings();
       if (auto.ackEmail) {
         await sendEnquiryAcknowledgement(saved).catch((err) =>

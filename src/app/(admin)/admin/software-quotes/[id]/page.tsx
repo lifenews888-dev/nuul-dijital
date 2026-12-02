@@ -51,6 +51,10 @@ import {
 import { readThread } from "@/lib/licensing/rfq-thread";
 import { DistributorPriceForm } from "@/components/admin/distributor-price-form";
 import { STAGES, effectiveStage } from "@/lib/licensing/stages";
+import { buildAdvice } from "@/lib/licensing/advisor";
+import { getLicenseOffers } from "@/lib/licensing/catalog";
+import { profileLines, readProfile } from "@/data/license-advisory";
+import { LicenseAdvisor } from "@/components/admin/license-advisor";
 
 export const dynamic = "force-dynamic";
 
@@ -100,10 +104,11 @@ export default async function SoftwareQuoteDetailPage({
 
   // A corporate buyer checks who is quoting before what it costs, so surface a
   // missing legal identity here rather than letting it go out incomplete.
-  const [company, { vendors }, automation] = await Promise.all([
+  const [company, { vendors }, automation, offers] = await Promise.all([
     getCompanyProfile(),
     getSoftwareCatalogue(),
     getAutomationSettings(),
+    getLicenseOffers(),
   ]);
   const stage = effectiveStage(q);
   const vendorGuess =
@@ -111,6 +116,15 @@ export default async function SoftwareQuoteDetailPage({
     "other";
   const requested = Array.isArray(q.requestedItems) ? (q.requestedItems as unknown as RequestedItem[]) : [];
   const assessment = assessRequest(q);
+  // Older rows (and databases before the requestProfile migration) have none.
+  const requestProfile = readProfile((q as { requestProfile?: unknown }).requestProfile);
+  const advice = buildAdvice({
+    items: requested,
+    profile: requestProfile,
+    orgType: q.orgType,
+    procurement: q.procurement,
+    offers: offers.map((o) => ({ name: [o.name, o.edition].filter(Boolean).join(" "), vendorSlug: o.vendorSlug, unitMnt: o.unitMnt, termMonths: o.termMonths })),
+  });
   const thread = readThread(q);
   const msTenant = (q.msTenant ?? null) as MsTenant | null;
   const showMs =
@@ -414,6 +428,9 @@ export default async function SoftwareQuoteDetailPage({
           </div>
         </details>
       </div>
+
+      {/* Advice: variants, official rules, distributor guidance, reply text */}
+      <LicenseAdvisor advice={advice} profileRows={profileLines(requestProfile)} />
 
       {/* Company confidential: what the distributor sees of this customer */}
       {(() => {

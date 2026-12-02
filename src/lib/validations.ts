@@ -103,6 +103,18 @@ export const softwareQuoteSchema = z.object({
   neededBy: z.string().optional(),
   procurement: emptyToUndefined(z.enum(["DIRECT", "TENDER", "RESEARCH"])),
   orgType: emptyToUndefined(z.enum(["COMMERCIAL", "GOVERNMENT", "EDUCATION", "NONPROFIT"])),
+  /** Environment and procurement answers (see src/data/license-advisory.ts). */
+  requestProfile: z
+    .object({
+      employees: emptyToUndefined(z.coerce.number().int().positive().max(1000000)),
+      current: z.string().max(500).optional(),
+      deployment: z.string().max(80).optional(),
+      budget: z.string().max(80).optional(),
+      documents: z.array(z.string().max(80)).max(12).optional(),
+      setupHelp: z.string().max(20).optional(),
+      vendor: z.record(z.string().max(60), z.record(z.string().max(60), z.string().max(300))).optional(),
+    })
+    .optional(),
   /** Structured lines from the product picker (see src/data/license-guide.ts). */
   items: z
     .array(

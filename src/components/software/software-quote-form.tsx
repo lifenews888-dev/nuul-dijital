@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { LicenseItemsEditor } from "@/components/software/license-items-editor";
 import { MsTenantFields, readMsTenant } from "@/components/software/ms-tenant-fields";
+import { RequestProfileFields } from "@/components/software/request-profile-fields";
+import type { RequestProfile } from "@/data/license-advisory";
 import { ORG_TYPES, emptyItem, guideFor, itemGaps, itemsSummary, needsAzureOwner, needsMsTenant, pickerVendors, type RequestedItem } from "@/data/license-guide";
 
 /** Turns a "?product=" prefill into a picker row when the guide knows it. */
@@ -24,6 +26,25 @@ function initialItem(vendor?: string, product?: string, seats?: number): Request
     }
   }
   return { ...item, product };
+}
+
+/** A numbered block of the request — the form reads like a short brief, not one long column. */
+function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="rounded-3xl border border-white/10 bg-white/[0.015] p-5 sm:p-7">
+      <legend className="sr-only">{title}</legend>
+      <div className="mb-6 flex items-start gap-4">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-cyan font-mono text-sm font-bold text-white">
+          {n}
+        </span>
+        <div>
+          <div className="text-lg font-semibold">{title}</div>
+          {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
+        </div>
+      </div>
+      <div className="flex flex-col gap-5">{children}</div>
+    </fieldset>
+  );
 }
 
 const SELECT_CLASS =
@@ -52,6 +73,7 @@ export function SoftwareQuoteForm({
   // when they say it is one rather than sitting there confusing new buyers.
   const [items, setItems] = useState<RequestedItem[]>(() => [initialItem(vendor, product, seats)]);
   const [showGaps, setShowGaps] = useState(false);
+  const [profile, setProfile] = useState<RequestProfile>({});
   const hasRenewal = items.some((i) => i.purchase === "RENEWAL");
   const vendorOptions = pickerVendors(vendors.map((v) => ({ slug: v.slug, name: v.name })));
 
@@ -79,6 +101,7 @@ export function SoftwareQuoteForm({
       seats: named.reduce((n, i) => n + (i.qty ?? 0), 0) || "",
       term: [...new Set(named.map((i) => i.model).filter(Boolean))].join(", "),
       purchaseType: named.every((i) => i.purchase === "RENEWAL") ? "RENEWAL" : hasRenewal ? "BOTH" : "NEW",
+      requestProfile: profile,
     };
     try {
       const res = await fetch("/api/software-quote", {
@@ -91,6 +114,7 @@ export function SoftwareQuoteForm({
         track("software_quote_submit");
         form.reset();
         setItems([emptyItem()]);
+        setProfile({});
         setShowGaps(false);
       } else {
         setState("error");
@@ -129,6 +153,54 @@ export function SoftwareQuoteForm({
         className="hidden"
       />
 
+      <Section n={1} title="Юу хэрэгтэй вэ?" hint="Бүтээгдэхүүн, хувилбар, тоо, хугацаа — дистрибьютор яг эдгээрээр үнэ гаргадаг.">
+      <div className="flex flex-col gap-2">
+        <Label>Ямар лиценз хэрэгтэй вэ? *</Label>
+        <LicenseItemsEditor value={items} onChange={setItems} vendors={vendorOptions} showGaps={showGaps} />
+        {showGaps && (
+          <p className="flex items-center gap-2 text-sm text-warning">
+            <AlertCircle className="size-4" /> Тэмдэглэсэн мэдээллийг бөглөнө үү — дистрибьютор яг энэ мэдээллээр үнэ гаргадаг.
+          </p>
+        )}
+      </div>
+
+      {needsMsTenant(items) && <MsTenantFields azure={needsAzureOwner(items)} />}
+
+      {hasRenewal && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="existingLicense">Сунгах лицензийн дугаар, дуусах огноо *</Label>
+          <Textarea
+            id="existingLicense"
+            name="existingLicense"
+            required
+            rows={2}
+            placeholder="Сериал / гэрээний дугаар, жишээ: 1A2B-..., 2027-01-15-нд дуусна"
+          />
+        </div>
+      )}
+
+      </Section>
+
+      <Section n={2} title="Таны орчин" hint="Заавал биш. Гэхдээ эдгээр нь танд хамгийн зөв, хэмнэлттэй хувилбарыг санал болгоход тусална.">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="orgType">Байгууллагын төрөл *</Label>
+        <select id="orgType" name="orgType" required defaultValue="" className={SELECT_CLASS}>
+          <option value="">Сонгох…</option>
+          {ORG_TYPES.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+        <p className="text-xs text-muted-foreground">Төрийн болон боловсролын байгууллагад тусгай үнэ байдаг.</p>
+      </div>
+
+        <RequestProfileFields
+          vendors={items.map((i) => i.vendor).filter(Boolean)}
+          value={profile}
+          onChange={setProfile}
+        />
+      </Section>
+
+      <Section n={3} title="Байгууллага, холбоо барих" hint="Албан ёсны үнийн саналыг энэ мэдээллээр гаргана.">
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="company">Байгууллагын нэр *</Label>
@@ -162,42 +234,9 @@ export function SoftwareQuoteForm({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="orgType">Байгууллагын төрөл *</Label>
-        <select id="orgType" name="orgType" required defaultValue="" className={SELECT_CLASS}>
-          <option value="">Сонгох…</option>
-          {ORG_TYPES.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
-          ))}
-        </select>
-        <p className="text-xs text-muted-foreground">Төрийн болон боловсролын байгууллагад тусгай үнэ байдаг.</p>
-      </div>
+      </Section>
 
-      <div className="flex flex-col gap-2">
-        <Label>Ямар лиценз хэрэгтэй вэ? *</Label>
-        <LicenseItemsEditor value={items} onChange={setItems} vendors={vendorOptions} showGaps={showGaps} />
-        {showGaps && (
-          <p className="flex items-center gap-2 text-sm text-warning">
-            <AlertCircle className="size-4" /> Тэмдэглэсэн мэдээллийг бөглөнө үү — дистрибьютор яг энэ мэдээллээр үнэ гаргадаг.
-          </p>
-        )}
-      </div>
-
-      {needsMsTenant(items) && <MsTenantFields azure={needsAzureOwner(items)} />}
-
-      {hasRenewal && (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="existingLicense">Сунгах лицензийн дугаар, дуусах огноо *</Label>
-          <Textarea
-            id="existingLicense"
-            name="existingLicense"
-            required
-            rows={2}
-            placeholder="Сериал / гэрээний дугаар, жишээ: 1A2B-..., 2027-01-15-нд дуусна"
-          />
-        </div>
-      )}
-
+      <Section n={4} title="Хугацаа ба худалдан авалтын хэлбэр">
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="neededBy">Хэзээ шаардлагатай</Label>
@@ -224,6 +263,8 @@ export function SoftwareQuoteForm({
         <Label htmlFor="message">Нэмэлт тайлбар</Label>
         <Textarea id="message" name="message" rows={3} placeholder="Ашиглах зорилго, одоогийн программ, тусгай шаардлага…" />
       </div>
+
+      </Section>
 
       <Button type="submit" variant="gradient" size="lg" disabled={state === "loading"}>
         {state === "loading" ? (

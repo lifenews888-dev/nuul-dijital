@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/admin";
 import { AdminHeader } from "@/components/admin/ui";
 import { MONT_CATALOG_EDITION, MONT_CATEGORIES, MONT_PAGES, type MontPage } from "@/data/mont-catalog";
 import { cn } from "@/lib/utils";
+import { ADVISORY_CHECKED, PLAYBOOKS } from "@/data/license-advisory";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,39 @@ export default async function LicensingGuidePage({
         title="Борлуулалтын гарын авлага"
         description={`MONT Tech-ийн борлуулагчийн каталог (${MONT_CATALOG_EDITION}) — ${vendorCount} вендор, ${lineCount} бүтээгдэхүүний шугам. Зөвхөн дотоод хэрэглээнд. SKU, хувилбар, үнийг үнийн санал бэлдэхдээ MONT-оор баталгаажуулна.`}
       />
+
+      {/* Vendors' own licensing rules — the official side of the advice */}
+      {!q && !cat && (
+        <section className="admin-card mb-8 p-6">
+          <h2 className="text-lg font-semibold">Үйлдвэрлэгчийн албан ёсны лицензийн дүрэм</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Microsoft, Adobe, Autodesk, Kaspersky-ийн өөрсдийн хуудаснаас шалгасан дүрэм ({ADVISORY_CHECKED}). Лицензийн хүсэлт бүрийн «Зөвлөмж ба хувилбарууд» хэсэгт автоматаар гарна. Үйлдвэрлэгч нөхцөлөө өөрчилбөл src/data/license-advisory.ts-д шинэчилнэ.
+          </p>
+          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+            {PLAYBOOKS.map((pb) => (
+              <details key={pb.slug} className="rounded-xl border border-white/10 p-4" open={pb.slug === "microsoft"}>
+                <summary className="cursor-pointer font-semibold">
+                  {pb.name} <span className="text-xs font-normal text-muted-foreground">· {pb.rules.length} дүрэм</span>
+                </summary>
+                <ul className="mt-3 space-y-3 text-sm">
+                  {pb.rules.map((r) => (
+                    <li key={r.title}>
+                      <div className="font-medium">{r.title}</div>
+                      <p className="text-muted-foreground">{r.text}</p>
+                      <a href={r.source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
+                        {r.source.label} <ExternalLink className="size-3" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 border-t border-white/10 pt-3 text-xs text-muted-foreground">
+                  Хувилбарын шат: {pb.ladders.slice(0, 3).map((l) => l.join(" → ")).join(" · ")}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <form action="/admin/licensing/guide" className="mb-5 flex flex-wrap gap-2">
         {cat ? <input type="hidden" name="cat" value={cat} /> : null}
