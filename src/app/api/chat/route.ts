@@ -4,6 +4,7 @@ import { guardMutation } from "@/lib/security";
 import { persist } from "@/lib/persist";
 import { row, sendEmail } from "@/lib/mail";
 import { captureChatLicenseLead, licenseKnowledge } from "@/lib/licensing/assistant";
+import { ANTHROPIC_MODELS } from "@/lib/chat-models";
 
 export const runtime = "nodejs";
 
@@ -89,26 +90,28 @@ async function* sseDeltas(
   }
 }
 
-/** Anthropic Messages API, streamed. Returns null when no key / non-OK response. */
+/** Anthropic Messages API, streamed. Returns null when no key / every model fails. */
 async function streamAnthropic(messages: Msg[], system: string): Promise<AsyncGenerator<string> | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
-  const model = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5";
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: 500, system, messages, stream: true }),
-  });
-  if (!res.ok || !res.body) {
-    console.error("[chat] anthropic", res.status, await res.text().catch(() => ""));
-    return null;
+  for (const model of [...new Set(ANTHROPIC_MODELS)]) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model, max_tokens: 600, system, messages, stream: true }),
+    });
+    if (res.ok && res.body) {
+      return sseDeltas(res, (j) => {
+        const e = j as { type?: string; delta?: { type?: string; text?: string } };
+        return e?.type === "content_block_delta" && e.delta?.type === "text_delta" ? e.delta.text ?? null : null;
+      });
+    }
+    const body = await res.text().catch(() => "");
+    console.error("[chat] anthropic", model, res.status, body.slice(0, 300));
+    // Only a model problem is worth retrying with another id; auth/billing errors are not.
+    if (res.status !== 404 && !(res.status === 400 && /model/i.test(body))) return null;
   }
-  return sseDeltas(res, (j) => {
-    const e = j as { type?: string; delta?: { type?: string; text?: string } };
-    return e?.type === "content_block_delta" && e.delta?.type === "text_delta"
-      ? e.delta.text ?? null
-      : null;
-  });
+  return null;
 }
 
 /** OpenAI Chat Completions, streamed. Returns null when no key / non-OK response. */
