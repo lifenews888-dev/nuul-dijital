@@ -15,7 +15,7 @@ function current(): Theme {
 
 /** Light / dark switch. The choice is remembered on this device. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = React.useState<Theme>("dark");
+  const [theme, setTheme] = React.useState<Theme>("light");
   React.useEffect(() => setTheme(current()), []);
 
   function toggle() {

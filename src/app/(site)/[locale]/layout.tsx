@@ -47,7 +47,7 @@ export default async function SiteLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`${inter.variable} dark`} suppressHydrationWarning>
+    <html lang={locale} className={`${inter.variable} light`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

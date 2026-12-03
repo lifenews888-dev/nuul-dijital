@@ -11,7 +11,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** The page theme, kept in sync when the visitor flips the switch. */
 function useTheme(): "light" | "dark" {
-  const [theme, setTheme] = React.useState<"light" | "dark">("dark");
+  const [theme, setTheme] = React.useState<"light" | "dark">("light");
   React.useEffect(() => {
     const root = document.documentElement;
     const read = () => setTheme(root.classList.contains("light") ? "light" : "dark");
