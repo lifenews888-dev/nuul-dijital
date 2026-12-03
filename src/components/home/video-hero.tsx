@@ -101,22 +101,33 @@ export function VideoHero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-background"
+      className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden"
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.8, ease: EASE }}
-        className="absolute inset-0"
+      {/* Backdrop: film + scrims. Its bottom edge fades out so the hero melts
+          into the page's fixed aurora instead of ending on a hard line. The
+          copy sits outside this layer and is never faded. */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-background"
+        style={{
+          maskImage: "linear-gradient(to bottom, #000 80%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent 100%)",
+        }}
       >
-        <motion.div style={{ scale: filmScale, opacity: filmOpacity }} className="absolute inset-0">
-          <HeroFilm />
+        <motion.div
+          initial={{ opacity: 0, scale: 1.05 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.8, ease: EASE }}
+          className="absolute inset-0"
+        >
+          <motion.div style={{ scale: filmScale, opacity: filmOpacity }} className="absolute inset-0">
+            <HeroFilm />
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      {/* Fade into the page so the copy reads on any frame of the film. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-background via-background/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background/70 to-transparent" />
+        {/* Fade into the page so the copy reads on any frame of the film. */}
+        <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-background via-background/80 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background/70 to-transparent" />
+      </div>
 
       <motion.div style={{ y: copyY }} className="container-wide relative z-10 pb-10 pt-40 sm:pb-14">
         <motion.div
