@@ -7,6 +7,8 @@ import { questionsForDistributor, readThread } from "@/lib/licensing/rfq-thread"
 import { DistributorReply } from "@/components/software/distributor-reply";
 import { guideFor, orgTypeLabel, type RequestedItem } from "@/data/license-guide";
 import { formatDate } from "@/lib/utils";
+import { termLabel } from "@/lib/licensing/price";
+import { requestedTerms } from "@/lib/licensing/requested-term";
 import { endUserForDistributor, scrubForDistributor, threadForDistributor } from "@/lib/licensing/end-user";
 
 export const dynamic = "force-dynamic";
@@ -39,9 +41,15 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
   const thread = threadForDistributor(readThread(q)).map((m) => (m.from === "customer" ? { ...m, text: scrub(m.text) } : m));
   const ourQuestions = questionsForDistributor(q).map((m) => m.text);
   const closed = ["QUOTED", "WON", "LOST"].includes(q.stage ?? "");
-  const months = (m?: string) => (m?.includes("3 жил") ? 36 : m?.includes("2 жил") ? 24 : m?.includes("Сар") ? 1 : 12);
+  // The distributor picks the term their price is for — never prefilled from
+  // the request, so a yearly price can't go out labelled "1 сар".
+  const asked = requestedTerms(q);
+  const askedLabel = (i: number) => {
+    const m = asked[i] ?? asked[0];
+    return m == null ? "тодорхойгүй" : termLabel(m);
+  };
   const initial = items.length
-    ? items.map((r) => ({
+    ? items.map((r, n) => ({
         name: [
           (r.edition || r.product || "").toLowerCase().startsWith((guideFor(r.vendor)?.name ?? r.vendorName ?? "").toLowerCase())
             ? ""
@@ -53,11 +61,12 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
           .join(" ")
           .slice(0, 200),
         seats: r.qty ?? 1,
-        termMonths: months(r.model),
+        termMonths: "" as const,
+        asked: askedLabel(n),
         cost: "" as const,
         currency: "USD" as const,
       }))
-    : [{ name: q.products.slice(0, 200), seats: q.seats ?? 1, termMonths: months(q.term ?? undefined), cost: "" as const, currency: "USD" as const }];
+    : [{ name: q.products.slice(0, 200), seats: q.seats ?? 1, termMonths: "" as const, asked: askedLabel(0), cost: "" as const, currency: "USD" as const }];
 
   return (
     <section className="container-wide py-28">

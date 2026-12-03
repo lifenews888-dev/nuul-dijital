@@ -18,7 +18,7 @@ const body = z.discriminatedUnion("action", [
         z.object({
           name: z.string().min(1).max(200),
           seats: z.coerce.number().int().positive().max(100000),
-          termMonths: z.coerce.number().int().positive().max(120),
+          termMonths: z.coerce.number().int().min(0).max(120),
           cost: z.coerce.number().positive(),
           currency: z.enum(["USD", "MNT"]),
         })

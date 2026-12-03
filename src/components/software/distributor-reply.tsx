@@ -6,7 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-type Line = { name: string; seats: number; termMonths: number; cost: number | ""; currency: "USD" | "MNT" };
+type Line = { name: string; seats: number; termMonths: number | ""; asked?: string; cost: number | ""; currency: "USD" | "MNT" };
+
+const TERMS: { v: number; label: string }[] = [
+  { v: 1, label: "1 сар" },
+  { v: 12, label: "1 жил" },
+  { v: 24, label: "2 жил" },
+  { v: 36, label: "3 жил" },
+  { v: 0, label: "Байнгын" },
+];
 
 /** The distributor's reply page: enter prices, or ask the end customer something. */
 export function DistributorReply({ token, initial, questions = [] }: { token: string; initial: Line[]; questions?: string[] }) {
@@ -51,7 +59,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
     );
   }
 
-  const valid = lines.length > 0 && lines.every((l) => l.name.trim() && l.seats > 0 && l.termMonths > 0 && Number(l.cost) > 0);
+  const valid = lines.length > 0 && lines.every((l) => l.name.trim() && l.seats > 0 && l.termMonths !== "" && Number(l.cost) > 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -82,7 +90,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
         <p className="mb-4 text-sm text-muted-foreground">Нэг лицензийн (нэг хэрэглэгч/төхөөрөмж) нэг хугацааны дилерийн үнэ, НӨАТ-тэй (порталд харагддаг шиг).</p>
         <div className="flex flex-col gap-3">
           {lines.map((l, i) => (
-            <div key={i} className="grid gap-2 rounded-xl border border-fg/10 p-3 sm:grid-cols-[1fr_80px_90px_120px_90px_auto] sm:items-end">
+            <div key={i} className="grid gap-2 rounded-xl border border-fg/10 p-3 sm:grid-cols-[1fr_80px_130px_120px_90px_auto] sm:items-end">
               <label className="flex flex-col gap-1 text-xs">
                 <span className="text-muted-foreground">Бүтээгдэхүүн / SKU</span>
                 <Input value={l.name} onChange={(e) => set(i, { name: e.target.value })} />
@@ -92,8 +100,18 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
                 <Input type="number" min={1} value={l.seats} onChange={(e) => set(i, { seats: Number(e.target.value) })} />
               </label>
               <label className="flex flex-col gap-1 text-xs">
-                <span className="text-muted-foreground">Хугацаа (сар)</span>
-                <Input type="number" min={1} value={l.termMonths} onChange={(e) => set(i, { termMonths: Number(e.target.value) })} />
+                <span className="text-muted-foreground">Энэ үнийн хугацаа</span>
+                <select
+                  value={l.termMonths === "" ? "" : String(l.termMonths)}
+                  onChange={(e) => set(i, { termMonths: e.target.value === "" ? "" : Number(e.target.value) })}
+                  className={`h-11 rounded-xl border bg-fg/[0.03] px-2 text-sm ${l.termMonths === "" ? "border-warning/60" : "border-fg/10"}`}
+                >
+                  <option value="">Сонгоно уу</option>
+                  {TERMS.map((t) => (
+                    <option key={t.v} value={t.v}>{t.label}</option>
+                  ))}
+                </select>
+                {l.asked && <span className="text-[11px] text-muted-foreground">Хүссэн: {l.asked}</span>}
               </label>
               <label className="flex flex-col gap-1 text-xs">
                 <span className="text-muted-foreground">Нэгжийн үнэ</span>
@@ -119,7 +137,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
           ))}
           <button
             type="button"
-            onClick={() => setLines([...lines, { name: "", seats: 1, termMonths: 12, cost: "", currency: "USD" }])}
+            onClick={() => setLines([...lines, { name: "", seats: 1, termMonths: "", cost: "", currency: "USD" }])}
             className="inline-flex w-fit items-center gap-1.5 text-sm text-accent hover:underline"
           >
             <Plus className="size-4" /> Мөр нэмэх
@@ -129,7 +147,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
             type="button"
             variant="gradient"
             disabled={!valid || state === "loading"}
-            onClick={() => post({ action: "price", lines: lines.map((l) => ({ ...l, cost: Number(l.cost) })), note, answer: answer.trim() || undefined }, "priced")}
+            onClick={() => post({ action: "price", lines: lines.map(({ asked: _asked, ...l }) => ({ ...l, termMonths: Number(l.termMonths), cost: Number(l.cost) })), note, answer: answer.trim() || undefined }, "priced")}
             className="self-start"
           >
             {state === "loading" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {answer.trim() ? "Үнэ ба хариултаа илгээх" : "Үнэ илгээх"}

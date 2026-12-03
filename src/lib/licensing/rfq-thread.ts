@@ -7,6 +7,8 @@ import { siteConfig } from "@/lib/site";
 import { distributorRecipients, getAutomationSettings } from "@/lib/licensing/automation";
 import { scrubForDistributor } from "@/lib/licensing/end-user";
 import { clarifyUrl, distributorUrl } from "@/lib/licensing/clarify";
+import { assessRequest } from "@/data/license-guide";
+import { requestedTerms } from "@/lib/licensing/requested-term";
 import { listCheckText, overListLines, priceDistributorLines, quoteFromDistributor, rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
 
 /**
@@ -218,7 +220,19 @@ export async function distributorPrices(
   const slug = vendorSlug || q0.vendor?.split(",")[0]?.trim().toLowerCase() || undefined;
   const over = overListLines(await priceDistributorLines(lines, slug).catch(() => []));
 
-  if (auto.autoQuote && !over.length) {
+  // A human checks before the buyer sees it when the request itself was
+  // unclear, when the distributor's term differs from what was asked, or when
+  // a line is monthly (vendors rarely sell monthly through the channel, so a
+  // "monthly" price is usually a yearly one mislabelled).
+  const asked = requestedTerms(q0);
+  const termHold = lines.some((l, i) => {
+    const want = asked[i] ?? asked[0] ?? null;
+    return l.termMonths === 1 || (want != null && want !== l.termMonths);
+  });
+  const unclear = !assessRequest(q0).ready;
+  const hold = over.length > 0 || termHold || unclear;
+
+  if (auto.autoQuote && !hold) {
     try {
       const q = await quoteFromDistributor(id, lines, { vendorSlug, saveAsSku: true });
       await sendEmail({
@@ -246,7 +260,11 @@ export async function distributorPrices(
     html: `<p style="font-family:sans-serif">${escapeHtml(q0.company)}-ийн хүсэлтэд MONT үнэ оруулсан. Админ → Лицензийн хүсэлт дээр шалгаад харилцагч руу илгээнэ үү.${
       over.length
         ? " Автоматаар илгээгээгүй: манай үнэ үйлдвэрлэгчийн албан үнээс өндөр гарч байна."
-        : auto.autoQuote
+        : termHold
+          ? ` Автоматаар илгээгээгүй: MONT-ын үнийн хугацаа (${lines.map((l) => termLabel(l.termMonths)).join(", ")}) хүссэн хугацаатай таарахгүй эсвэл сарын үнэ байна — хугацааг шалгана уу.`
+          : unclear
+            ? " Автоматаар илгээгээгүй: хүсэлт бүрэн тодорхой биш байна."
+            : auto.autoQuote
           ? " (Автомат илгээлт амжилтгүй — USD ханш тохируулсан эсэхийг шалгана уу.)"
           : ""
     }</p>${
@@ -261,9 +279,16 @@ export async function distributorPrices(
     entityId: id,
     summary: over.length
       ? `MONT үнэ оруулсан — албан үнээс өндөр тул автоматаар илгээгээгүй (${ref})`
-      : `MONT үнэ оруулсан — админ баталгаажуулна (${ref})`,
+      : termHold
+        ? `MONT үнэ оруулсан — хугацаа шалгах шаардлагатай тул автоматаар илгээгээгүй (${ref})`
+        : unclear
+          ? `MONT үнэ оруулсан — хүсэлт тодорхойгүй тул автоматаар илгээгээгүй (${ref})`
+          : `MONT үнэ оруулсан — админ баталгаажуулна (${ref})`,
   });
-  return { quoted: false, reason: over.length ? "above list price" : auto.autoQuote ? "pricing failed" : "manual" };
+  return {
+    quoted: false,
+    reason: over.length ? "above list price" : termHold ? "term check" : unclear ? "unclear request" : auto.autoQuote ? "pricing failed" : "manual",
+  };
 }
 
 /**
