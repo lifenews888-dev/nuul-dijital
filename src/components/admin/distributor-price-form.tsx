@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Send, Trash2 } from "lucide-react";
-import { previewDistributorQuote, sendDistributorQuote } from "@/app/(admin)/admin/software-quotes/actions";
+import { ClipboardPaste, Loader2, Plus, Send, Trash2 } from "lucide-react";
+import { adminRecordDistributorEmail, previewDistributorQuote, sendDistributorQuote } from "@/app/(admin)/admin/software-quotes/actions";
+import { parseMontQuote } from "@/lib/licensing/mont-quote-parse";
 import type { DistributorLine, PricedLine } from "@/lib/licensing/rfq";
 import { listCheckMessage } from "@/data/list-prices";
 import { Button } from "@/components/ui/button";
@@ -36,16 +37,52 @@ export function DistributorPriceForm({
   const [priced, setPriced] = useState<PricedLine[]>([]);
   const [vendor, setVendor] = useState(vendorSlug);
   const [saveAsSku, setSaveAsSku] = useState(false);
+  const [feePct, setFeePct] = useState<number>(0);
+  const [distValid, setDistValid] = useState<string>("");
+  const [paste, setPaste] = useState("");
+  const [pasteInfo, setPasteInfo] = useState<{ notes: string[]; warnings: string[] } | null>(null);
+  const withFee = (ls: DistributorLine[]) => ls.map((l) => ({ ...l, feePct: feePct > 0 ? feePct : null }));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
 
   // Re-price as the admin types, debounced.
   useEffect(() => {
     const t = setTimeout(() => {
-      previewDistributorQuote(lines, vendor).then(setPriced).catch(() => setPriced([]));
+      previewDistributorQuote(withFee(lines), vendor).then(setPriced).catch(() => setPriced([]));
     }, 350);
     return () => clearTimeout(t);
-  }, [lines, vendor]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lines, vendor, feePct]);
+
+  /** MONT replied by email with their own table: read it into the lines. */
+  const importPaste = () => {
+    const r = parseMontQuote(paste);
+    if (!r.lines.length) {
+      setPasteInfo({ notes: [], warnings: r.warnings });
+      return;
+    }
+    setLines(
+      r.lines.map((l) => ({
+        name: l.name,
+        seats: l.seats,
+        termMonths: l.termMonths,
+        cost: l.cost,
+        currency: "USD" as const,
+        marginPct: null,
+        partNumber: l.partNumber,
+      }))
+    );
+    if (r.validUntil) setDistValid(r.validUntil);
+    const notes = r.lines.map((l) => `${l.partNumber}: ${l.termNote}`);
+    if (r.serviceFeePct) notes.push(`Хүснэгтэд «Service fee ${r.serviceFeePct}%» мөр байна — МОНТ хураамж авсан бол доорх «Дистрибьюторын хураамж»-д оруулна.`);
+    if (r.taxIncluded) notes.push("Үнэ НӨАТ/гаалийн татвартай — манай татварын нэмэгдэл 0% тул давхар татвар орохгүй.");
+    if (r.validUntil) notes.push(`МОНТ-ын үнэ ${r.validUntil} хүртэл хүчинтэй — манай санал үүнээс хэтрэхгүй.`);
+    setPasteInfo({ notes, warnings: r.warnings });
+    const summary = r.lines
+      .map((l) => `• ${l.partNumber} ${l.name} × ${l.seats} — $${l.cost} (${l.termNote})`)
+      .join("\n");
+    adminRecordDistributorEmail(quoteId, summary).catch(() => undefined);
+  };
 
   const up = (i: number, patch: Partial<DistributorLine>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -59,6 +96,30 @@ export function DistributorPriceForm({
         <p className="mt-1 text-sm text-muted-foreground">
           MONT TECH-ээс ирсэн <strong>нэг хэрэглэгчийн дилерийн үнийг</strong> оруулна. Ханшийн нэмэгдэл, ашиг, татварын нэмэгдэл автоматаар нэмэгдэнэ.
         </p>
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-white/10 bg-card p-3">
+        <label className="text-sm font-medium">МОНТ имэйлээр хүснэгт ирүүлсэн бол — хүснэгтийг хуулж энд тавина</label>
+        <textarea
+          value={paste}
+          onChange={(e) => setPaste(e.target.value)}
+          rows={3}
+          placeholder="Part number · Item name · Q-ty · Нэгжийн үнэ · Нийт дүн…"
+          className="w-full rounded-lg border border-white/10 bg-transparent p-2 font-mono text-xs outline-none focus:border-accent"
+        />
+        <Button type="button" variant="outline" size="sm" disabled={!paste.trim()} onClick={importPaste}>
+          <ClipboardPaste className="size-4" /> Уншиж мөр болгох
+        </Button>
+        {pasteInfo && (
+          <ul className="space-y-1 text-xs">
+            {pasteInfo.notes.map((n) => (
+              <li key={n} className="text-muted-foreground">• {n}</li>
+            ))}
+            {pasteInfo.warnings.map((w) => (
+              <li key={w} className="text-warning">⚠ {w}</li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="space-y-3">
@@ -95,6 +156,7 @@ export function DistributorPriceForm({
               <Trash2 className="size-4" />
             </button>
             <div className="text-xs text-muted-foreground sm:col-span-7">
+              {l.partNumber && <span className="mr-2 font-mono text-[11px] text-fg/50">{l.partNumber}</span>}
               Худалдах үнэ: <strong className="text-foreground">{fmt(priced[i]?.unitMnt ?? null)}</strong> / хэрэглэгч ·
               мөрийн дүн <strong className="text-foreground">{fmt(priced[i]?.amountMnt ?? null)}</strong>
               {priced[i]?.list && (
@@ -135,6 +197,22 @@ export function DistributorPriceForm({
             <option value="other">Бусад</option>
           </select>
         </label>
+        <label className="flex items-center gap-2 text-sm" title="МОНТ-ын «Service fee» — өртөг дээр нэмэгдэнэ">
+          Дистрибьюторын хураамж %
+          <Input
+            type="number"
+            step="0.1"
+            min={0}
+            max={20}
+            className="w-20"
+            value={feePct || ""}
+            onChange={(e) => setFeePct(Number(e.target.value) || 0)}
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm" title="Манай санал энэ огнооноос хэтрэхгүй">
+          МОНТ-ын үнэ хүчинтэй
+          <Input type="date" className="w-40" value={distValid} onChange={(e) => setDistValid(e.target.value)} />
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={saveAsSku} onChange={(e) => setSaveAsSku(e.target.checked)} className="accent-accent" />
           Каталогт хадгалах (дараагийн хүнд шууд үнэ гарна)
@@ -154,7 +232,11 @@ export function DistributorPriceForm({
         onClick={() =>
           start(async () => {
             setMsg(null);
-            const r = await sendDistributorQuote(quoteId, lines, { saveAsSku, vendorSlug: vendor });
+            const r = await sendDistributorQuote(quoteId, withFee(lines), {
+              saveAsSku,
+              vendorSlug: vendor,
+              distributorValidUntil: distValid || null,
+            });
             if (r.ok) {
               setMsg({ ok: true, text: `Үнийн санал ${r.quoteNumber ?? ""} харилцагчид илгээгдлээ.` });
               router.refresh();

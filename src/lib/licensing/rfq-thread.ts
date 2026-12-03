@@ -265,3 +265,17 @@ export async function distributorPrices(
   });
   return { quoted: false, reason: over.length ? "above list price" : auto.autoQuote ? "pricing failed" : "manual" };
 }
+
+/**
+ * The distributor answered by email (their own quotation table) instead of on
+ * the reply page: record it so the request stops counting as unanswered and
+ * the price shows in the conversation.
+ */
+export async function recordDistributorEmailReply(id: string, summary: string): Promise<void> {
+  await append(
+    id,
+    { from: "distributor", to: "nuul", kind: "price", text: `Имэйлээр үнийн санал ирүүлсэн:\n${summary}`.slice(0, 4000) },
+    { distributorRepliedAt: new Date() }
+  );
+  await logActivity({ action: "UPDATE", entity: "SoftwareQuote", entityId: id, summary: "MONT имэйлээр үнэ ирүүлсэн — админ оруулсан" });
+}

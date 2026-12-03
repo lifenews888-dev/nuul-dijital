@@ -83,11 +83,34 @@ const CURATED: VendorGuide[] = [
         ],
         models: ["Байнгын (нэг удаагийн) лиценз"],
       },
+      // Windows Pro is sold only as a one-time licence; the yearly product is
+      // Enterprise E3/E5 on top of a genuine Pro (MONT, 2026-12-03).
       {
-        name: "Windows",
+        name: "Windows 11 Pro (нэг удаагийн лиценз)",
         unit: "компьютер",
-        editions: [{ name: "Windows 11 Pro (шинэчлэл)" }, { name: "Windows 11 Enterprise E3" }],
-        models: ["Байнгын (нэг удаагийн) лиценз", ...SUB_TERMS],
+        editions: [
+          {
+            name: "Windows 11 Pro — шинэчлэл (Home → Pro)",
+            hint: "Жинхэнэ Windows Home-той компьютерийг Pro болгоно",
+          },
+          {
+            name: "Windows 11 Pro — хууль ёсны болгох (GGWA)",
+            hint: "Windows нь албан ёсны лицензгүйгээр суусан компьютерт. Жинхэнэ Pro-той бол хэрэггүй",
+          },
+        ],
+        models: ["Байнгын (нэг удаагийн) лиценз"],
+        question: "Компьютерууд одоо ямар Windows-той, идэвхжсэн үү (Тохиргоо → Систем → Идэвхжүүлэлт)?",
+        watch: "Компьютертэй хамт ирсэн, идэвхжсэн Pro бол Windows лиценз дахин авах шаардлагагүй.",
+      },
+      {
+        name: "Windows Enterprise (жилийн захиалга)",
+        unit: "хэрэглэгч",
+        editions: [
+          { name: "Windows 11 Enterprise E3", hint: "Жинхэнэ Pro дээр нэмэлт хамгаалалт, төвлөрсөн удирдлага" },
+          { name: "Windows 11 Enterprise E5", hint: "E3 + Defender for Endpoint халдлагаас хамгаалалт" },
+        ],
+        models: SUB_TERMS,
+        watch: "Компьютерууд жинхэнэ Windows Pro-той байх ёстой; E3/E5 нь Pro-г орлохгүй.",
       },
       {
         name: "Windows Server",

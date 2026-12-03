@@ -56,10 +56,13 @@ function cleanLines(lines: DistributorLine[]): DistributorLine[] {
     .map((l) => ({
       name: String(l.name ?? "").trim().slice(0, 200),
       seats: Math.max(1, Math.round(Number(l.seats) || 1)),
-      termMonths: Math.max(1, Math.round(Number(l.termMonths) || 12)),
+      // 0 = perpetual (one-time licence); anything unreadable falls back to a year.
+      termMonths: Number.isFinite(Number(l.termMonths)) && Number(l.termMonths) >= 0 ? Math.round(Number(l.termMonths)) : 12,
       cost: Number(l.cost),
       currency: (l.currency === "MNT" ? "MNT" : "USD") as "USD" | "MNT",
       marginPct: l.marginPct == null || String(l.marginPct) === "" ? null : Number(l.marginPct),
+      partNumber: l.partNumber ? String(l.partNumber).trim().slice(0, 60) : null,
+      feePct: Number(l.feePct) > 0 ? Math.min(Number(l.feePct), 20) : null,
     }))
     .filter((l) => l.name && Number.isFinite(l.cost) && l.cost > 0);
 }
@@ -74,7 +77,7 @@ export async function previewDistributorQuote(lines: DistributorLine[], vendorSl
 export async function sendDistributorQuote(
   id: string,
   lines: DistributorLine[],
-  opts: { saveAsSku: boolean; vendorSlug?: string }
+  opts: { saveAsSku: boolean; vendorSlug?: string; distributorValidUntil?: string | null }
 ): Promise<{ ok: true; quoteNumber: string | null } | { ok: false; error: string }> {
   await requirePermission("leads", "update");
   if (!process.env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY тохируулаагүй — имэйл явахгүй." };
@@ -328,4 +331,13 @@ export async function adminDuplicateQuote(formData: FormData) {
   revalidatePath("/admin/software-quotes");
   const { redirect } = await import("next/navigation");
   redirect(`/admin/software-quotes/${copy.id}`);
+}
+
+/** MONT answered by email: mark the request answered and keep the table in the thread. */
+export async function adminRecordDistributorEmail(id: string, summary: string): Promise<void> {
+  await requirePermission("leads", "update");
+  const { recordDistributorEmailReply } = await import("@/lib/licensing/rfq-thread");
+  await recordDistributorEmailReply(id, summary);
+  revalidatePath(`/admin/software-quotes/${id}`);
+  revalidatePath("/admin/software-quotes");
 }

@@ -145,6 +145,10 @@ export type DistributorLine = {
   currency: "USD" | "MNT";
   /** Overrides the default margin for this line. */
   marginPct?: number | null;
+  /** Distributor's part number (e.g. CFQ7TTC0LGTX-0004-P1YY) — for ordering and the catalogue. */
+  partNumber?: string | null;
+  /** Distributor service fee on top of cost, % (MONT's "Service fee 1%"). */
+  feePct?: number | null;
 };
 
 export type PricedLine = DistributorLine & {
@@ -163,7 +167,7 @@ export async function priceDistributorLines(lines: DistributorLine[], vendorSlug
   const settings = await readPricingSettings();
   const base = lines.map((l) => {
     const p = priceProduct(
-      { costPrice: l.cost, costCurrency: l.currency, marginPct: l.marginPct ?? null, priceMntOverride: null },
+      { costPrice: l.cost * (1 + (l.feePct ?? 0) / 100), costCurrency: l.currency, marginPct: l.marginPct ?? null, priceMntOverride: null },
       settings,
       { vendorSlug, seats: l.seats }
     );
@@ -214,7 +218,7 @@ function skuFor(vendorSlug: string, name: string, termMonths: number): string {
 export async function quoteFromDistributor(
   quoteId: string,
   lines: DistributorLine[],
-  opts: { saveAsSku?: boolean; vendorSlug?: string } = {}
+  opts: { saveAsSku?: boolean; vendorSlug?: string; distributorValidUntil?: string | null } = {}
 ): Promise<SoftwareQuote> {
   const q = await db.softwareQuote.findUnique({ where: { id: quoteId } });
   if (!q) throw new Error("Хүсэлт олдсонгүй");
@@ -238,7 +242,12 @@ export async function quoteFromDistributor(
   }));
   const totalMnt = items.reduce((s, i) => s + i.amountMnt, 0);
   const profile = await getCompanyProfile();
-  const validUntil = new Date(Date.now() + profile.quoteValidDays * 86_400_000);
+  // Never promise a price longer than the distributor holds theirs.
+  let validUntil = new Date(Date.now() + profile.quoteValidDays * 86_400_000);
+  if (opts.distributorValidUntil) {
+    const dist = new Date(`${opts.distributorValidUntil}T23:59:59+08:00`);
+    if (!Number.isNaN(dist.getTime()) && dist < validUntil) validUntil = dist;
+  }
   const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
 
   const updated = await db.softwareQuote.update({
@@ -261,16 +270,20 @@ export async function quoteFromDistributor(
 
   if (opts.saveAsSku) {
     for (const l of lines) {
-      const sku = skuFor(vendorSlug, l.name, l.termMonths);
+      // The distributor's part number is the stable key when we have it.
+      const sku = l.partNumber
+        ? `${vendorSlug}-${l.partNumber}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
+        : skuFor(vendorSlug, l.name, l.termMonths);
+      const cost = l.cost * (1 + (l.feePct ?? 0) / 100);
       await db.softwareProduct.upsert({
         where: { sku },
-        update: { costPrice: l.cost, costCurrency: l.currency, marginPct: l.marginPct ?? null },
+        update: { costPrice: cost, costCurrency: l.currency, marginPct: l.marginPct ?? null },
         create: {
           sku,
           vendorSlug,
           name: l.name,
           termMonths: l.termMonths,
-          costPrice: l.cost,
+          costPrice: cost,
           costCurrency: l.currency,
           marginPct: l.marginPct ?? null,
         },
