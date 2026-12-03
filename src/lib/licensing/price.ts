@@ -144,6 +144,7 @@ export function effectiveUsdRate(s: Pick<LicensePricingSettings, "usdRate" | "fx
 }
 
 export function termLabel(months: number): string {
+  if (months <= 0) return "Байнгын (нэг удаагийн)";
   if (months === 12) return "1 жил";
   if (months % 12 === 0) return `${months / 12} жил`;
   return months === 1 ? "1 сар" : `${months} сар`;

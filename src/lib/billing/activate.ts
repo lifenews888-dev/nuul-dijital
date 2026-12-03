@@ -16,7 +16,7 @@ function serviceLineDescription(order: ServiceOrder): string {
   const label = SERVICE_TYPE_LABELS[order.serviceType];
   const plan = PLAN_KEY_LABELS[order.planKey] ?? order.planKey;
   const months = order.billingMonths;
-  const monthLabel = months === 1 ? "1 сар" : `${months} сар`;
+  const monthLabel = months <= 0 ? "байнгын" : months === 1 ? "1 сар" : `${months} сар`;
   const domain = order.domainName ? ` — ${order.domainName}` : "";
   return `${label} — ${plan} (${monthLabel})${domain}`;
 }
@@ -77,7 +77,10 @@ export async function activateServiceSubscription(
   });
 
   if (!subscription) {
-    const periodEnd = addMonths(paidAt, order.billingMonths);
+    // A perpetual licence (billingMonths 0) is paid once and never renews:
+    // keep it as a record that does not end and is never picked up by renewals.
+    const perpetual = order.billingMonths <= 0;
+    const periodEnd = perpetual ? addMonths(paidAt, 1200) : addMonths(paidAt, order.billingMonths);
     subscription = await tx.subscription.create({
       data: {
         orgId,
@@ -90,6 +93,7 @@ export async function activateServiceSubscription(
         currency: order.currency,
         currentPeriodStart: paidAt,
         currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: perpetual,
       },
     });
   }

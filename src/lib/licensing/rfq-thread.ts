@@ -1,3 +1,4 @@
+import { termLabel } from "@/lib/licensing/price";
 import type { Prisma, SoftwareQuote } from "@prisma/client";
 import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -199,7 +200,7 @@ export async function distributorPrices(
   // Every price entry goes into the thread — with or without a note — so the
   // admin can see when MONT answered and with what.
   const summary = lines
-    .map((l) => `• ${l.name} × ${l.seats} — ${l.cost.toLocaleString("en-US")} ${l.currency} / ${l.termMonths} сар (1 хэрэглэгчийн өртөг)`)
+    .map((l) => `• ${l.name} × ${l.seats} — ${l.cost.toLocaleString("en-US")} ${l.currency} / ${termLabel(l.termMonths)} (1 хэрэглэгчийн өртөг)`)
     .join("\n");
   await append(id, {
     from: "distributor",

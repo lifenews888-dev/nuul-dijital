@@ -204,7 +204,7 @@ function skuFor(vendorSlug: string, name: string, termMonths: number): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
-  return `${base || "item"}-${termMonths === 12 ? "y" : `${termMonths}m`}`;
+  return `${base || "item"}-${termMonths <= 0 ? "perp" : termMonths === 12 ? "y" : `${termMonths}m`}`;
 }
 
 /**

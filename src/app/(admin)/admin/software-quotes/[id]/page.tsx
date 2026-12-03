@@ -22,7 +22,7 @@ import { getCompanyProfile, isProfileComplete } from "@/lib/company-profile";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { rfqReference, type DistributorLine } from "@/lib/licensing/rfq";
-import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminSendMsSetup, adminSaveMsInvite, adminSetEndUserDisclosure, adminAskCustomer, adminAskDistributor, setQuoteStage } from "@/app/(admin)/admin/software-quotes/actions";
+import { adminSendRfq, adminSendClarify, adminSaveRequestItems, adminMarkMca, adminSendMsSetup, adminSaveMsInvite, adminSetEndUserDisclosure, adminAskCustomer, adminAskDistributor, setQuoteStage, adminDuplicateQuote } from "@/app/(admin)/admin/software-quotes/actions";
 import { RequestItemsForm } from "@/components/admin/request-items-form";
 import {
   assessRequest,
@@ -569,7 +569,14 @@ export default async function SoftwareQuoteDetailPage({
       </div>
 
       {stage !== "WON" && stage !== "LOST" && (
-        <div className="mb-6">
+        <div className="mb-6 space-y-3">
+          <form action={adminDuplicateQuote} className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <input type="hidden" name="id" value={q.id} />
+            <span>Сонголтын хувилбаруудыг (жишээ нь жилийн ба байнгын лиценз) тусдаа үнийн санал болгох бол:</span>
+            <button type="submit" className="rounded-lg border border-fg/15 px-3 py-1.5 text-foreground hover:border-accent hover:text-accent">
+              Хувилбар үүсгэх (хуулбар)
+            </button>
+          </form>
           <DistributorPriceForm
             quoteId={q.id}
             initial={initialLines}

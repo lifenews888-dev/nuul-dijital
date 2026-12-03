@@ -84,7 +84,8 @@ export function checkAgainstList(input: {
   taxPct: number;
 }): ListCheck | null {
   const list = findListPrice(input.name, input.vendor);
-  if (!list || !input.usdRate) return null;
+  // List prices are yearly subscriptions; a perpetual licence is not comparable.
+  if (!list || !input.usdRate || input.termMonths <= 0) return null;
   // Vendors charge about 20% more for a month-to-month term than the annual
   // price split by twelve (Microsoft: monthly term = annual × 1.2).
   const monthlyPremium = input.termMonths < 12 ? 1.2 : 1;

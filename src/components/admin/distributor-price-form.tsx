@@ -71,6 +71,7 @@ export function DistributorPriceForm({
               <option value={1}>1 сар</option>
               <option value={24}>2 жил</option>
               <option value={36}>3 жил</option>
+              <option value={0}>Байнгын</option>
             </select>
             <Input type="number" step="0.01" min={0} placeholder="Өртөг" value={l.cost || ""} onChange={(e) => up(i, { cost: Number(e.target.value) })} />
             <select className={SELECT} value={l.currency} onChange={(e) => up(i, { currency: e.target.value as "USD" | "MNT" })}>

@@ -97,7 +97,7 @@ export default async function AdminServiceOrderDetailPage({
             {order.domainName ? ` · ${order.domainName}` : ""}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {formatDomainPrice(order.totalAmount)} · {order.billingMonths} сар
+            {formatDomainPrice(order.totalAmount)} · {order.billingMonths > 0 ? `${order.billingMonths} сар` : "байнгын"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
         </div>

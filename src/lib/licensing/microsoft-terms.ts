@@ -17,7 +17,7 @@ type Line = { vendorSlug?: string | null; termMonths: number };
 export const isMicrosoftLine = (l: Line) => (l.vendorSlug ?? "").toLowerCase() === "microsoft";
 export const hasMicrosoft = (items: Line[]) => items.some(isMicrosoftLine);
 export const hasAnnualMicrosoft = (items: Line[]) => items.some((l) => isMicrosoftLine(l) && l.termMonths >= 12);
-export const hasMonthlyMicrosoft = (items: Line[]) => items.some((l) => isMicrosoftLine(l) && l.termMonths < 12);
+export const hasMonthlyMicrosoft = (items: Line[]) => items.some((l) => isMicrosoftLine(l) && l.termMonths > 0 && l.termMonths < 12);
 
 /** Plain-language terms shown on the quotation, the email and the checkout. */
 export function microsoftTerms(items: Line[]): string[] {

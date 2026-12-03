@@ -272,3 +272,60 @@ export async function adminSetEndUserDisclosure(formData: FormData) {
   });
   revalidatePath(`/admin/software-quotes/${id}`);
 }
+
+/**
+ * Copy a request so a second option (e.g. a perpetual licence next to a
+ * yearly one) gets its own quotation number, total and payment. The copy is
+ * marked as already acknowledged, asked and answered, so no automation emails
+ * the buyer or the distributor again.
+ */
+export async function adminDuplicateQuote(formData: FormData) {
+  await requirePermission("leads", "update");
+  const id = str(formData, "id");
+  const q = await db.softwareQuote.findUnique({ where: { id } });
+  if (!q) throw new Error("Хүсэлт олдсонгүй");
+  const now = new Date();
+  const json = (v: unknown) => (v == null ? undefined : (v as Prisma.InputJsonValue));
+  const copy = await db.softwareQuote.create({
+    data: {
+      company: q.company,
+      regNumber: q.regNumber,
+      contactName: q.contactName,
+      email: q.email,
+      phone: q.phone,
+      vendor: q.vendor,
+      products: q.products,
+      seats: q.seats,
+      term: q.term,
+      message: `Хувилбар — ${q.quoteNumber ?? q.id.slice(-6)} хүсэлтийн хуулбар.${q.message ? `\n\n${q.message}` : ""}`,
+      purchaseType: q.purchaseType,
+      existingLicense: q.existingLicense,
+      position: q.position,
+      neededBy: q.neededBy,
+      procurement: q.procurement,
+      orgType: q.orgType,
+      requestedItems: json(q.requestedItems),
+      msTenant: json(q.msTenant),
+      // Not in the locally generated client yet; the column exists in Neon.
+      endUserDisclosure: json((q as unknown as { endUserDisclosure?: unknown }).endUserDisclosure),
+      source: "admin-copy",
+      clarifySentAt: q.clarifySentAt,
+      ackSentAt: now,
+      adminAlertedAt: now,
+      rfqSentAt: q.rfqSentAt ?? now,
+      rfqAlertedAt: now,
+      distributorRepliedAt: now,
+      stage: "RFQ_SENT",
+      status: q.status,
+    } as unknown as Prisma.SoftwareQuoteUncheckedCreateInput,
+  });
+  await logActivity({
+    action: "CREATE",
+    entity: "SoftwareQuote",
+    entityId: copy.id,
+    summary: `${q.company} — хүсэлтийн хувилбар үүсгэсэн (${id})`,
+  });
+  revalidatePath("/admin/software-quotes");
+  const { redirect } = await import("next/navigation");
+  redirect(`/admin/software-quotes/${copy.id}`);
+}
