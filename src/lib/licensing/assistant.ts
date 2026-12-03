@@ -1,6 +1,7 @@
 import { LICENSE_GUIDES } from "@/data/license-guide";
 import { OFFICIAL_ASSISTANT_RULES } from "@/data/official-licence";
 import { MCD_ASSISTANT_RULES } from "@/data/mcd-guide";
+import { licenseKnowledgeRules } from "@/data/license-knowledge";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
@@ -49,6 +50,8 @@ ${priceLines ? `ШУУД ҮНЭ (эцсийн үнэ):\n${priceLines}\nБүх ү
 ${OFFICIAL_ASSISTANT_RULES}
 
 ${MCD_ASSISTANT_RULES}
+
+${licenseKnowledgeRules()}
 
 БҮТЭЭГДЭХҮҮНИЙ ЖАГСААЛТ (каталог):
 ${guideLines}

@@ -97,6 +97,9 @@ export default async function SoftwarePage({
             <Button asChild variant="outline">
               <Link href="/software/catalog">Бүтэн каталог үзэх</Link>
             </Button>
+            <Button asChild variant="ghost">
+              <Link href="/software/guide">Лицензийн ялгааг ойлгох</Link>
+            </Button>
           </div>
 
           <TrustStrip className="mt-8" />
