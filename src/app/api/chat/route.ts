@@ -98,7 +98,7 @@ async function streamAnthropic(messages: Msg[], system: string): Promise<AsyncGe
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 600, system, messages, stream: true }),
+      body: JSON.stringify({ model, max_tokens: 1500, system, messages, stream: true }),
     });
     if (res.ok && res.body) {
       return sseDeltas(res, (j) => {
