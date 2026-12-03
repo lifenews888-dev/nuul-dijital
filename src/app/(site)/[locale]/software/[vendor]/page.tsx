@@ -18,6 +18,8 @@ import { OfficialLicenceSection } from "@/components/software/official-licence";
 import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/lib/site";
 import { montPagesForVendor } from "@/data/mont-catalog";
+import { faqForVendor, faqJsonLd, hasVendorFaq } from "@/data/product-faq";
+import { FaqAccordion } from "@/components/sections/faq-accordion";
 
 export async function generateStaticParams() {
   const { vendors } = await getSoftwareCatalogue();
@@ -57,6 +59,7 @@ export default async function SoftwareVendorPage({
   // Product lines from the distributor's portfolio: what each line does and
   // which sectors it suits. Internal quoting notes stay in the admin guide.
   const lines = montPagesForVendor(v.slug);
+  const faq = faqForVendor(v.slug);
 
   return (
     <>
@@ -266,6 +269,27 @@ export default async function SoftwareVendorPage({
             </p>
           </aside>
         </div>
+      </section>
+
+      <section className="container-wide pb-16">
+        <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="text-2xl font-bold tracking-tight">Түгээмэл асуулт</h2>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {hasVendorFaq(v.slug)
+                ? `${v.name}-ийн лиценз, хувилбарын талаар хамгийн их асуудаг асуултууд. Хариултыг үйлдвэрлэгчийн албан ёсны баримт бичигт тулгуурлан бэлтгэсэн.`
+                : "Лиценз захиалах, төлөх, сунгах талаар хамгийн их асуудаг асуултууд."}
+            </p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Хариулт олдсонгүй юу?{" "}
+              <Link href="/contact" className="font-medium text-foreground underline-offset-4 hover:underline">
+                Бидэнтэй холбогдоорой
+              </Link>
+            </p>
+          </div>
+          <FaqAccordion faqs={faq.map((f) => ({ question: f.q, answer: f.a, category: f.product ?? "" }))} />
+        </div>
+        <JsonLd data={faqJsonLd(faq)} />
       </section>
 
       <OfficialLicenceSection />

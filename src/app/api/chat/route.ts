@@ -38,8 +38,8 @@ const SYSTEM = `Чи бол "Nuul Digital" (Нүүл Дижитал ХХК) — 
 - Зөвхөн Nuul Digital-тэй холбоотой асуултад төвлөр.`;
 
 /** Base prompt plus the live licence catalogue, so quoted prices are current. */
-async function buildSystem(): Promise<string> {
-  const knowledge = await licenseKnowledge().catch(() => "");
+async function buildSystem(conversation = ""): Promise<string> {
+  const knowledge = await licenseKnowledge(conversation).catch(() => "");
   return knowledge ? `${SYSTEM}\n${knowledge}` : SYSTEM;
 }
 
@@ -215,7 +215,10 @@ export async function POST(req: Request) {
   while (messages.length && messages[0].role !== "user") messages.shift();
   const last = messages.length ? messages[messages.length - 1].content : "";
 
-  const system = await buildSystem();
+  // Recent user turns pick which vendors' FAQs ride along in the prompt.
+  const system = await buildSystem(
+    messages.filter((m) => m.role === "user").slice(-4).map((m) => m.content).join("\n")
+  );
   const source =
     (await streamAnthropic(messages, system).catch(() => null)) ??
     (await streamOpenAI(messages, system).catch(() => null)) ??

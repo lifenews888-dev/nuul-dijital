@@ -2,6 +2,7 @@ import { LICENSE_GUIDES } from "@/data/license-guide";
 import { OFFICIAL_ASSISTANT_RULES } from "@/data/official-licence";
 import { MCD_ASSISTANT_RULES } from "@/data/mcd-guide";
 import { licenseKnowledgeRules } from "@/data/license-knowledge";
+import { faqKnowledgeFor } from "@/data/product-faq";
 import { db } from "@/lib/db";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
@@ -14,7 +15,7 @@ import { siteConfig } from "@/lib/site";
  * so a price changed in the admin is the price the assistant quotes.
  * Kept compact: a model reads every token of it on every message.
  */
-export async function licenseKnowledge(): Promise<string> {
+export async function licenseKnowledge(conversation = ""): Promise<string> {
   const [offers, { vendors }] = await Promise.all([
     getLicenseOffers().catch(() => []),
     getSoftwareCatalogue().catch(() => ({ vendors: [] as { slug: string; name: string }[] })),
@@ -25,6 +26,10 @@ export async function licenseKnowledge(): Promise<string> {
   const guideLines = LICENSE_GUIDES.slice(0, 40)
     .map((g) => `${g.name}: ${g.families.map((f) => `${f.name} [${f.editions.map((e) => e.name).join(", ")}]${f.question ? ` — асуух: ${f.question}` : ""}`).join("; ")}`)
     .join("\n");
+  const faqBlock = faqKnowledgeFor(
+    conversation,
+    Object.fromEntries(vendors.map((v) => [v.slug, v.name]))
+  );
   const vendorLine = vendors.map((v) => `${v.name} (/software/${v.slug})`).join(", ");
   const priced = offers.filter((o) => o.unitMnt != null).slice(0, 60);
   const priceLines = priced
@@ -52,7 +57,7 @@ ${OFFICIAL_ASSISTANT_RULES}
 ${MCD_ASSISTANT_RULES}
 
 ${licenseKnowledgeRules()}
-
+${faqBlock ? `\n${faqBlock}\n` : ""}
 БҮТЭЭГДЭХҮҮНИЙ ЖАГСААЛТ (каталог):
 ${guideLines}
 - Байгууллагын нэр, утас эсвэл имэйлээ үлдээвэл манай мэргэжилтэн холбогдоно гэж хэл.`;
