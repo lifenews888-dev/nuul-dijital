@@ -7,7 +7,6 @@ import { BuildSequence } from "@/components/home/build-sequence";
 import { LicenceRail, type RailVendor } from "@/components/home/licence-rail";
 import { OwnPlatforms } from "@/components/home/own-platforms";
 import { WhoWeAre } from "@/components/home/who-we-are";
-import { BrandFilm } from "@/components/home/brand-film";
 import { getCompanyProfile } from "@/lib/company-profile";
 import { getOwnPlatforms } from "@/lib/brand-settings";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
@@ -78,9 +77,6 @@ export default async function HomePage({
           (our own platforms, then client work) -> price -> objections -> ask. */}
       <VideoHero />
       <StatsBand stats={stats} />
-      <section className="container-wide pt-16 lg:pt-24">
-        <BrandFilm />
-      </section>
       <SectionReveal motion="rise">
         <WhoWeAre
           legalName={company.legalName || "Нүүл Дижитал ХХК"}

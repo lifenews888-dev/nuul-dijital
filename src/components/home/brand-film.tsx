@@ -11,7 +11,7 @@ import { RotateCcw } from "lucide-react";
  */
 const HOLD_AT = 8.3;
 
-export function BrandFilm({ className }: { className?: string }) {
+export function BrandFilm({ className, band = false }: { className?: string; band?: boolean }) {
   const ref = React.useRef<HTMLVideoElement>(null);
   const [ended, setEnded] = React.useState(false);
   const reduce = useReducedMotion();
@@ -44,18 +44,20 @@ export function BrandFilm({ className }: { className?: string }) {
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
       className={
-        "dark-island group relative overflow-hidden rounded-[2rem] border border-fg/10 bg-[#050914] shadow-2xl shadow-accent/10 " +
+        (band
+          ? "dark-island group relative overflow-hidden bg-[#050914] "
+          : "dark-island group relative overflow-hidden rounded-[2rem] border border-fg/10 bg-[#050914] shadow-2xl shadow-accent/10 ") +
         (className ?? "")
       }
     >
-      <div className="relative aspect-video w-full">
+      <div className={band ? "relative h-[clamp(16rem,40vw,56rem)] w-full" : "relative aspect-video w-full"}>
         {reduce ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src="/media/brand-intro.webp" alt="Nuul Digital" className="absolute inset-0 size-full object-cover" />
         ) : (
           <video
             ref={ref}
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover object-[50%_45%]"
             poster="/media/brand-intro.webp"
             muted
             playsInline
@@ -74,13 +76,20 @@ export function BrandFilm({ className }: { className?: string }) {
             <source src="/media/brand-intro.mp4" type="video/mp4" />
           </video>
         )}
+        {band && (
+          <>
+            {/* Melt the film into the footer colour, top and bottom. */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#050914] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-card to-transparent" />
+          </>
+        )}
       </div>
       {!reduce && (
         <button
           type="button"
           onClick={replay}
           className={
-            "absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 text-xs text-white/85 backdrop-blur-md transition-opacity duration-500 hover:bg-black/60 " +
+            (band ? "absolute bottom-8 right-6 lg:right-10 " : "absolute bottom-4 right-4 ") + "inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 text-xs text-white/85 backdrop-blur-md transition-opacity duration-500 hover:bg-black/60 " +
             (ended ? "opacity-100" : "pointer-events-none opacity-0")
           }
         >
