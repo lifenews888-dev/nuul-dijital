@@ -92,6 +92,7 @@ export const footerNav = [
       { label: "AI чатбот", href: "/services/ai-chatbots" },
       { label: "Бизнесийн автоматжуулалт", href: "/services/automation" },
       { label: "Бүх үйлчилгээ", href: "/services" },
+      { label: "Технологийн платформууд", href: "/platforms" },
     ],
   },
   {

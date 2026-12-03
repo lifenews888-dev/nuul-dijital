@@ -58,30 +58,32 @@ export type Platform = {
   name: string;
   /** partner = signed agreement; connected = we drive it through MCP/API; used = daily tool. */
   status: "partner" | "connected" | "used";
+  /** What we do with it, in one line. */
+  use: string;
 };
 
 export const PLATFORMS: Record<PlatformId, Platform> = {
-  nextjs: { id: "nextjs", name: "Next.js", status: "used" },
-  figma: { id: "figma", name: "Figma", status: "connected" },
-  motionsites: { id: "motionsites", name: "MotionSites", status: "connected" },
-  vercel: { id: "vercel", name: "Vercel", status: "used" },
-  railway: { id: "railway", name: "Railway", status: "connected" },
-  supabase: { id: "supabase", name: "Supabase", status: "connected" },
-  neon: { id: "neon", name: "Neon", status: "used" },
-  qpay: { id: "qpay", name: "QPay", status: "used" },
-  ebarimt: { id: "ebarimt", name: "И-баримт", status: "used" },
-  "react-native": { id: "react-native", name: "React Native", status: "used" },
-  claude: { id: "claude", name: "Claude", status: "used" },
-  yria: { id: "yria", name: "Яриа", status: "used" },
-  google: { id: "google", name: "Google Workspace", status: "connected" },
-  notion: { id: "notion", name: "Notion", status: "connected" },
-  slack: { id: "slack", name: "Slack", status: "connected" },
-  magnific: { id: "magnific", name: "Magnific", status: "connected" },
-  higgsfield: { id: "higgsfield", name: "Higgsfield", status: "connected" },
-  adobe: { id: "adobe", name: "Adobe", status: "connected" },
-  canva: { id: "canva", name: "Canva", status: "connected" },
-  meta: { id: "meta", name: "Meta (Facebook/Instagram)", status: "used" },
-  microsoft: { id: "microsoft", name: "Microsoft", status: "partner" },
+  nextjs: { id: "nextjs", name: "Next.js", status: "used", use: "Хурдан, хайлтад сайн вэб сайт, вэб систем бүтээх үндсэн технологи." },
+  figma: { id: "figma", name: "Figma", status: "connected", use: "Дизайн, прототип; кодоос дизайн, дизайнаас код руу шууд холбогдоно." },
+  motionsites: { id: "motionsites", name: "MotionSites", status: "connected", use: "Орчин үеийн вэб загвар, хөдөлгөөнт дэвсгэрийн сан — нүүр хуудсыг хоногт." },
+  vercel: { id: "vercel", name: "Vercel", status: "used", use: "Вэб сайтыг дэлхийн сүлжээгээр хурдан, найдвартай байршуулах." },
+  railway: { id: "railway", name: "Railway", status: "connected", use: "Сервер, мэдээллийн сан, ажлын урсгалыг cloud-д ажиллуулах." },
+  supabase: { id: "supabase", name: "Supabase", status: "connected", use: "Мэдээллийн сан, нэвтрэлт, файл хадгалалт — апп, системийн ар тал." },
+  neon: { id: "neon", name: "Neon", status: "used", use: "Postgres мэдээллийн сан — манай системүүдийн өгөгдөл." },
+  qpay: { id: "qpay", name: "QPay", status: "used", use: "Монгол банкны карт, аппаар онлайн төлбөр." },
+  ebarimt: { id: "ebarimt", name: "И-баримт", status: "used", use: "Төлбөр бүрт И-баримт автоматаар." },
+  "react-native": { id: "react-native", name: "React Native", status: "used", use: "iOS, Android апп нэг кодоор." },
+  claude: { id: "claude", name: "Claude", status: "used", use: "AI туслах, агент, баримт боловсруулалт, автоматжуулалтын тархи." },
+  yria: { id: "yria", name: "Яриа", status: "used", use: "Манай өөрийн монгол AI чатбот платформ." },
+  google: { id: "google", name: "Google Workspace", status: "connected", use: "Имэйл, хүснэгт, баримт, хуанлийг автоматжуулалтад холбох." },
+  notion: { id: "notion", name: "Notion", status: "connected", use: "Мэдлэгийн сан, төсөл, ажлын бүртгэл." },
+  slack: { id: "slack", name: "Slack", status: "connected", use: "Багийн мэдэгдэл, AI агентын ажлын суваг." },
+  magnific: { id: "magnific", name: "Magnific", status: "connected", use: "AI зураг, видео, томруулалт — брэнд, бүтээгдэхүүний визуал." },
+  higgsfield: { id: "higgsfield", name: "Higgsfield", status: "connected", use: "AI видео, сурталчилгаа, богино контент." },
+  adobe: { id: "adobe", name: "Adobe", status: "connected", use: "Мэргэжлийн дизайн, PDF, зураг боловсруулалт." },
+  canva: { id: "canva", name: "Canva", status: "connected", use: "Хурдан загвар, сошиал контент; харилцагч өөрөө засах боломжтой." },
+  meta: { id: "meta", name: "Meta (Facebook/Instagram)", status: "used", use: "Facebook, Instagram — сурталчилгаа, Messenger чатбот." },
+  microsoft: { id: "microsoft", name: "Microsoft", status: "partner", use: "Албан ёсны лиценз, Microsoft 365 — дистрибьютор МОНТ-оор (CSP)." },
 };
 
 export type ServiceMeta = {

@@ -11,6 +11,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { SectionReveal } from "@/components/motion/section-reveal";
 import { serviceImage } from "@/lib/service-media";
 import { groupByLine, PLATFORMS, serviceMeta } from "@/data/service-lines";
+import { PackagesGrid } from "@/components/services/packages-grid";
 import { getProcessSteps, getServices } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,25 @@ export default async function ServicesPage({
       />
 
       <section className="container-wide pb-24">
+        {/* Fixed-price packages first: the fastest way to start */}
+        <Reveal>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="font-mono text-xs tracking-widest text-accent">ТОГТМОЛ ҮНЭ</div>
+              <h2 className="mt-2 text-3xl font-light tracking-[-0.035em] md:text-5xl">Шууд захиалах багцууд</h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Тодорхой үр дүн, тогтмол үнэ, хугацаа. Жишээ болгож манай өөрийн бүтээлийг харуулав.{" "}
+              <Link href="/platforms" className="underline underline-offset-4 hover:text-accent">
+                Ашигладаг платформууд →
+              </Link>
+            </p>
+          </div>
+        </Reveal>
+        <div className="mb-24">
+          <PackagesGrid />
+        </div>
+
         {/* Line index — jump to a direction */}
         <nav className="mb-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {groups.map(({ line, items }, gi) => (

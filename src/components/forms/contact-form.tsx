@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SERVICE_PACKAGES } from "@/data/service-packages";
 import { useTranslations } from "next-intl";
 import { Send, Check, Loader2, AlertCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,16 @@ import { track } from "@/lib/analytics";
 export function ContactForm() {
   const t = useTranslations("forms");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  // Coming from a package's «Захиалах» (/contact?package=slug): start the message for them.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("package");
+    const pkg = SERVICE_PACKAGES.find((p) => p.slug === slug);
+    if (pkg && messageRef.current && !messageRef.current.value) {
+      messageRef.current.value = `«${pkg.title}» багц (${pkg.priceMnt.toLocaleString("mn-MN")}₮) захиалах хүсэлтэй байна.\n\nМанай байгууллага / бүтээгдэхүүн: `;
+    }
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -77,6 +88,7 @@ export function ContactForm() {
         <Textarea
           id="message"
           name="message"
+          ref={messageRef}
           required
           placeholder={t("contact.messagePlaceholder")}
         />
