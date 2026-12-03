@@ -249,6 +249,169 @@ export const VENDOR_FAQ: Record<string, ProductFaq[]> = {
       sources: ["https://support.kaspersky.com/help/Next/2.0/en-US/143266.htm"],
     },
   ],
+
+  veeam: [
+    {
+      product: "Veeam Data Platform",
+      q: "Veeam-ийн лиценз юугаар тоологддог вэ?",
+      a: "Veeam Data Platform нь Veeam Universal License (VUL) буюу хамгаалж буй ажлын ачааллаар (workload) тоологддог: нэг виртуал машин, физик сервер эсвэл үүлэн инстанс ихэвчлэн нэг лиценз эзэлнэ. Ажлын компьютер, Microsoft 365 зэрэг бусад төрлийг тодорхой харьцаагаар тооцно. Лиценз 10-аар багцлагдан зарагддаг.",
+      sources: ["https://www.veeam.com/products/buy/universal-license.html", "https://www.veeam.com/licensing-policy.html"],
+    },
+    {
+      product: "Veeam Data Platform",
+      q: "Foundation, Advanced, Premium-ын аль нь хэрэгтэй вэ?",
+      a: "Foundation нь нөөцлөх, сэргээх үндсэн боломж. Advanced дээр хяналт, тайлан (Veeam ONE), ransomware-ээс сэргэх нэмэлт хамгаалалт нэмэгдэнэ. Premium нь гамшгаас сэргээх төлөвлөгөөг автоматжуулах (orchestration) боломжтой — бизнесээ зогсоох эрсдэлгүй байх ёстой том байгууллагад тохирно.",
+      sources: ["https://www.veeam.com/products/veeam-data-platform/enterprise-packaging-pricing-options.html"],
+    },
+    {
+      q: "Лиценз VMware-ээс өөр виртуалчлал руу шилжиж болох уу?",
+      a: "Болно. VUL нь зөөврийн лиценз тул VMware-ээс Hyper-V, Proxmox, Nutanix AHV эсвэл үүлэн орчин руу шилжихэд ажлын ачааллаа дагуулан шилжүүлж ашиглана. Хуучин CPU socket-оор тоологддог лицензтэй бол VUL руу хөрвүүлэх хувилбарыг сунгалтын үед харьцуулж өгнө.",
+      sources: ["https://www.veeam.com/try-vul.html"],
+    },
+    {
+      product: "Veeam Backup for Microsoft 365",
+      q: "Microsoft 365-ийн имэйл, OneDrive-ыг нөөцлөх шаардлагатай юу?",
+      a: "Microsoft үйлчилгээгээ ажиллуулах үүрэгтэй ч устгасан, хорлон өөрчилсөн өгөгдлийг урт хугацаанд сэргээх нь хэрэглэгчийн хариуцлага. Veeam Backup for Microsoft 365 нь Exchange, OneDrive, SharePoint, Teams-ийг хэрэглэгчийн тоогоор лицензлэн нөөцөлдөг.",
+    },
+    {
+      q: "Захиалга дуусвал нөөцлөсөн өгөгдөл маань яах вэ?",
+      a: "Нөөцлөсөн файл танай хадгалах төхөөрөмж дээр хэвээр үлдэнэ. Харин шинэ нөөцлөлт хийх, дэмжлэг авах боломж зогсдог тул сунгалтын огноог бид урьдчилан сануулна. Захиалгын хугацаанд 24/7 техникийн дэмжлэг багтдаг.",
+      sources: ["https://www.veeam.com/faq.html"],
+    },
+  ],
+
+  acronis: [
+    {
+      product: "Acronis Cyber Protect",
+      q: "Acronis Cyber Protect-ийн Standard, Advanced, Backup Advanced-ын ялгаа юу вэ?",
+      a: "Бүгд нөөцлөлт болон вирус, ransomware-ээс хамгаалалтыг нэг агентад нэгтгэдэг. Standard нь жижиг, дунд байгууллага, салбар офист зориулсан. Backup Advanced нь нөөцлөлтийн ахисан боломжид төвлөрдөг (төвлөрсөн нөөцлөлтийн төлөвлөгөө, соронзон хальс, SAN snapshot). Advanced нь хоёулангийнх нь ахисан боломж дээр EDR, нэг товшилтоор сэргээх зэргийг нэмнэ.",
+      sources: ["https://www.acronis.com/en/products/cyber-protect/licensing/", "https://www.acronis.com/en-us/products/cyber-protect/purchasing/"],
+    },
+    {
+      product: "Acronis Cyber Protect",
+      q: "Лиценз юугаар тоологддог вэ?",
+      a: "Хамгаалж буй төхөөрөмж бүрт нэг лиценз хэрэгтэй бөгөөд төхөөрөмжийн төрлөөр ялгагдана: ажлын компьютер, сервер, виртуал хост. Жишээ нь 10 компьютер, 2 сервертэй бол 10 workstation, 2 server лиценз авна.",
+      sources: ["https://acronis.com/en-us/company/licensing/"],
+    },
+    {
+      q: "Үүлэн хадгалах сан багтсан уу?",
+      a: "Захиалгат лиценз бүр Acronis-ийн үүлэн сангаас тодорхой хэмжээг (төхөөрөмжийн төрлөөс хамаарч 50–250 ГБ) үнэгүй агуулдаг. Илүү их зай хэрэгтэй бол нэмж авна, эсвэл өөрийн NAS, сервер рүү нөөцөлнө.",
+      sources: ["https://www.acronis.com/en-eu/products/cyber-protect/"],
+    },
+    {
+      q: "Интернэтгүй, дотоод сүлжээнд ажиллуулж болох уу?",
+      a: "Болно. Удирдлагын серверийг өөрийн дотоод сүлжээнд суулгах (on-premises) хувилбар байдаг тул гадагш холболт хязгаарлагдмал байгууллагад тохирно. Үүлэн консолоор удирдах хувилбар нь сервер суулгах шаардлагагүй.",
+    },
+    {
+      q: "1, 3, 5 жилийн захиалгын аль нь ашигтай вэ?",
+      a: "Олон жилийн захиалга жилд ногдох үнээрээ хямд бөгөөд үнийн өсөлтөөс хамгаалдаг. Төхөөрөмжийн тоо тогтвортой бол 3 жил, ойрын хугацаанд өөрчлөгдөх бол 1 жил тохиромжтой.",
+      sources: ["https://www.acronis.com/en/products/cyber-protect/purchasing/backup.md"],
+    },
+  ],
+
+  crowdstrike: [
+    {
+      product: "CrowdStrike Falcon",
+      q: "Falcon Go, Pro, Enterprise-ийн ялгаа юу вэ?",
+      a: "Go нь шинэ үеийн антивирус, төхөөрөмж (USB) хяналттай суурь багц. Pro дээр firewall-ыг төвлөрсөн удирдах, аюулын мэдээлэл нэмэгдэнэ. Enterprise нь EDR буюу халдлагыг илрүүлж, шалгаж, хариу арга хэмжээ авах боломж, аюул идэвхтэй хайх үйлчилгээг нэмдэг. 24/7 мэргэжилтнээр хянуулах бол Falcon Complete MDR байна.",
+      sources: ["https://crowdstrike.com/products"],
+    },
+    {
+      product: "CrowdStrike Falcon",
+      q: "Лиценз юугаар тоологддог вэ?",
+      a: "Хамгаалж буй төхөөрөмж (компьютер, сервер) тус бүрээр тоологдоно. Сар бүр эсвэл жилээр төлөх сонголттой бөгөөд жилийн төлбөр хямд тусна.",
+      sources: ["https://www.crowdstrike.com/en-us/pricing/"],
+    },
+    {
+      q: "Компьютер удаашруулах уу, сервер суулгах шаардлагатай юу?",
+      a: "Falcon нь нэг хөнгөн агент, бүхэлдээ үүлэн дээрх консолтой тул дотоодод удирдлагын сервер суулгах шаардлагагүй. Агентыг хэдхэн минутад тараан суулгаж, бүх төхөөрөмжийг нэг консолоос хянана.",
+      sources: ["https://crowdstrike.com/products/bundles/falcon-enterprise/"],
+    },
+    {
+      q: "Туршиж үзэж болох уу?",
+      a: "CrowdStrike 15 хоногийн туршилтын хувилбартай. Туршилтын үеэр одоогийн антивирустайгаа харьцуулж, илрүүлэлтийн үр дүнг хамт үнэлж болно.",
+      sources: ["https://crowdstrike.com/pricing"],
+    },
+  ],
+
+  trendai: [
+    {
+      q: "TrendAI гэж юу вэ, Trend Micro-той ямар холбоотой вэ?",
+      a: "TrendAI нь Trend Micro компанийн байгууллагын аюулгүй байдлын шийдлийн шинэ брэнд. Үндсэн платформ нь TrendAI Vision One — endpoint, имэйл, сүлжээ, үүлэн орчин, хэрэглэгчийн эрхийн хамгаалалтыг нэг дор нэгтгэдэг.",
+      sources: ["https://newsroom.trendmicro.com/2026-02-25-TrendAI-Flex-Delivers-Flexibility,-Scalability-and-Control-to-Streamline-Licensing"],
+    },
+    {
+      product: "TrendAI Flex",
+      q: "Кредитэд суурилсан лиценз (TrendAI Flex) хэрхэн ажилладаг вэ?",
+      a: "Гэрээний хугацаанд хэрэглэх кредитээ урьдчилан худалдаж аваад, Vision One-ийн хүссэн шийдэлдээ (endpoint, имэйл, үүл гэх мэт) хуваарилна. Хэрэгцээ өөрчлөгдвөл ашиглагдаагүй кредитээ өөр шийдэл рүү шилжүүлж болно. Кредит гэрээний хугацаа дуусахад хүчингүй болдог тул бодит хэрэгцээгээрээ тооцох нь чухал.",
+      sources: ["https://docs.trendmicro.com/en-us/documentation/article/trend-vision-one-what-is-trendai-flex-faq"],
+    },
+    {
+      product: "Vision One Endpoint Security",
+      q: "Endpoint Security-ийн Core, Essentials, Pro-ийн ялгаа юу вэ?",
+      a: "Core нь суурь хамгаалалт, Essentials дээр нэмэлт хяналт, Pro нь серверийн ахисан хамгаалалт (эмзэг байдлыг нөхөх virtual patching гэх мэт) зэргийг агуулна. Багц бүр төхөөрөмж тутамд өөр хэмжээний кредит зарцуулдаг тул хэдэн компьютер, сервертэйгээ хэлбэл кредитийн тооцоог гаргаж өгнө.",
+      sources: ["https://docs.trendmicro.com/en-us/documentation/article/trend-vision-one-credit-allocation-swp"],
+    },
+    {
+      q: "Хуучин Apex One, Deep Security лицензтэй бол яах вэ?",
+      a: "Хуучин лицензийг Vision One руу шилжүүлэхэд эрхийг нь кредит болгон хөрвүүлдэг тул хөрөнгө оруулалт алдагдахгүй. Шилжилтийн хувилбарыг сунгалтын үнийн санал дээр харьцуулж өгнө.",
+      sources: ["https://docs.trendmicro.com/en-us/documentation/article/trend-vision-one-license-units-redeem"],
+    },
+  ],
+
+  jetbrains: [
+    {
+      q: "Байгууллагын болон хувийн (personal) лицензийн ялгаа юу вэ?",
+      a: "Байгууллагын лицензийг компани худалдаж аваад ажилтандаа оноож, ажилтан солигдоход шилжүүлнэ. Хувийн лиценз нь хувь хүн өөрийн мөнгөөр авдаг бөгөөд компани төлж, эсвэл ажилтан хооронд дамжуулж болохгүй. Компанийн нэхэмжлэхээр авах бол байгууллагын лиценз хэрэгтэй.",
+      sources: ["https://sales.jetbrains.com/hc/en-gb/sections/201620005-License-types"],
+    },
+    {
+      q: "Захиалгаа сунгахгүй бол програм ажиллахаа болих уу?",
+      a: "Үгүй байж болно. 12 сар дараалан төлсөн захиалга «perpetual fallback license» олгодог — захиалга дууссан ч тухайн хугацааны эхэнд байсан хувилбарыг байнга ашиглах эрх. Зөвхөн шинэ хувилбар, шинэчлэлт авах эрх зогсоно.",
+      sources: ["https://sales.jetbrains.com/hc/articles/207240845"],
+    },
+    {
+      product: "All Products Pack",
+      q: "All Products Pack хэзээ ашигтай вэ?",
+      a: "IntelliJ IDEA Ultimate, PyCharm, WebStorm, Rider, GoLand, DataGrip зэрэг бүх IDE-г нэг лицензэд багтаадаг. Хөгжүүлэгч хоёроос дээш хэл, IDE ашигладаг бол тус тусад нь авахаас хямд тусна.",
+      sources: ["https://www.componentsource.com/product/jetbrains-all-products-pack/factsheet"],
+    },
+    {
+      q: "Нэг лицензийг хэдэн хөгжүүлэгч ашиглах вэ?",
+      a: "Лиценз хүнд оногддог — хөгжүүлэгч бүр өөрийн лицензтэй байна. Тухайн хүн өөрийн хэд хэдэн компьютерт ашиглаж болно. Олон багт лицензийг хэрэгцээгээр нь хөдөлгөх бол JetBrains-ийн лиценз удирдах хэрэгслээр төвлөрсөн удирдана.",
+      sources: ["https://www.jetbrains.com/help/webstorm/2024.1/product-licensing-and-special-offers-faq.html"],
+    },
+    {
+      q: "Үнэгүй хувилбар бий юу?",
+      a: "Оюутан, багш нарт All Products Pack-ийг үнэгүй олгох хөтөлбөр байдаг, мөн зарим IDE арилжааны бус хэрэглээнд үнэгүй. Байгууллагын арилжааны ажилд төлбөртэй лиценз шаардлагатай.",
+      sources: ["https://www.jetbrains.com/help/webstorm/2024.1/product-licensing-and-special-offers-faq.html"],
+    },
+  ],
+
+  atlassian: [
+    {
+      product: "Jira",
+      q: "Jira-г үнэгүй ашиглаж болох уу?",
+      a: "Jira Cloud-ын Free төлөвлөгөө 10 хүртэл хэрэглэгч, 2 ГБ хадгалах сантай, олон нийтийн форумын дэмжлэгтэй. Багийн тоо 10-аас хэтэрвэл Standard эсвэл Premium руу шилжинэ.",
+      sources: ["https://www.atlassian.com/licensing/jira-software"],
+    },
+    {
+      product: "Jira / Confluence Cloud",
+      q: "Standard, Premium, Enterprise-ийн ялгаа юу вэ?",
+      a: "Standard нь 250 ГБ сан, ажлын цагийн дэмжлэгтэй. Premium нь хязгааргүй сан, 24/7 дэмжлэг, 99.9% ажиллагааны баталгаа (SLA), олон багийн төлөвлөлтийн нэмэлт боломжтой. Enterprise нь олон сайт, илүү өндөр SLA, аюулгүй байдал, удирдлагын нарийн тохиргоо шаардсан том байгууллагад зориулагдсан.",
+      sources: ["https://www.atlassian.com/software/jira/pricing"],
+    },
+    {
+      q: "Өөрийн сервер дээр (Server, Data Center) суулгаж болох уу?",
+      a: "Server хувилбарын дэмжлэг 2024 оны 2-р сард дууссан. Data Center хувилбарыг ч Atlassian аажмаар зогсоохоо зарласан тул шинээр эхлэх байгууллагад Cloud-ыг зөвлөдөг. Одоо Server, Data Center ашиглаж байгаа бол Cloud руу шилжих төлөвлөгөөг хамт гаргана.",
+      sources: ["https://community.atlassian.com/forums/discussion/3179864/evolving-atlassian-hosting-models-from-jira-server-to-isolated-cloud"],
+    },
+    {
+      q: "Сарын болон жилийн төлбөрийн ялгаа юу вэ?",
+      a: "Сарын төлбөр бодит хэрэглэгчийн тоогоор тооцогдоно. Жилийн захиалга хэрэглэгчийн тоогоор шатлал (tier) сонгож урьдчилан төлдөг бөгөөд нэгж үнэ нь хямд тусах боломжтой. Багийн тоо тогтвортой бол жилийн, хурдан өсөж буй бол сарын төлбөр тохиромжтой.",
+      sources: ["https://www.atlassian.com/software/jira/pricing"],
+    },
+  ],
 };
 
 /** Vendor questions first, then how buying from us works. */
@@ -289,6 +452,11 @@ export function faqKnowledgeFor(text: string, vendorNames: Record<string, string
       adobe: /(photoshop|illustrator|indesign|premiere|acrobat|creative cloud|firefly)/,
       autodesk: /(autocad|revit|civil 3d|3ds max|maya|inventor|fusion)/,
       kaspersky: /(антивирус|antivirus|касперск)/,
+      veeam: /(нөөцл|backup)/,
+      jetbrains: /(intellij|pycharm|webstorm|rider|phpstorm|goland)/,
+      atlassian: /(jira|confluence)/,
+      crowdstrike: /falcon/,
+      trendai: /(trend micro|vision one|apex one)/,
     };
     return aliases[slug]?.test(t) ?? false;
   });
