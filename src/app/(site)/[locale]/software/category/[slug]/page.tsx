@@ -86,7 +86,7 @@ export default async function SoftwareCategoryPage({
             <Reveal key={v.slug} delay={(i % 2) * 0.06}>
               <Link
                 href={`/software/${v.slug}`}
-                className="card-glow group flex h-full flex-col rounded-3xl border border-white/10 bg-card p-7 transition-all duration-500 hover:-translate-y-1 hover:border-white/20"
+                className="card-glow group flex h-full flex-col rounded-3xl border border-fg/10 bg-card p-7 transition-all duration-500 hover:-translate-y-1 hover:border-fg/20"
               >
                 <div
                   className={cn(
@@ -128,7 +128,7 @@ export default async function SoftwareCategoryPage({
                 <Link
                   key={r.slug}
                   href={`/software/category/${r.slug}`}
-                  className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-white/25 hover:text-foreground"
+                  className="rounded-full border border-fg/10 bg-fg/[0.03] px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-fg/25 hover:text-foreground"
                 >
                   {r.title}
                 </Link>

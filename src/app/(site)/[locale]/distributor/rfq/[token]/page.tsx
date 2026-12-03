@@ -70,13 +70,13 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
           {!endUser.masked && q.orgType ? ` · ${orgTypeLabel(q.orgType)}` : ""} · {formatDate(q.createdAt)}
         </p>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-card p-6 text-sm">
+        <div className="mt-6 rounded-2xl border border-fg/10 bg-card p-6 text-sm">
           {items.length ? (
             <table className="w-full">
               <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
                 <tr><th className="py-2 pr-3">Бүтээгдэхүүн</th><th className="py-2 pr-3">Хэлбэр</th><th className="py-2 pr-3 text-right">Тоо</th><th className="py-2">Төрөл</th></tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-fg/5">
                 {items.map((r, n) => (
                   <tr key={n}>
                     <td className="py-2 pr-3 font-medium">{lineName(r)}{r.note ? <div className="text-xs text-muted-foreground">{scrub(r.note)}</div> : null}</td>
@@ -98,7 +98,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
             </div>
           )}
           {(q.existingLicense || q.message) && (
-            <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+            <div className="mt-4 space-y-2 border-t border-fg/10 pt-4">
               {q.existingLicense && <div><span className="text-muted-foreground">Одоогийн лиценз:</span> {scrub(q.existingLicense)}</div>}
               {q.message && <div className="whitespace-pre-line"><span className="text-muted-foreground">Хэрэглэгчийн тайлбар:</span> {scrub(q.message)}</div>}
             </div>
@@ -113,7 +113,7 @@ export default async function DistributorRfqPage({ params }: { params: Promise<{
 
         <div className="mt-8">
           {closed ? (
-            <div className="rounded-2xl border border-white/10 bg-card p-6 text-sm text-muted-foreground">Энэ хүсэлтийн үнийн санал аль хэдийн илгээгдсэн. Баярлалаа.</div>
+            <div className="rounded-2xl border border-fg/10 bg-card p-6 text-sm text-muted-foreground">Энэ хүсэлтийн үнийн санал аль хэдийн илгээгдсэн. Баярлалаа.</div>
           ) : (
             <DistributorReply token={token} initial={initial} questions={ourQuestions} />
           )}

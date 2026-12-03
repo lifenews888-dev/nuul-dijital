@@ -93,7 +93,7 @@ export function ServiceLandingBody({
                       "relative flex h-full flex-col rounded-3xl border bg-card p-6 sm:p-8",
                       plan.featured
                         ? "border-accent/40 shadow-lg shadow-accent/10"
-                        : "border-white/10"
+                        : "border-fg/10"
                     )}
                   >
                     {plan.featured && (
@@ -140,7 +140,7 @@ export function ServiceLandingBody({
 
       {features && features.length > 0 && (
         <Reveal>
-          <div className="mx-auto mb-16 max-w-3xl rounded-3xl border border-white/10 bg-card p-8">
+          <div className="mx-auto mb-16 max-w-3xl rounded-3xl border border-fg/10 bg-card p-8">
             {featuresTitle && (
               <h2 className="text-xl font-bold tracking-tight">{featuresTitle}</h2>
             )}
@@ -165,7 +165,7 @@ export function ServiceLandingBody({
         <Reveal>
           <div
             ref={waitlistRef}
-            className="mx-auto max-w-2xl scroll-mt-28 rounded-3xl border border-white/10 bg-gradient-to-br from-accent/5 via-transparent to-accent-cyan/5 p-8"
+            className="mx-auto max-w-2xl scroll-mt-28 rounded-3xl border border-fg/10 bg-gradient-to-br from-accent/5 via-transparent to-accent-cyan/5 p-8"
           >
             <h2 className="text-xl font-bold tracking-tight">{waitlistTitle}</h2>
             <p className="mt-2 text-muted-foreground">{waitlistSubtitle}</p>

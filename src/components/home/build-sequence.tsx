@@ -33,27 +33,27 @@ function BrowserMock({ stage }: { stage: number }) {
   const box = (extra: string) =>
     cn(
       "rounded-lg transition-all duration-700",
-      wire ? "border border-dashed border-white/25 bg-transparent" : "border border-transparent",
+      wire ? "border border-dashed border-fg/25 bg-transparent" : "border border-transparent",
       extra
     );
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0B0F19] shadow-2xl shadow-black/50">
+    <div className="dark-island relative w-full overflow-hidden rounded-2xl border border-fg/10 bg-[#0B0F19] shadow-2xl shadow-black/50">
       {/* Chrome */}
-      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-2.5">
+      <div className="flex items-center gap-3 border-b border-fg/10 px-4 py-2.5">
         <div className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-white/15" />
-          <span className="size-2.5 rounded-full bg-white/15" />
-          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="size-2.5 rounded-full bg-fg/15" />
+          <span className="size-2.5 rounded-full bg-fg/15" />
+          <span className="size-2.5 rounded-full bg-fg/15" />
         </div>
-        <div className="flex flex-1 items-center gap-2 rounded-md bg-white/5 px-3 py-1 font-mono text-[11px] text-white/50">
-          <Lock className={cn("size-3 transition-colors", live ? "text-success" : "text-white/30")} />
+        <div className="flex flex-1 items-center gap-2 rounded-md bg-fg/5 px-3 py-1 font-mono text-[11px] text-fg/50">
+          <Lock className={cn("size-3 transition-colors", live ? "text-success" : "text-fg/30")} />
           {live ? "https://танай-бизнес.mn" : "localhost:3000"}
         </div>
         <span
           className={cn(
             "rounded-full px-2 py-0.5 font-mono text-[10px] transition-all duration-500",
-            live ? "bg-success/15 text-success" : "bg-white/5 text-white/40"
+            live ? "bg-success/15 text-success" : "bg-fg/5 text-fg/40"
           )}
         >
           {live ? "● ОНЛАЙН" : "DEV"}
@@ -66,23 +66,23 @@ function BrowserMock({ stage }: { stage: number }) {
           <div className={box(cn("h-5 w-20", designed && "bg-gradient-to-r from-accent to-accent-cyan"))} />
           <div className="flex gap-2">
             {[0, 1, 2].map((i) => (
-              <div key={i} className={box(cn("h-3 w-10", designed && "bg-white/15"))} />
+              <div key={i} className={box(cn("h-3 w-10", designed && "bg-fg/15"))} />
             ))}
           </div>
         </div>
         <div className={box(cn("grid h-28 place-items-center sm:h-36", designed && "bg-gradient-to-br from-accent/40 via-[#1E293B] to-accent-cyan/30"))}>
           <div className={cn("text-center transition-opacity duration-700", designed ? "opacity-100" : "opacity-0")}>
-            <div className="text-lg font-bold text-white sm:text-xl">Танай бизнес онлайнд</div>
-            <div className="mx-auto mt-2 h-6 w-24 rounded-full bg-white/90" />
+            <div className="text-lg font-bold text-fg sm:text-xl">Танай бизнес онлайнд</div>
+            <div className="mx-auto mt-2 h-6 w-24 rounded-full bg-fg/90" />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className={box(cn("h-16 sm:h-20", designed && "bg-white/[0.06]"))}>
+            <div key={i} className={box(cn("h-16 sm:h-20", designed && "bg-fg/[0.06]"))}>
               <div
                 className={cn(
                   "m-2 h-8 rounded-md transition-all duration-700 sm:h-10",
-                  live ? ["bg-[#F59E0B]/60", "bg-[#22C55E]/50", "bg-[#8B5CF6]/60"][i] : designed ? "bg-white/10" : "bg-transparent"
+                  live ? ["bg-[#F59E0B]/60", "bg-[#22C55E]/50", "bg-[#8B5CF6]/60"][i] : designed ? "bg-fg/10" : "bg-transparent"
                 )}
               />
             </div>
@@ -92,17 +92,17 @@ function BrowserMock({ stage }: { stage: number }) {
         {/* Code overlay while developing */}
         <div
           className={cn(
-            "absolute inset-x-3 bottom-3 rounded-xl border border-white/10 bg-black/85 p-3 font-mono text-[10.5px] leading-relaxed backdrop-blur transition-all duration-500 sm:inset-x-5 sm:text-xs",
+            "absolute inset-x-3 bottom-3 rounded-xl border border-fg/10 bg-black/85 p-3 font-mono text-[10.5px] leading-relaxed backdrop-blur transition-all duration-500 sm:inset-x-5 sm:text-xs",
             coding ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
           )}
         >
           {CODE.map((line, i) => (
             <div
               key={i}
-              className="whitespace-pre text-white/80 transition-opacity"
+              className="whitespace-pre text-fg/80 transition-opacity"
               style={{ transitionDelay: coding ? `${i * 120}ms` : "0ms", opacity: coding ? 1 : 0, transitionDuration: "300ms" }}
             >
-              <span className="mr-3 select-none text-white/25">{i + 1}</span>
+              <span className="mr-3 select-none text-fg/25">{i + 1}</span>
               {line}
             </div>
           ))}
@@ -133,7 +133,7 @@ function BrowserMock({ stage }: { stage: number }) {
 function StepList({ steps, stage }: { steps: Step[]; stage: number }) {
   return (
     <ol className="relative flex flex-col gap-2">
-      <span className="absolute bottom-4 left-[15px] top-4 w-px bg-white/10" aria-hidden />
+      <span className="absolute bottom-4 left-[15px] top-4 w-px bg-fg/10" aria-hidden />
       <span
         className="absolute left-[15px] top-4 w-px bg-gradient-to-b from-accent to-accent-cyan transition-all duration-500"
         style={{ height: `calc(${(stage / (steps.length - 1)) * 100}% - 2rem)` }}
@@ -151,7 +151,7 @@ function StepList({ steps, stage }: { steps: Step[]; stage: number }) {
                   ? "border-accent-cyan bg-accent-cyan/15 text-accent-cyan shadow-[0_0_24px_rgba(34,211,238,0.35)]"
                   : done
                     ? "border-accent bg-accent text-white"
-                    : "border-white/15 bg-[#05070D] text-white/40"
+                    : "border-fg/15 bg-background text-fg/40"
               )}
             >
               {s.k}
@@ -214,14 +214,14 @@ export function BuildSequence() {
         <span className="size-1.5 rounded-full bg-accent" />
         {t("buildLabel")}
       </span>
-      <h2 className="max-w-xl text-display-lg font-bold tracking-tight">
+      <h2 className="max-w-xl text-display-lg font-light tracking-[-0.035em]">
         {t.rich("buildTitle", { accent: (c) => <span className="text-gradient-accent">{c}</span> })}
       </h2>
     </div>
   );
 
   return (
-    <section className="relative bg-[#05070D]">
+    <section className="relative bg-background">
       {/* Desktop: pinned, scroll-scrubbed */}
       <div ref={pinRef} className="relative hidden h-[320vh] lg:block">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">

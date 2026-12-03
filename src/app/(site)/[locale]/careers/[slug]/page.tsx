@@ -69,7 +69,7 @@ export default async function JobDetailPage({
 
           <Reveal delay={0.1}>
             <div className="lg:sticky lg:top-28">
-              <div className="rounded-3xl border border-white/10 bg-card p-8">
+              <div className="rounded-3xl border border-fg/10 bg-card p-8">
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center gap-3 text-sm">
                     <MapPin className="size-4 text-accent" /> {job.location}

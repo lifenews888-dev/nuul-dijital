@@ -13,7 +13,7 @@ import {
 } from "@/data/license-advisory";
 
 const SELECT =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-foreground outline-none transition-colors focus:border-accent";
+  "h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] px-4 text-sm text-foreground outline-none transition-colors focus:border-accent";
 
 function Chips({ options, value, onChange }: { options: string[]; value?: string; onChange: (v: string) => void }) {
   return (
@@ -25,7 +25,7 @@ function Chips({ options, value, onChange }: { options: string[]; value?: string
           onClick={() => onChange(value === o ? "" : o)}
           className={cn(
             "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-            value === o ? "border-accent bg-accent/15 text-white" : "border-white/10 text-muted-foreground hover:border-white/25 hover:text-foreground"
+            value === o ? "border-accent bg-accent/15 text-white" : "border-fg/10 text-muted-foreground hover:border-fg/25 hover:text-foreground"
           )}
         >
           {o}
@@ -115,7 +115,7 @@ export function RequestProfileFields({
       </div>
 
       {books.map((pb) => (
-        <div key={pb!.slug} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+        <div key={pb!.slug} className="rounded-2xl border border-fg/10 bg-fg/[0.02] p-5">
           <div className="mb-4 flex items-center justify-between">
             <span className="font-semibold">{pb!.name}-ийн тухай хэдэн асуулт</span>
             <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">зөв хувилбар сонгоход</span>
@@ -162,7 +162,7 @@ export function RequestProfileFields({
                 }
                 className={cn(
                   "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                  on ? "border-accent-cyan bg-accent-cyan/10 text-white" : "border-white/10 text-muted-foreground hover:border-white/25 hover:text-foreground"
+                  on ? "border-accent-cyan bg-accent-cyan/10 text-white" : "border-fg/10 text-muted-foreground hover:border-fg/25 hover:text-foreground"
                 )}
               >
                 {on ? "✓ " : ""}

@@ -17,7 +17,7 @@ export async function DomainsMaintenance() {
       />
       <section className="container-wide pb-24">
         <Reveal>
-          <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl border border-white/10 bg-card/80 px-8 py-14 text-center">
+          <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl border border-fg/10 bg-card/80 px-8 py-14 text-center">
             <div className="flex size-16 items-center justify-center rounded-2xl bg-accent/10 text-accent">
               <Globe className="size-8" aria-hidden />
             </div>

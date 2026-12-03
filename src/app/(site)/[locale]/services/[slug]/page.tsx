@@ -61,7 +61,7 @@ export default async function ServiceDetailPage({
                   {service.features.map((f) => (
                     <li
                       key={f}
-                      className="flex items-start gap-3 rounded-2xl border border-white/10 bg-card p-4"
+                      className="flex items-start gap-3 rounded-2xl border border-fg/10 bg-card p-4"
                     >
                       <Check className="mt-0.5 size-5 shrink-0 text-accent" />
                       <span className="text-sm">{f}</span>
@@ -103,7 +103,7 @@ export default async function ServiceDetailPage({
 
               <div
                 className={cn(
-                  "rounded-3xl border border-white/10 bg-card p-8",
+                  "rounded-3xl border border-fg/10 bg-card p-8",
                   service.accent === "cyan" ? "shadow-accent-cyan/5" : ""
                 )}
               >
@@ -141,7 +141,7 @@ export default async function ServiceDetailPage({
               <Link
                 key={o.slug}
                 href={`/services/${o.slug}`}
-                className="group rounded-2xl border border-white/10 bg-card p-5 transition-colors hover:border-white/20"
+                className="group rounded-2xl border border-fg/10 bg-card p-5 transition-colors hover:border-fg/20"
               >
                 <RegistryIcon name={o.icon} className="size-6 text-accent" />
                 <div className="mt-3 font-semibold">{o.title}</div>

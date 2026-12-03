@@ -36,7 +36,7 @@ export default async function SoftwareRequestPage({
       />
 
       <section className="container-wide pb-24">
-        <div className="max-w-2xl rounded-3xl border border-white/10 bg-card p-8 sm:p-10">
+        <div className="max-w-2xl rounded-3xl border border-fg/10 bg-card p-8 sm:p-10">
           <SoftwareQuoteForm
             vendor={vendor}
             categoryTitle={categoryTitle}

@@ -1,5 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
-import { TechHero } from "@/components/home/tech-hero";
+import { VideoHero } from "@/components/home/video-hero";
+import { StatsBand } from "@/components/home/stats-band";
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { Pillars } from "@/components/home/pillars";
 import { BuildSequence } from "@/components/home/build-sequence";
 import { LicenceRail, type RailVendor } from "@/components/home/licence-rail";
@@ -73,27 +75,54 @@ export default async function HomePage({
       {/* The story, top to bottom: who we are (hero + company card) -> what we sell (two
           pillars) -> how a site gets built -> the licences, priced -> proof
           (our own platforms, then client work) -> price -> objections -> ask. */}
-      <TechHero stats={stats} />
-      <WhoWeAre
-        legalName={company.legalName || "Нүүл Дижитал ХХК"}
-        regNumber={company.regNumber}
-        address="Логос төв, 701 тоот, Улаанбаатар"
-      />
-      <TrustedBy />
-      <Pillars services={services} />
-      <BuildSequence />
-      <LicenceRail vendors={railVendors} />
-      <AISolutions />
-      <OwnPlatforms platforms={platforms} />
-      <WhyNuul values={values} />
-      <PortfolioShowcase projects={showcaseProjects} />
-      <TestimonialsSection items={testimonials} />
-      <InstantEstimate services={services} rates={estimateRates} />
+      <VideoHero />
+      <StatsBand stats={stats} />
+      <SectionReveal motion="rise">
+        <WhoWeAre
+          legalName={company.legalName || "Нүүл Дижитал ХХК"}
+          regNumber={company.regNumber}
+          address="Логос төв, 701 тоот, Улаанбаатар"
+        />
+      </SectionReveal>
+      <SectionReveal motion="fade">
+        <TrustedBy />
+      </SectionReveal>
+      <SectionReveal motion="clip">
+        <Pillars services={services} />
+      </SectionReveal>
+      <SectionReveal motion="left">
+        <BuildSequence />
+      </SectionReveal>
+      <SectionReveal motion="right">
+        <LicenceRail vendors={railVendors} />
+      </SectionReveal>
+      <SectionReveal motion="blur">
+        <AISolutions />
+      </SectionReveal>
+      <SectionReveal motion="tilt">
+        <OwnPlatforms platforms={platforms} />
+      </SectionReveal>
+      <SectionReveal motion="rise">
+        <WhyNuul values={values} />
+      </SectionReveal>
+      <SectionReveal motion="clip">
+        <PortfolioShowcase projects={showcaseProjects} />
+      </SectionReveal>
+      <SectionReveal motion="blur">
+        <TestimonialsSection items={testimonials} />
+      </SectionReveal>
+      <SectionReveal motion="scale">
+        <InstantEstimate services={services} rates={estimateRates} />
+      </SectionReveal>
 
       {/* Objections answered last, immediately before the ask. The JSON-LD is
           left to /contact so three pages do not all claim to be the FAQ. */}
-      <FaqSection emitJsonLd={false} />
-      <ContactSection />
+      <SectionReveal motion="fade">
+        <FaqSection emitJsonLd={false} />
+      </SectionReveal>
+      <SectionReveal motion="rise">
+        <ContactSection />
+      </SectionReveal>
     </>
   );
 }

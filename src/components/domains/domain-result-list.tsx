@@ -30,7 +30,7 @@ export function DomainResultList({
     return (
       <div className="space-y-3" aria-busy="true" aria-label={t("resultsTitle")}>
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center justify-between rounded-2xl border border-white/10 p-4">
+          <div key={i} className="flex items-center justify-between rounded-2xl border border-fg/10 p-4">
             <div className="flex items-center gap-3">
               <Skeleton className="size-5 rounded-full" />
               <div className="space-y-2">
@@ -47,7 +47,7 @@ export function DomainResultList({
 
   if (!loading && results.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-10 text-center text-muted-foreground">
+      <p className="rounded-2xl border border-dashed border-fg/10 bg-fg/[0.02] px-6 py-10 text-center text-muted-foreground">
         {emptyMessage ?? t("idleHint")}
       </p>
     );

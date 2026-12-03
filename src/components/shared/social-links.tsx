@@ -47,7 +47,7 @@ export function SocialLinks({
             target="_blank"
             rel="noreferrer"
             aria-label={name ? `${name} — ${label}` : label}
-            className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-muted-foreground transition-colors hover:border-white/25 hover:text-foreground"
+            className="flex size-8 items-center justify-center rounded-lg border border-fg/10 bg-fg/[0.03] text-muted-foreground transition-colors hover:border-fg/25 hover:text-foreground"
           >
             <Icon className="size-3.5" />
           </a>

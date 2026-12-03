@@ -32,7 +32,7 @@ export function MediaShowcase({
   return (
     <div className={className ?? "flex flex-col gap-5"}>
       {image && (
-        <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
+        <div className="overflow-hidden rounded-3xl border border-fg/10 bg-fg/[0.03]">
           {/* width/height are a ratio hint for the placeholder; h-auto lets the
               real proportions win, so the whole image is visible. */}
           <Image
@@ -53,7 +53,7 @@ export function MediaShowcase({
           {shots.map((src, i) => (
             <div
               key={`${src}-${i}`}
-              className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
+              className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-fg/10 bg-fg/[0.03]"
             >
               <Image
                 src={src}

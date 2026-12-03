@@ -60,12 +60,12 @@ export function IndustriesTabs() {
               forceMount
               className="data-[state=inactive]:hidden"
             >
-              <div className="rounded-3xl border border-white/10 bg-card p-7 sm:p-9">
+              <div className="rounded-3xl border border-fg/10 bg-card p-7 sm:p-9">
                 <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">
                   {industry.description}
                 </p>
 
-                <div className="mt-8 grid gap-8 border-t border-white/10 pt-8 md:grid-cols-[1.2fr_1fr]">
+                <div className="mt-8 grid gap-8 border-t border-fg/10 pt-8 md:grid-cols-[1.2fr_1fr]">
                   <div>
                     <h3 className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       Тулгардаг сорилт

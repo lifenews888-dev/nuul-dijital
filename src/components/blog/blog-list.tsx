@@ -57,7 +57,7 @@ export function BlogList({ posts }: { posts: Post[] }) {
                 "rounded-full border px-4 py-2 text-sm font-medium transition-all",
                 cat === c
                   ? "border-accent bg-accent text-white"
-                  : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20 hover:text-foreground"
+                  : "border-fg/10 bg-fg/[0.02] text-muted-foreground hover:border-fg/20 hover:text-foreground"
               )}
             >
               {c === ALL ? t("all") : c}
@@ -86,7 +86,7 @@ export function BlogList({ posts }: { posts: Post[] }) {
               "rounded-full border px-3 py-1 text-xs transition-colors",
               tag === t
                 ? "border-accent bg-accent/10 text-accent"
-                : "border-white/10 text-muted-foreground hover:text-foreground"
+                : "border-fg/10 text-muted-foreground hover:text-foreground"
             )}
           >
             #{t}
@@ -116,7 +116,7 @@ export function BlogList({ posts }: { posts: Post[] }) {
             >
               <Link
                 href={`/blog/${p.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-card"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-fg/10 bg-card"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image

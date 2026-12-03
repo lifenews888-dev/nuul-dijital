@@ -29,16 +29,16 @@ export function OfficialLicencePoints({ className, light = false }: { className?
 /** Official licence vs. the "too cheap" key — side by side. */
 export function OfficialLicenceComparison({ className }: { className?: string }) {
   return (
-    <div className={cn("overflow-x-auto rounded-2xl border border-white/10", className)}>
+    <div className={cn("overflow-x-auto rounded-2xl border border-fg/10", className)}>
       <table className="w-full min-w-[560px] text-sm">
-        <thead className="bg-white/[0.03] text-left text-xs uppercase tracking-wide text-muted-foreground">
+        <thead className="bg-fg/[0.03] text-left text-xs uppercase tracking-wide text-muted-foreground">
           <tr>
             <th className="px-4 py-3" />
             <th className="px-4 py-3 text-emerald-400">Албан ёсны лиценз</th>
             <th className="px-4 py-3 text-red-400">Хэт хямд түлхүүр / дундын бүртгэл</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/5">
+        <tbody className="divide-y divide-fg/5">
           {OFFICIAL_COMPARISON.map((r) => (
             <tr key={r.row}>
               <td className="px-4 py-3 font-medium">{r.row}</td>

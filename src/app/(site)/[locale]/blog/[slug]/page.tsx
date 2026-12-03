@@ -67,7 +67,7 @@ export default async function BlogPostPage({
           <div className="container-wide">
             <div className="mx-auto max-w-3xl">
               <Badge variant="accent">{p.category}</Badge>
-              <h1 className="mt-5 text-display-lg font-extrabold tracking-tight">{p.title}</h1>
+              <h1 className="mt-5 text-display-lg font-light tracking-[-0.035em]">{p.title}</h1>
               <div className="mt-6 flex items-center gap-4 text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">{p.author}</span>
                 <span>·</span>
@@ -82,7 +82,7 @@ export default async function BlogPostPage({
         </section>
 
         <div className="container-wide pb-16">
-          <div className="relative mx-auto aspect-[16/9] max-w-4xl overflow-hidden rounded-3xl border border-white/10">
+          <div className="relative mx-auto aspect-[16/9] max-w-4xl overflow-hidden rounded-3xl border border-fg/10">
             <Image src={p.cover} alt={p.title} fill priority sizes="100vw" className="object-cover" />
           </div>
 
@@ -114,7 +114,7 @@ export default async function BlogPostPage({
             <Link
               key={r.slug}
               href={`/blog/${r.slug}`}
-              className="group overflow-hidden rounded-3xl border border-white/10 bg-card"
+              className="group overflow-hidden rounded-3xl border border-fg/10 bg-card"
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 <Image

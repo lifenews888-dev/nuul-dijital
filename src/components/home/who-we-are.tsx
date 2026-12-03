@@ -52,7 +52,7 @@ export function WhoWeAre({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="mt-5 text-display-xl font-bold tracking-tight"
+            className="mt-5 text-display-xl font-light tracking-[-0.035em]"
           >
             {t.rich("whoTitle", { accent: (c) => <span className="text-gradient-accent">{c}</span> })}
           </motion.h2>
@@ -61,7 +61,7 @@ export function WhoWeAre({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70 sm:text-xl"
+            className="mt-6 max-w-2xl text-lg leading-relaxed text-fg/70 sm:text-xl"
           >
             {t("whoLead")}
           </motion.p>
@@ -74,7 +74,7 @@ export function WhoWeAre({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.5, delay: 0.15 + i * 0.08 }}
-                className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
+                className="rounded-2xl border border-fg/10 bg-fg/[0.02] p-5"
               >
                 <tile.icon className="size-5 text-accent-cyan" />
                 <div className="mt-4 font-semibold">{tile.title}</div>
@@ -100,15 +100,15 @@ export function WhoWeAre({
           className="relative lg:sticky lg:top-28"
         >
           <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-accent/25 via-transparent to-accent-cyan/20 blur-2xl" />
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#070A12]/95 shadow-2xl shadow-black/60">
-            <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
+          <div className="dark-island relative overflow-hidden rounded-2xl border border-fg/10 bg-[#070A12]/95 shadow-2xl shadow-black/60">
+            <div className="flex items-center gap-1.5 border-b border-fg/10 px-4 py-2.5">
               <span className="size-2.5 rounded-full bg-[#FF5F57]" />
               <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
               <span className="size-2.5 rounded-full bg-[#28C840]" />
-              <span className="ml-2 font-mono text-[11px] text-white/40">{t("idTitle")}</span>
+              <span className="ml-2 font-mono text-[11px] text-fg/40">{t("idTitle")}</span>
             </div>
             <div className="overflow-x-auto p-5 font-mono text-[12.5px] leading-7 sm:p-6 sm:text-[13.5px]">
-              <div className="text-white/50">{"{"}</div>
+              <div className="text-fg/50">{"{"}</div>
               {rows.map(([k, v, kind], i) => (
                 <motion.div
                   key={k}
@@ -119,16 +119,16 @@ export function WhoWeAre({
                   className="pl-5 [overflow-wrap:anywhere] sm:whitespace-nowrap"
                 >
                   <span className="text-accent-cyan">&quot;{k}&quot;</span>
-                  <span className="text-white/40">: </span>
+                  <span className="text-fg/40">: </span>
                   {kind === "status" ? (
                     <span className="text-success">&quot;● {v}&quot;</span>
                   ) : (
                     <span className="text-[#FBBF77]">&quot;{v}&quot;</span>
                   )}
-                  {i < rows.length - 1 && <span className="text-white/40">,</span>}
+                  {i < rows.length - 1 && <span className="text-fg/40">,</span>}
                 </motion.div>
               ))}
-              <div className="text-white/50">{"}"}</div>
+              <div className="text-fg/50">{"}"}</div>
             </div>
           </div>
         </motion.div>

@@ -41,7 +41,7 @@ export default async function CareersPage({
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {perks.map((perk, i) => (
             <Reveal key={perk} delay={(i % 3) * 0.05}>
-              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-card p-5">
+              <div className="flex items-center gap-3 rounded-2xl border border-fg/10 bg-card p-5">
                 <div className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
                   <Check className="size-5" />
                 </div>
@@ -57,7 +57,7 @@ export default async function CareersPage({
         <h2 className="text-2xl font-bold">{t("pages.careers.openRoles")}</h2>
         <div className="mt-6 flex flex-col gap-4">
           {jobs.length === 0 && (
-            <p className="rounded-2xl border border-white/10 bg-card p-6 text-muted-foreground">
+            <p className="rounded-2xl border border-fg/10 bg-card p-6 text-muted-foreground">
               Одоогоор нээлттэй ажлын байр алга. Хамтран ажиллах сонирхолтой бол{" "}
               <a href="mailto:hello@nuul.digital" className="text-accent hover:underline">hello@nuul.digital</a> хаягаар танилцуулгаа илгээгээрэй.
             </p>
@@ -66,7 +66,7 @@ export default async function CareersPage({
             <Reveal key={job.slug}>
               <Link
                 href={`/careers/${job.slug}`}
-                className="group flex flex-col gap-4 rounded-3xl border border-white/10 bg-card p-6 transition-all duration-300 hover:border-white/20 sm:flex-row sm:items-center sm:justify-between"
+                className="group flex flex-col gap-4 rounded-3xl border border-fg/10 bg-card p-6 transition-all duration-300 hover:border-fg/20 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">

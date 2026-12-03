@@ -56,10 +56,10 @@ export function InstantEstimate({ services, rates = DEFAULT_RATES }: { services:
           description={t("description")}
         />
 
-        <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-card">
+        <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-3xl border border-fg/10 bg-card">
           <div className="grid grid-cols-1 lg:grid-cols-2">
             {/* Picker */}
-            <div className="border-b border-white/10 p-7 lg:border-b-0 lg:border-r">
+            <div className="border-b border-fg/10 p-7 lg:border-b-0 lg:border-r">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 {t("servicesLabel")}
               </h3>
@@ -75,7 +75,7 @@ export function InstantEstimate({ services, rates = DEFAULT_RATES }: { services:
                         "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all",
                         active
                           ? "border-accent bg-accent/10 text-foreground"
-                          : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20"
+                          : "border-fg/10 bg-fg/[0.02] text-muted-foreground hover:border-fg/20"
                       )}
                     >
                       <RegistryIcon name={s.icon} className={cn("size-4", active && "text-accent")} />
@@ -100,7 +100,7 @@ export function InstantEstimate({ services, rates = DEFAULT_RATES }: { services:
                         "rounded-full border px-3.5 py-2 text-sm font-medium transition-all",
                         active
                           ? "border-accent-cyan bg-accent-cyan/10 text-foreground"
-                          : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20"
+                          : "border-fg/10 bg-fg/[0.02] text-muted-foreground hover:border-fg/20"
                       )}
                     >
                       {f}

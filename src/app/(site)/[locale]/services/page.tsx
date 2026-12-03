@@ -46,7 +46,7 @@ export default async function ServicesPage({
             <Reveal key={s.slug} delay={(i % 2) * 0.06}>
               <Link
                 href={`/services/${s.slug}`}
-                className="card-glow group flex h-full flex-col rounded-3xl border border-white/10 bg-card p-8 transition-all duration-500 hover:-translate-y-1 hover:border-white/20"
+                className="card-glow group flex h-full flex-col rounded-3xl border border-fg/10 bg-card p-8 transition-all duration-500 hover:-translate-y-1 hover:border-fg/20"
               >
                 <div
                   className={cn(
@@ -64,7 +64,7 @@ export default async function ServicesPage({
                   {s.features.slice(0, 3).map((f) => (
                     <li
                       key={f}
-                      className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-muted-foreground"
+                      className="rounded-full border border-fg/10 bg-fg/[0.03] px-3 py-1 text-xs text-muted-foreground"
                     >
                       {f}
                     </li>

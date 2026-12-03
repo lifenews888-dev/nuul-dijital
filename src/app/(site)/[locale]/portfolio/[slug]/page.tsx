@@ -57,7 +57,7 @@ export default async function ProjectDetailPage({
 
       <section className="container-wide pb-12">
         <Reveal>
-          <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-fg/10 bg-fg/[0.03]">
             <Image src={p.image} alt={p.name} fill priority sizes="100vw" className="object-contain" />
           </div>
         </Reveal>
@@ -116,7 +116,7 @@ export default async function ProjectDetailPage({
             <Reveal>
               <div>
                 <h2 className="text-2xl font-bold">Үр дүн</h2>
-                <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 sm:grid-cols-3">
+                <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-fg/10 bg-fg/5 sm:grid-cols-3">
                   {p.results.map((r) => (
                     <div key={r.label} className="bg-card p-6 text-center">
                       <div className="text-3xl font-bold text-accent-cyan">{r.value}</div>
@@ -140,7 +140,7 @@ export default async function ProjectDetailPage({
           </div>
         </div>
 
-        <div className="mt-16 flex items-center justify-between border-t border-white/10 pt-8">
+        <div className="mt-16 flex items-center justify-between border-t border-fg/10 pt-8">
           <Button asChild variant="ghost">
             <Link href="/portfolio">
               <ArrowLeft className="size-4" /> Бүх ажил

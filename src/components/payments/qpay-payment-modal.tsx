@@ -144,12 +144,12 @@ export function QPayPaymentModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-card shadow-2xl"
+            className="relative w-full max-w-md overflow-hidden rounded-3xl border border-fg/10 bg-card shadow-2xl"
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-fg/10 px-5 py-4">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   {t("label")}
@@ -199,7 +199,7 @@ export function QPayPaymentModal({
                   </div>
 
                   <div className="mb-4 flex justify-center">
-                    <div className="rounded-2xl border border-white/10 bg-white p-3">
+                    <div className="rounded-2xl border border-fg/10 bg-white p-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={qrSrc}
@@ -246,7 +246,7 @@ export function QPayPaymentModal({
                             href={link.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-2 transition hover:border-accent/30"
+                            className="flex flex-col items-center gap-1 rounded-xl border border-fg/10 bg-fg/[0.02] p-2 transition hover:border-accent/30"
                           >
                             {link.logo ? (
                               // eslint-disable-next-line @next/next/no-img-element

@@ -83,9 +83,9 @@ export function OnboardingNextSteps({ domain, journeyId, className }: Props) {
               <Link
                 href={href}
                 onClick={() => step.target && handleClick(step.target)}
-                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 transition hover:border-accent/30 hover:bg-accent/5"
+                className="group flex items-center gap-3 rounded-xl border border-fg/10 bg-fg/[0.02] px-4 py-3 transition hover:border-accent/30 hover:bg-accent/5"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-muted-foreground group-hover:border-accent/30 group-hover:text-accent">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-fg/15 bg-fg/5 text-muted-foreground group-hover:border-accent/30 group-hover:text-accent">
                   <Icon className="size-4" />
                 </span>
                 <span className="flex-1 text-sm font-medium">{label}</span>

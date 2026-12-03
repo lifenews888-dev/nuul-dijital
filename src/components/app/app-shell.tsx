@@ -30,7 +30,7 @@ export function AppShell({ userEmail, orgName, children }: Props) {
   return (
     <div className="relative min-h-screen">
       <GradientMesh className="opacity-40" />
-      <header className="relative z-10 border-b border-white/10 bg-background/80 backdrop-blur-md">
+      <header className="relative z-10 border-b border-fg/10 bg-background/80 backdrop-blur-md">
         <div className="container-wide flex h-16 items-center justify-between gap-4">
           <Link href="/app" className="flex items-center gap-3">
             <LogoMark size={32} />
@@ -52,7 +52,7 @@ export function AppShell({ userEmail, orgName, children }: Props) {
             </Button>
           </div>
         </div>
-        <nav className="container-wide flex gap-1 border-t border-white/5 pb-0 pt-1">
+        <nav className="container-wide flex gap-1 border-t border-fg/5 pb-0 pt-1">
           {NAV_ITEMS.map(({ href, labelKey, icon: Icon, exact }) => {
             const active = exact ? pathname === href : pathname.startsWith(href);
             return (

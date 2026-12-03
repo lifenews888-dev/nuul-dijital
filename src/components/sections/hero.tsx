@@ -32,7 +32,7 @@ export function Hero({ stats }: { stats: Stat[] }) {
             </span>
           </motion.div>
 
-          <h1 className="mt-8 text-display-2xl font-extrabold leading-[0.95] tracking-tight">
+          <h1 className="mt-8 text-display-2xl font-light tracking-[-0.035em] leading-[0.95] tracking-tight">
             <TextReveal text={t("title1")} className="block text-foreground" />
             <span className="block">
               <TextReveal text={t("title2")} className="text-gradient-accent" delay={0.2} />
@@ -85,7 +85,7 @@ export function Hero({ stats }: { stats: Stat[] }) {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 1 }}
-          className="mx-auto mt-20 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 sm:grid-cols-4"
+          className="mx-auto mt-20 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-3xl border border-fg/10 bg-fg/5 sm:grid-cols-4"
         >
           {stats.map((s) => (
             <div key={s.label} className="bg-card/50 p-6 text-center backdrop-blur">
@@ -107,7 +107,7 @@ export function Hero({ stats }: { stats: Stat[] }) {
         transition={{ delay: 1.4 }}
         className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 lg:block"
       >
-        <div className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-white/20 p-1.5">
+        <div className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-fg/20 p-1.5">
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ repeat: Infinity, duration: 1.6 }}

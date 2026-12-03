@@ -30,7 +30,7 @@ export default async function MsSetupPage({ params }: { params: Promise<{ token:
       />
       <section className="container-wide pb-24">
         <div className="grid max-w-5xl gap-6 lg:grid-cols-[1fr_20rem]">
-          <div className="rounded-3xl border border-white/10 bg-card p-8 sm:p-10">
+          <div className="rounded-3xl border border-fg/10 bg-card p-8 sm:p-10">
             <MsSetupForm
               token={decodeURIComponent(token)}
               azure={azure}
@@ -50,7 +50,7 @@ export default async function MsSetupPage({ params }: { params: Promise<{ token:
             />
           </div>
           <aside className="flex flex-col gap-4 text-sm">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+            <div className="rounded-2xl border border-fg/10 bg-fg/[0.02] p-5">
               <div className="font-semibold">Tenant ID хаанаас олох вэ</div>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted-foreground">
                 {TENANT_ID_HOWTO.map((s) => (
@@ -58,7 +58,7 @@ export default async function MsSetupPage({ params }: { params: Promise<{ token:
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+            <div className="rounded-2xl border border-fg/10 bg-fg/[0.02] p-5">
               <div className="font-semibold">Дараа нь юу болох вэ</div>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted-foreground">
                 <li>Бид танай бүртгэлийг холбох урилгыг Global admin-д илгээнэ.</li>

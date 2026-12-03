@@ -41,7 +41,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
                   el.style.setProperty("--my", `${e.clientY - r.top}px`);
                 }}
                 className={cn(
-                  "card-glow group flex flex-col justify-between rounded-3xl border border-white/10 bg-card p-6 transition-all duration-500 hover:border-white/20 hover:-translate-y-1",
+                  "card-glow group flex flex-col justify-between rounded-3xl border border-fg/10 bg-card p-6 transition-all duration-500 hover:border-fg/20 hover:-translate-y-1",
                   big && "md:col-span-2 md:row-span-1"
                 )}
               >
@@ -59,7 +59,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
                   <Link
                     href={`/services/${s.slug}`}
                     aria-label={s.title}
-                    className="flex size-9 items-center justify-center rounded-full border border-white/10 text-muted-foreground opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-white/10 hover:text-foreground"
+                    className="flex size-9 items-center justify-center rounded-full border border-fg/10 text-muted-foreground opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-fg/10 hover:text-foreground"
                   >
                     <ArrowUpRight className="size-4" />
                   </Link>

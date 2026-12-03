@@ -138,7 +138,7 @@ export default async function SoftwareVendorPage({
                       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                         {group.lines.map((line, i) => (
                           <Reveal key={line.name} delay={(i % 4) * 0.04}>
-                            <li className="h-full rounded-2xl border border-white/10 bg-card px-4 py-3.5">
+                            <li className="h-full rounded-2xl border border-fg/10 bg-card px-4 py-3.5">
                               <div className="flex items-start gap-2.5">
                                 <Check className="mt-0.5 size-4 shrink-0 text-accent" />
                                 <div>
@@ -170,7 +170,7 @@ export default async function SoftwareVendorPage({
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                   {v.products.map((p, i) => (
                     <Reveal key={p} delay={(i % 4) * 0.04}>
-                      <li className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-card px-4 py-3">
+                      <li className="flex items-start gap-2.5 rounded-2xl border border-fg/10 bg-card px-4 py-3">
                         <Check className="mt-0.5 size-4 shrink-0 text-accent" />
                         <span className="text-sm text-muted-foreground">{p}</span>
                       </li>
@@ -190,7 +190,7 @@ export default async function SoftwareVendorPage({
                   {v.editions.map((e) => (
                     <span
                       key={e}
-                      className="rounded-full border border-white/10 bg-card px-4 py-2 text-sm font-medium"
+                      className="rounded-full border border-fg/10 bg-card px-4 py-2 text-sm font-medium"
                     >
                       {e}
                     </span>
@@ -214,7 +214,7 @@ export default async function SoftwareVendorPage({
                     <Link
                       key={c.slug}
                       href={`/software/category/${c.slug}`}
-                      className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-white/25 hover:text-foreground"
+                      className="rounded-full border border-fg/10 bg-fg/[0.03] px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-fg/25 hover:text-foreground"
                     >
                       {c.title}
                     </Link>
@@ -236,7 +236,7 @@ export default async function SoftwareVendorPage({
               </div>
             )}
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6">
+            <div className="rounded-3xl border border-fg/10 bg-fg/[0.02] p-6">
               <h3 className="font-semibold">Хэнд тохиромжтой вэ</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.audience}</p>
             </div>

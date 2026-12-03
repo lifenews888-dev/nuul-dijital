@@ -68,7 +68,7 @@ export function LicenseConfigurator({ offers, vendorName }: { offers: LicenseOff
               }}
               className={cn(
                 "flex flex-col items-start gap-1 rounded-2xl border px-4 py-3 text-left transition-colors",
-                active ? "border-accent bg-accent/10" : "border-white/10 bg-card hover:border-white/25"
+                active ? "border-accent bg-accent/10" : "border-fg/10 bg-card hover:border-fg/25"
               )}
               aria-pressed={active}
             >
@@ -101,7 +101,7 @@ export function LicenseConfigurator({ offers, vendorName }: { offers: LicenseOff
       <div className="mt-6 flex flex-wrap items-center gap-5">
         <div>
           <span className="mb-1.5 block text-xs text-muted-foreground">Хэрэглэгч / төхөөрөмжийн тоо</span>
-          <div className="inline-flex items-center rounded-xl border border-white/10 bg-card">
+          <div className="inline-flex items-center rounded-xl border border-fg/10 bg-card">
             <button
               type="button"
               className="flex size-10 items-center justify-center disabled:opacity-40"
@@ -215,7 +215,7 @@ function InstantQuoteForm({ sku, seats, onDone }: { sku: string; seats: number; 
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-card p-5 sm:grid-cols-2">
+    <form onSubmit={submit} className="mt-6 grid gap-4 rounded-2xl border border-fg/10 bg-card p-5 sm:grid-cols-2">
       <p className="text-sm text-muted-foreground sm:col-span-2">
         Дугаартай, хугацаатай албан үнийн санал шууд үүсэж, имэйлээр очно. Нягтлан, худалдан авалтын хэсэгтээ дамжуулж болно.
       </p>

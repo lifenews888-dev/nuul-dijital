@@ -230,7 +230,7 @@ export function OrderCard({
   const dateLocale = locale === "en" ? "en-US" : "mn-MN";
 
   return (
-    <li className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:border-white/15">
+    <li className="rounded-2xl border border-fg/10 bg-fg/5 p-5 transition-colors hover:border-fg/15">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="font-semibold">{title}</p>
@@ -287,7 +287,7 @@ function DomainOrderCard({
   const dateLocale = locale === "en" ? "en-US" : "mn-MN";
 
   return (
-    <li className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:border-white/15">
+    <li className="rounded-2xl border border-fg/10 bg-fg/5 p-5 transition-colors hover:border-fg/15">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="font-semibold">{order.domainName}</p>
@@ -414,9 +414,9 @@ export function OrderLookupPanel({ initialEmail, verified, error, locale }: Prop
           </div>
         )}
 
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-card/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-2xl border border-fg/10 bg-card/60 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+            <div className="flex size-11 items-center justify-center rounded-xl border border-fg/10 bg-fg/5">
               <Mail className="size-5 text-accent" />
             </div>
             <div>
@@ -455,7 +455,7 @@ export function OrderLookupPanel({ initialEmail, verified, error, locale }: Prop
         )}
 
         {ordersState === "ready" && orders.length === 0 && (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center">
+          <div className="rounded-2xl border border-fg/10 bg-fg/5 px-6 py-12 text-center">
             <Package className="mx-auto size-10 text-muted-foreground" />
             <p className="mt-4 text-muted-foreground">{t("empty")}</p>
             <Button variant="gradient" className="mt-6" asChild>

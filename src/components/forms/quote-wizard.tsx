@@ -144,7 +144,7 @@ const pill = (active: boolean) =>
     "rounded-full border px-4 py-2 text-sm font-medium transition-all",
     active
       ? "border-accent bg-accent/10 text-foreground"
-      : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20"
+      : "border-fg/10 bg-fg/[0.02] text-muted-foreground hover:border-fg/20"
   );
 
 const card = (active: boolean) =>
@@ -152,7 +152,7 @@ const card = (active: boolean) =>
     "rounded-2xl border p-4 text-left text-sm font-medium transition-all",
     active
       ? "border-accent bg-accent/10 text-foreground"
-      : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20"
+      : "border-fg/10 bg-fg/[0.02] text-muted-foreground hover:border-fg/20"
   );
 
 function YesNo({ value, onChange }: { value: boolean | null; onChange: (v: boolean) => void }) {
@@ -281,17 +281,17 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
   }
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-card p-6 sm:p-10">
+    <div className="rounded-3xl border border-fg/10 bg-card p-6 sm:p-10">
       {/* progress */}
       <div className="mb-8 flex items-center gap-3">
         {STEP_KEYS.map((key, i) => (
           <div key={key} className="flex flex-1 items-center gap-3">
-            <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors", i <= step ? "bg-accent text-white" : "bg-white/5 text-muted-foreground")}>
+            <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors", i <= step ? "bg-accent text-white" : "bg-fg/5 text-muted-foreground")}>
               {i < step ? <Check className="size-4" /> : i + 1}
             </div>
             <span className={cn("hidden text-sm font-medium lg:block", i <= step ? "text-foreground" : "text-muted-foreground")}>{t(key)}</span>
             {i < last && (
-              <div className="h-px flex-1 bg-white/10">
+              <div className="h-px flex-1 bg-fg/10">
                 <div className="h-px bg-accent transition-all duration-500" style={{ width: i < step ? "100%" : "0%" }} />
               </div>
             )}
@@ -354,7 +354,7 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
                     return (
                       <button key={f} type="button" onClick={() => cycleFeature(f)} className={cn(pill(!!p), p === "later" && "border-dashed")}>
                         {f}
-                        {p && <span className={cn("ml-2 rounded-full px-2 py-0.5 text-xs", p === "now" ? "bg-accent text-white" : "bg-white/10 text-muted-foreground")}>{p === "now" ? t("now") : t("later")}</span>}
+                        {p && <span className={cn("ml-2 rounded-full px-2 py-0.5 text-xs", p === "now" ? "bg-accent text-white" : "bg-fg/10 text-muted-foreground")}>{p === "now" ? t("now") : t("later")}</span>}
                       </button>
                     );
                   })}
@@ -467,7 +467,7 @@ export function QuoteWizard({ initial, journeyId, services }: Props) {
                   <div key={i} className="flex gap-2">
                     <Input value={v} onChange={(e) => setReferences(references.map((x, idx) => (idx === i ? e.target.value : x)))} placeholder="https://" className="flex-1" />
                     {references.length > 1 && (
-                      <button type="button" onClick={() => setReferences(references.filter((_, idx) => idx !== i))} className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/10 text-muted-foreground hover:text-error" aria-label={t("remove")}><X className="size-4" /></button>
+                      <button type="button" onClick={() => setReferences(references.filter((_, idx) => idx !== i))} className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-fg/10 text-muted-foreground hover:text-error" aria-label={t("remove")}><X className="size-4" /></button>
                     )}
                   </div>
                 ))}

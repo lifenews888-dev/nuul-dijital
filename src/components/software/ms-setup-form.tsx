@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const SELECT =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground outline-none focus:border-accent";
+  "h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] px-3 text-sm text-foreground outline-none focus:border-accent";
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Initial = {
@@ -183,7 +183,7 @@ export function MsSetupForm({
         <p className="text-xs text-muted-foreground sm:col-span-3">Microsoft-д бүртгэгдэх байгууллагын мэдээлэлд заавал шаардлагатай.</p>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-sm">
+      <div className="rounded-2xl border border-fg/10 bg-fg/[0.02] p-4 text-sm">
         <div className="font-medium">Microsoft Customer Agreement (MCA)</div>
         {mcaAccepted ? (
           <p className="mt-1 text-success">✓ Зөвшөөрсөн: {mcaAccepted}</p>

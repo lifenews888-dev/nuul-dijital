@@ -109,7 +109,7 @@ export function DomainAiSuggestTab({ journeyIdRef, tlds, onBuy, buyingDomain }: 
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-white/10 bg-card/60 p-6">
+      <div className="rounded-3xl border border-fg/10 bg-card/60 p-6">
         <div className="mb-4 flex items-center gap-2">
           <Sparkles className="size-5 text-accent" aria-hidden />
           <div>
@@ -160,7 +160,7 @@ export function DomainAiSuggestTab({ journeyIdRef, tlds, onBuy, buyingDomain }: 
           {t("transliterated")}:{" "}
           <span className="font-mono text-foreground">{meta.transliterated}</span>
           {sourceLabel && (
-            <span className="ml-2 rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-xs">
+            <span className="ml-2 rounded-full border border-fg/10 bg-fg/[0.03] px-2 py-0.5 text-xs">
               {sourceLabel}
             </span>
           )}

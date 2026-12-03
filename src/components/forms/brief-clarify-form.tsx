@@ -86,9 +86,9 @@ export function BriefClarifyForm({ token, questions }: { token: string; question
         return (
           <div key={q.id}>
             {showTopic && <div className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-accent">{q.topic}</div>}
-            <div className={cn("rounded-2xl border bg-card p-5", filled(d) ? "border-emerald-400/30" : "border-white/10")}>
+            <div className={cn("rounded-2xl border bg-card p-5", filled(d) ? "border-emerald-400/30" : "border-fg/10")}>
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold">{n + 1}</span>
+                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-fg/10 text-xs font-semibold">{n + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium leading-snug">{q.text}</p>
                   <p className="mt-1.5 flex gap-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -134,7 +134,7 @@ export function BriefClarifyForm({ token, questions }: { token: string; question
                               }
                               className={cn(
                                 "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                                on ? "border-accent bg-accent/15 text-foreground" : "border-white/15 text-muted-foreground hover:border-white/30 hover:text-foreground"
+                                on ? "border-accent bg-accent/15 text-foreground" : "border-fg/15 text-muted-foreground hover:border-fg/30 hover:text-foreground"
                               )}
                             >
                               {on && <Check className="-ml-0.5 mr-1 inline size-3.5" />}
@@ -160,7 +160,7 @@ export function BriefClarifyForm({ token, questions }: { token: string; question
         );
       })}
 
-      <div className="sticky bottom-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-card/95 p-4 backdrop-blur">
+      <div className="sticky bottom-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-fg/10 bg-card/95 p-4 backdrop-blur">
         <span className="text-sm text-muted-foreground">
           {answered} / {questions.length} асуултад хариулсан. Бүгдэд нь хариулах албагүй.
         </span>

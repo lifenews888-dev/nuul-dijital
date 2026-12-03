@@ -53,7 +53,7 @@ export default async function BriefClarifyPage({ params }: { params: Promise<{ t
       />
       <section className="container-wide pb-24">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-6 rounded-2xl border border-white/10 bg-card p-5 text-sm">
+          <div className="mb-6 rounded-2xl border border-fg/10 bg-card p-5 text-sm">
             <div className="font-semibold">{b.company || b.name}</div>
             {scope && <div className="mt-1 text-muted-foreground">{scope}</div>}
             {b.goal && <div className="mt-1 text-muted-foreground">Зорилго: {b.goal}</div>}
@@ -61,7 +61,7 @@ export default async function BriefClarifyPage({ params }: { params: Promise<{ t
           {questions.length ? (
             <BriefClarifyForm token={token} questions={questions} />
           ) : (
-            <div className="rounded-2xl border border-white/10 bg-card p-8 text-center text-muted-foreground">
+            <div className="rounded-2xl border border-fg/10 bg-card p-8 text-center text-muted-foreground">
               Одоогоор хариулах асуулт алга. Бид удахгүй тантай холбогдоно.
             </div>
           )}

@@ -25,7 +25,7 @@ export async function Footer({ logoUrl }: { logoUrl?: string | null }) {
     "Нөөц": t("colResources"),
   };
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-ink">
+    <footer className="relative overflow-hidden border-t border-fg/10 bg-card">
       <div className="absolute -top-40 left-1/2 h-80 w-[800px] -translate-x-1/2 glow-accent opacity-50" />
       <div className="container-wide relative py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
@@ -68,7 +68,7 @@ export async function Footer({ logoUrl }: { logoUrl?: string | null }) {
           ))}
         </div>
 
-        <div className="mt-14 grid gap-8 rounded-3xl border border-white/10 bg-white/[0.02] p-8 lg:grid-cols-2 lg:items-center">
+        <div className="mt-14 grid gap-8 rounded-3xl border border-fg/10 bg-fg/[0.02] p-8 lg:grid-cols-2 lg:items-center">
           <div>
             <h4 className="text-xl font-semibold">{t("newsletterTitle")}</h4>
             <p className="mt-2 text-sm text-muted-foreground">{t("newsletterSubtitle")}</p>
@@ -76,7 +76,7 @@ export async function Footer({ logoUrl }: { logoUrl?: string | null }) {
           <NewsletterForm />
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-6 border-t border-fg/10 pt-8 sm:flex-row">
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} {siteConfig.name}. {t("rights")}
           </p>
@@ -92,7 +92,7 @@ export async function Footer({ logoUrl }: { logoUrl?: string | null }) {
                   rel="noreferrer"
                   aria-label={meta.label}
                   title={meta.label}
-                  className="flex size-10 items-center justify-center rounded-full border border-white/10 text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
+                  className="flex size-10 items-center justify-center rounded-full border border-fg/10 text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
                 >
                   <Icon className="size-4" />
                 </a>

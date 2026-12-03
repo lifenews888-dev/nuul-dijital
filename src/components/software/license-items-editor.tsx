@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { emptyItem, guideFor, itemGaps, type RequestedItem } from "@/data/license-guide";
 
 const SELECT =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground outline-none transition-colors focus:border-accent";
+  "h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] px-3 text-sm text-foreground outline-none transition-colors focus:border-accent";
 
 type VendorOption = { slug: string; name: string };
 
@@ -47,7 +47,7 @@ export function LicenseItemsEditor({
         const unit = fam?.unit ?? g?.unit ?? "лиценз";
         const gaps = showGaps ? itemGaps(item) : [];
         return (
-          <div key={i} className={cn("rounded-2xl border bg-white/[0.02] p-4", gaps.length ? "border-warning/40" : "border-white/10")}>
+          <div key={i} className={cn("rounded-2xl border bg-fg/[0.02] p-4", gaps.length ? "border-warning/40" : "border-fg/10")}>
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-semibold">Лиценз {i + 1}</span>
               {value.length > 1 && (
@@ -192,7 +192,7 @@ export function LicenseItemsEditor({
                             set(i, { product: o.family, edition: o.edition, model: "" });
                             setHelpOpen(null);
                           }}
-                          className="rounded-lg border border-white/10 px-3 py-2 text-left text-sm hover:border-accent"
+                          className="rounded-lg border border-fg/10 px-3 py-2 text-left text-sm hover:border-accent"
                         >
                           {o.label} <span className="text-muted-foreground">→ {o.edition}</span>
                         </button>

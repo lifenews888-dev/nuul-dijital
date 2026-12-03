@@ -48,14 +48,14 @@ export default async function OfficialLicencePage({ params }: { params: Promise<
       </section>
 
       <section className="container-wide pb-14">
-        <div className="rounded-3xl border border-white/10 bg-card p-6 sm:p-8">
+        <div className="rounded-3xl border border-fg/10 bg-card p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <SearchCheck className="size-6 text-accent" aria-hidden />
             <h2 className="text-2xl font-bold tracking-tight">Лиценз албан ёсны эсэхийг яаж шалгах вэ</h2>
           </div>
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             {OFFICIAL_CHECKS.map((c) => (
-              <div key={c.vendor} className="rounded-2xl border border-white/10 p-4">
+              <div key={c.vendor} className="rounded-2xl border border-fg/10 p-4">
                 <dt className="font-semibold">{c.vendor}</dt>
                 <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.how}</dd>
               </div>

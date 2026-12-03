@@ -22,7 +22,7 @@ export function DomainSearchTeaser() {
   };
 
   return (
-    <div className="mt-8 w-full max-w-xl rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur sm:p-5">
+    <div className="mt-8 w-full max-w-xl rounded-2xl border border-fg/10 bg-fg/[0.03] p-4 backdrop-blur sm:p-5">
       <div className="mb-3 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
         <Globe className="size-4 text-accent" aria-hidden />
         <span>{t("title")}</span>

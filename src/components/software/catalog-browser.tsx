@@ -19,7 +19,7 @@ function VendorChips({ vendors, all }: { vendors: string[]; all: SoftwareVendor[
       {vendors.map((slug) => (
         <span
           key={slug}
-          className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-muted-foreground"
+          className="rounded-full border border-fg/10 bg-fg/[0.03] px-2.5 py-0.5 text-[11px] text-muted-foreground"
         >
           {findVendor(all, slug)?.name}
         </span>
@@ -32,7 +32,7 @@ function CategoryRow({ category, vendors }: { category: SoftwareCategory; vendor
   return (
     <Link
       href={`/software/category/${category.slug}`}
-      className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-white/[0.03]"
+      className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-fg/[0.03]"
     >
       <span className="text-sm font-medium text-foreground">{category.title}</span>
       <VendorChips vendors={category.vendors} all={vendors} />
@@ -72,7 +72,7 @@ export function CatalogBrowser({ catalogue }: { catalogue: SoftwareCatalogue }) 
                   <Link
                     key={v.slug}
                     href={`/software/${v.slug}`}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm transition-colors hover:border-white/25"
+                    className="rounded-full border border-fg/10 bg-fg/[0.03] px-4 py-2 text-sm transition-colors hover:border-fg/25"
                   >
                     {v.name}
                   </Link>
@@ -87,7 +87,7 @@ export function CatalogBrowser({ catalogue }: { catalogue: SoftwareCatalogue }) 
                 <span className="size-1.5 rounded-full bg-accent" />
                 Ангилал
               </h2>
-              <div className="mt-4 divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/10 bg-card">
+              <div className="mt-4 divide-y divide-fg/5 overflow-hidden rounded-3xl border border-fg/10 bg-card">
                 {results.categories.map((c) => (
                   <CategoryRow key={c.slug} category={c} vendors={catalogue.vendors} />
                 ))}
@@ -113,7 +113,7 @@ export function CatalogBrowser({ catalogue }: { catalogue: SoftwareCatalogue }) 
                 <h2 className="text-2xl font-bold tracking-tight">{g.label}</h2>
                 <span className="text-sm text-muted-foreground">{g.items.length} ангилал</span>
               </div>
-              <div className="mt-6 divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/10 bg-card">
+              <div className="mt-6 divide-y divide-fg/5 overflow-hidden rounded-3xl border border-fg/10 bg-card">
                 {g.items.map((c) => (
                   <CategoryRow key={c.slug} category={c} vendors={catalogue.vendors} />
                 ))}

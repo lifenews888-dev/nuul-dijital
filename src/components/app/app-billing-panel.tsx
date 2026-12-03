@@ -172,7 +172,7 @@ export function AppBillingPanel() {
         </div>
 
         {subscriptions.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-10 text-center">
+          <div className="rounded-2xl border border-fg/10 bg-fg/5 px-6 py-10 text-center">
             <CreditCard className="mx-auto size-10 text-muted-foreground" />
             <p className="mt-4 text-muted-foreground">{t("subscriptionsEmpty")}</p>
           </div>
@@ -186,7 +186,7 @@ export function AppBillingPanel() {
               return (
                 <li
                   key={sub.id}
-                  className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4"
+                  className="rounded-2xl border border-fg/10 bg-fg/5 px-5 py-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -227,7 +227,7 @@ export function AppBillingPanel() {
         </div>
 
         {invoices.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-10 text-center">
+          <div className="rounded-2xl border border-fg/10 bg-fg/5 px-6 py-10 text-center">
             <FileText className="mx-auto size-10 text-muted-foreground" />
             <p className="mt-4 text-muted-foreground">{t("invoicesEmpty")}</p>
           </div>
@@ -239,7 +239,7 @@ export function AppBillingPanel() {
               return (
                 <li
                   key={invoice.id}
-                  className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4"
+                  className="rounded-2xl border border-fg/10 bg-fg/5 px-5 py-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -255,7 +255,7 @@ export function AppBillingPanel() {
                       className={`rounded-full px-3 py-1 text-xs font-medium ${
                         invoice.status === "PAID"
                           ? "border border-green-500/30 bg-green-500/10 text-green-400"
-                          : "border border-white/20 bg-white/5 text-muted-foreground"
+                          : "border border-fg/20 bg-fg/5 text-muted-foreground"
                       }`}
                     >
                       {t(statusKey)}

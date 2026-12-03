@@ -70,9 +70,9 @@ function statusBadgeClass(status: string): string {
     case "RESOLVED":
       return "bg-emerald-500/15 text-emerald-300";
     case "CLOSED":
-      return "bg-white/10 text-muted-foreground";
+      return "bg-fg/10 text-muted-foreground";
     default:
-      return "bg-white/10 text-muted-foreground";
+      return "bg-fg/10 text-muted-foreground";
   }
 }
 
@@ -238,7 +238,7 @@ export function AppSupportPanel() {
         {showCreate && (
           <form
             onSubmit={handleCreate}
-            className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-4"
+            className="space-y-3 rounded-xl border border-fg/10 bg-fg/[0.03] p-4"
           >
             <Input
               value={subject}
@@ -251,7 +251,7 @@ export function AppSupportPanel() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm"
+                className="rounded-lg border border-fg/10 bg-fg/[0.03] px-3 py-2 text-sm"
               >
                 {Object.keys(CATEGORY_KEYS).map((key) => (
                   <option key={key} value={key} className="bg-card">
@@ -262,7 +262,7 @@ export function AppSupportPanel() {
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm"
+                className="rounded-lg border border-fg/10 bg-fg/[0.03] px-3 py-2 text-sm"
               >
                 {Object.keys(PRIORITY_KEYS).map((key) => (
                   <option key={key} value={key} className="bg-card">
@@ -303,7 +303,7 @@ export function AppSupportPanel() {
         )}
 
         {listState === "ready" && tickets.length === 0 && !showCreate && (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center">
+          <div className="rounded-xl border border-fg/10 bg-fg/[0.03] p-8 text-center">
             <LifeBuoy className="mx-auto mb-3 size-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{t("empty")}</p>
           </div>
@@ -320,7 +320,7 @@ export function AppSupportPanel() {
                     "w-full rounded-xl border p-4 text-left transition-colors",
                     selectedId === ticket.id
                       ? "border-accent/50 bg-accent/10"
-                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                      : "border-fg/10 bg-fg/[0.03] hover:bg-fg/[0.06]"
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -347,7 +347,7 @@ export function AppSupportPanel() {
         )}
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 lg:min-h-[420px]">
+      <div className="rounded-xl border border-fg/10 bg-fg/[0.03] p-4 lg:min-h-[420px]">
         {!selectedId && (
           <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-sm text-muted-foreground">
             <LifeBuoy className="mb-3 size-8 opacity-50" />
@@ -364,7 +364,7 @@ export function AppSupportPanel() {
 
         {selectedId && detailState === "ready" && detail && (
           <div className="flex h-full flex-col">
-            <div className="mb-4 border-b border-white/10 pb-4">
+            <div className="mb-4 border-b border-fg/10 pb-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 className="text-lg font-semibold">{detail.subject}</h3>
@@ -398,7 +398,7 @@ export function AppSupportPanel() {
                     "max-w-[90%] rounded-xl px-4 py-3 text-sm",
                     msg.authorKind === "CUSTOMER"
                       ? "ml-auto bg-accent/15 text-foreground"
-                      : "mr-auto border border-white/10 bg-background/60"
+                      : "mr-auto border border-fg/10 bg-background/60"
                   )}
                 >
                   <p className="mb-1 text-xs font-medium text-muted-foreground">
@@ -417,7 +417,7 @@ export function AppSupportPanel() {
             </div>
 
             {canReply ? (
-              <form onSubmit={handleReply} className="mt-4 space-y-3 border-t border-white/10 pt-4">
+              <form onSubmit={handleReply} className="mt-4 space-y-3 border-t border-fg/10 pt-4">
                 <Textarea
                   value={replyBody}
                   onChange={(e) => setReplyBody(e.target.value)}
@@ -436,7 +436,7 @@ export function AppSupportPanel() {
                 </Button>
               </form>
             ) : (
-              <p className="mt-4 border-t border-white/10 pt-4 text-sm text-muted-foreground">
+              <p className="mt-4 border-t border-fg/10 pt-4 text-sm text-muted-foreground">
                 {t("ticketClosed")}
               </p>
             )}

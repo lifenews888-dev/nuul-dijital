@@ -54,7 +54,7 @@ export default async function SoftwarePricingPage({ params }: { params: Promise<
 
       <section className="container-wide py-14">
         {groups.size === 0 ? (
-          <div className="rounded-3xl border border-white/10 bg-card p-10 text-center">
+          <div className="rounded-3xl border border-fg/10 bg-card p-10 text-center">
             <p className="text-muted-foreground">Үнийн жагсаалт удахгүй нэмэгдэнэ. Одоогоор үнийн санал хүснэ үү.</p>
             <Button asChild variant="gradient" className="mt-6">
               <Link href="/software/request">
@@ -72,9 +72,9 @@ export default async function SoftwarePricingPage({ params }: { params: Promise<
                     Дэлгэрэнгүй →
                   </Link>
                 </div>
-                <div className="mt-5 overflow-x-auto rounded-2xl border border-white/10">
+                <div className="mt-5 overflow-x-auto rounded-2xl border border-fg/10">
                   <table className="w-full min-w-[560px] text-sm">
-                    <thead className="bg-white/[0.03] text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <thead className="bg-fg/[0.03] text-left text-xs uppercase tracking-wider text-muted-foreground">
                       <tr>
                         <th className="px-4 py-3 font-medium">Бүтээгдэхүүн</th>
                         <th className="px-4 py-3 font-medium">Хугацаа</th>
@@ -82,9 +82,9 @@ export default async function SoftwarePricingPage({ params }: { params: Promise<
                         <th className="px-4 py-3" />
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className="divide-y divide-fg/5">
                       {list.map((o) => (
-                        <tr key={o.sku} className="hover:bg-white/[0.02]">
+                        <tr key={o.sku} className="hover:bg-fg/[0.02]">
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               {o.image && (

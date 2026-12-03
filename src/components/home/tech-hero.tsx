@@ -36,20 +36,20 @@ function TerminalLine() {
 
   const done = n >= full.length;
   return (
-    <div className="mt-7 w-full max-w-xl overflow-hidden rounded-xl border border-white/10 bg-black/60 font-mono text-[13px] shadow-2xl shadow-accent/5 backdrop-blur">
-      <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+    <div className="mt-7 w-full max-w-xl overflow-hidden rounded-xl border border-fg/10 bg-black/60 font-mono text-[13px] shadow-2xl shadow-accent/5 backdrop-blur">
+      <div className="flex items-center gap-1.5 border-b border-fg/10 px-3 py-2">
         <span className="size-2.5 rounded-full bg-[#FF5F57]" />
         <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
         <span className="size-2.5 rounded-full bg-[#28C840]" />
-        <span className="ml-2 text-[11px] text-white/40">~/nuul — zsh</span>
+        <span className="ml-2 text-[11px] text-fg/40">~/nuul — zsh</span>
       </div>
       <div className="space-y-1 px-4 py-3 text-left">
-        <div className="text-white/90">
+        <div className="text-fg/90">
           <span className="text-accent-cyan">❯</span> {full.slice(0, n)}
-          {!done && <span className="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-white/80" />}
+          {!done && <span className="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-fg/80" />}
         </div>
         <div className={done ? "text-success transition-opacity duration-500" : "opacity-0"}>
-          ✓ {t("terminalDone")} <span className="hidden text-white/40 sm:inline">· https://танай-бизнес.mn</span>
+          ✓ {t("terminalDone")} <span className="hidden text-fg/40 sm:inline">· https://танай-бизнес.mn</span>
         </div>
       </div>
     </div>
@@ -74,7 +74,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
       <div className="container-wide relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] [&>*]:min-w-0">
         <div className="relative z-10 flex flex-col items-start">
           <motion.div {...fade(0)} className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white/70">
+            <span className="inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/5 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-fg/70">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
                 <span className="relative inline-flex size-2 rounded-full bg-success" />
@@ -86,7 +86,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
             </span>
           </motion.div>
 
-          <h1 className="mt-7 text-[clamp(2.4rem,5vw,4.6rem)] font-extrabold leading-[0.98] tracking-tight">
+          <h1 className="mt-7 text-[clamp(2.4rem,5vw,4.6rem)] font-light leading-[0.98] tracking-tight">
             <motion.span {...fade(0.1)} className="block">
               {t("title1")}
             </motion.span>
@@ -98,7 +98,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
             </motion.span>
           </h1>
 
-          <motion.p {...fade(0.45)} className="mt-6 max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
+          <motion.p {...fade(0.45)} className="mt-6 max-w-xl text-base leading-relaxed text-fg/65 sm:text-lg">
             {t("subtitle")}
           </motion.p>
 
@@ -114,7 +114,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
               asChild
               variant="outline"
               size="lg"
-              className="w-full border-white/20 bg-white/5 text-white hover:bg-white/10 sm:w-auto"
+              className="w-full border-fg/20 bg-fg/5 text-fg hover:bg-fg/10 sm:w-auto"
             >
               <Link href="/software/pricing">
                 <KeyRound className="size-4" /> {t("ctaSecondary")}
@@ -122,7 +122,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
             </Button>
           </motion.div>
 
-          <motion.ul {...fade(0.6)} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-white/45">
+          <motion.ul {...fade(0.6)} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-fg/45">
             {["QPay · И-баримт", "Албан ёсны лиценз", ".mn домэйн", "AI туслах 24/7"].map((x) => (
               <li key={x} className="flex items-center gap-1.5">
                 <span className="size-1 rounded-full bg-accent-cyan" /> {x}
@@ -160,7 +160,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
           className="container-wide relative mt-12 lg:mt-16"
         >
           <div
-            className={`grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 ${
+            className={`grid gap-px overflow-hidden rounded-2xl border border-fg/10 bg-fg/10 ${
               stats.length === 3 ? "grid-cols-3" : stats.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"
             }`}
           >
@@ -170,7 +170,7 @@ export function TechHero({ stats }: { stats: Stat[] }) {
                   {s.value}
                   <span className="text-accent-cyan">{s.suffix}</span>
                 </div>
-                <div className="mt-1 text-xs text-white/55 sm:text-sm">{s.label}</div>
+                <div className="mt-1 text-xs text-fg/55 sm:text-sm">{s.label}</div>
               </div>
             ))}
           </div>

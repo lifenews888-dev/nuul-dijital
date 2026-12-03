@@ -42,7 +42,7 @@ export default async function AboutPage({
       <section className="container-wide py-16">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal>
-            <h2 className="text-display-lg font-bold tracking-tight">
+            <h2 className="text-display-lg font-light tracking-[-0.035em]">
               {t.rich("missionTitle", { accent: Accent })}
             </h2>
           </Reveal>
@@ -58,7 +58,7 @@ export default async function AboutPage({
       {/* Stats */}
       {stats.length > 0 && (
       <section className="container-wide py-12">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-fg/10 bg-fg/5 lg:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="bg-card p-8 text-center">
               <Counter to={s.value} suffix={s.suffix} className="text-4xl font-bold" />
@@ -72,12 +72,12 @@ export default async function AboutPage({
       {/* Values */}
       <section className="container-wide py-16">
         <Reveal>
-          <h2 className="text-display-lg font-bold tracking-tight">{t("valuesTitle")}</h2>
+          <h2 className="text-display-lg font-light tracking-[-0.035em]">{t("valuesTitle")}</h2>
         </Reveal>
         <Stagger className="mt-10 grid gap-5 md:grid-cols-2">
           {values.map((v) => (
             <StaggerItem key={v.title}>
-              <div className="h-full rounded-3xl border border-white/10 bg-card p-8">
+              <div className="h-full rounded-3xl border border-fg/10 bg-card p-8">
                 <h3 className="text-xl font-semibold">{v.title}</h3>
                 <p className="mt-3 leading-relaxed text-muted-foreground">{v.description}</p>
               </div>
@@ -90,7 +90,7 @@ export default async function AboutPage({
       {team.length > 0 && (
       <section className="container-wide py-16">
         <Reveal>
-          <h2 className="text-display-lg font-bold tracking-tight">
+          <h2 className="text-display-lg font-light tracking-[-0.035em]">
             {t.rich("teamTitle", { accent: Accent })}
           </h2>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">{t("teamDesc")}</p>
@@ -103,7 +103,7 @@ export default async function AboutPage({
                   src={m.avatar}
                   name={m.name}
                   sizes="200px"
-                  className="mx-auto aspect-square rounded-3xl border border-white/10 text-3xl"
+                  className="mx-auto aspect-square rounded-3xl border border-fg/10 text-3xl"
                   imageClassName="grayscale transition-all duration-500 group-hover:grayscale-0"
                 />
                 <div className="mt-4 font-semibold">{m.name}</div>

@@ -41,7 +41,7 @@ export function TestimonialsSection({ items }: { items?: Item[] }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
-              className="rounded-3xl border border-white/10 bg-card p-8 text-center sm:p-12"
+              className="rounded-3xl border border-fg/10 bg-card p-8 text-center sm:p-12"
             >
               <div className="flex justify-center gap-1">
                 {Array.from({ length: t.rating }).map((_, i) => (
@@ -72,7 +72,7 @@ export function TestimonialsSection({ items }: { items?: Item[] }) {
             <button
               onClick={() => go(-1)}
               aria-label={tx("prev")}
-              className="flex size-11 items-center justify-center rounded-full border border-white/10 transition-colors hover:bg-white/10"
+              className="flex size-11 items-center justify-center rounded-full border border-fg/10 transition-colors hover:bg-fg/10"
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -83,7 +83,7 @@ export function TestimonialsSection({ items }: { items?: Item[] }) {
                   onClick={() => setIndex(i)}
                   aria-label={`${i + 1}`}
                   className={`h-2 rounded-full transition-all ${
-                    i === index ? "w-8 bg-accent" : "w-2 bg-white/20"
+                    i === index ? "w-8 bg-accent" : "w-2 bg-fg/20"
                   }`}
                 />
               ))}
@@ -91,7 +91,7 @@ export function TestimonialsSection({ items }: { items?: Item[] }) {
             <button
               onClick={() => go(1)}
               aria-label={tx("next")}
-              className="flex size-11 items-center justify-center rounded-full border border-white/10 transition-colors hover:bg-white/10"
+              className="flex size-11 items-center justify-center rounded-full border border-fg/10 transition-colors hover:bg-fg/10"
             >
               <ChevronRight className="size-5" />
             </button>

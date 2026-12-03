@@ -48,7 +48,7 @@ export default async function IndustryDetailPage({
       <section className="container-wide pb-16">
         <div className="grid gap-8 lg:grid-cols-2">
           <Reveal>
-            <div className="h-full rounded-3xl border border-white/10 bg-card p-8">
+            <div className="h-full rounded-3xl border border-fg/10 bg-card p-8">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <AlertTriangle className="size-5 text-warning" /> Нийтлэг сорилтууд
               </h2>
@@ -63,7 +63,7 @@ export default async function IndustryDetailPage({
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="h-full rounded-3xl border border-white/10 bg-card p-8">
+            <div className="h-full rounded-3xl border border-fg/10 bg-card p-8">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <Check className="size-5 text-success" /> Бидний шийдэл
               </h2>
@@ -86,7 +86,7 @@ export default async function IndustryDetailPage({
                 <ProjectCardLink
                   key={p!.slug}
                   project={p!}
-                  className="group rounded-2xl border border-white/10 bg-card p-6 transition-colors hover:border-white/20"
+                  className="group rounded-2xl border border-fg/10 bg-card p-6 transition-colors hover:border-fg/20"
                 >
                   <Badge>{p!.industry}</Badge>
                   <div className="mt-3 text-lg font-semibold">{p!.name}</div>
@@ -99,7 +99,7 @@ export default async function IndustryDetailPage({
                 <Link
                   key={c!.slug}
                   href={`/case-studies/${c!.slug}`}
-                  className="group rounded-2xl border border-white/10 bg-card p-6 transition-colors hover:border-white/20"
+                  className="group rounded-2xl border border-fg/10 bg-card p-6 transition-colors hover:border-fg/20"
                 >
                   <Badge variant="cyan">Кейс судалгаа</Badge>
                   <div className="mt-3 text-lg font-semibold">{c!.title}</div>

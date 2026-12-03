@@ -30,7 +30,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   }, [value]);
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+    <div className="flex items-start justify-between gap-3 rounded-xl border border-fg/10 bg-fg/[0.02] px-4 py-3">
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-0.5 break-all font-medium">{value}</p>
@@ -47,7 +47,7 @@ export function BankTransferPanel({ orderNumber, domain, totalAmount, bank, clas
   const locale = useLocale();
 
   return (
-    <div className={cn("space-y-4 rounded-2xl border border-white/10 bg-card/60 p-5", className)}>
+    <div className={cn("space-y-4 rounded-2xl border border-fg/10 bg-card/60 p-5", className)}>
       <div className="flex items-center gap-3">
         <div className="flex size-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
           <Building2 className="size-5" />
@@ -73,7 +73,7 @@ export function BankTransferPanel({ orderNumber, domain, totalAmount, bank, clas
           <CopyRow label={t("reference")} value={orderNumber} />
         </div>
       ) : (
-        <p className="rounded-xl border border-white/10 p-4 text-sm">
+        <p className="rounded-xl border border-fg/10 p-4 text-sm">
           Дансны мэдээллийг бид танд имэйлээр илгээнэ. Захиалгын дугаар: <strong>{orderNumber}</strong>
         </p>
       )}

@@ -61,7 +61,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
           <p className="mb-3 text-sm text-muted-foreground">Доорх хариултыг үнэтэй хамт илгээж болно, эсвэл «Зөвхөн хариултаа илгээх» товчоор тусад нь илгээнэ.</p>
           <div className="mb-3 space-y-2">
             {questions.map((q, i) => (
-              <div key={i} className="whitespace-pre-line rounded-xl border border-white/10 bg-background/60 p-3 text-sm">{q}</div>
+              <div key={i} className="whitespace-pre-line rounded-xl border border-fg/10 bg-background/60 p-3 text-sm">{q}</div>
             ))}
           </div>
           <Textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={4} placeholder="Хариулт: хөнгөлөлт, нөхцөл, нийлүүлэх хугацаа …" />
@@ -77,12 +77,12 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
         </section>
       )}
 
-      <section className="rounded-2xl border border-white/10 bg-card p-6">
+      <section className="rounded-2xl border border-fg/10 bg-card p-6">
         <h2 className="mb-1 text-lg font-semibold">1. Дилерийн үнэ оруулах</h2>
         <p className="mb-4 text-sm text-muted-foreground">Нэг лицензийн (нэг хэрэглэгч/төхөөрөмж) нэг хугацааны дилерийн үнэ, НӨАТ-тэй (порталд харагддаг шиг).</p>
         <div className="flex flex-col gap-3">
           {lines.map((l, i) => (
-            <div key={i} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[1fr_80px_90px_120px_90px_auto] sm:items-end">
+            <div key={i} className="grid gap-2 rounded-xl border border-fg/10 p-3 sm:grid-cols-[1fr_80px_90px_120px_90px_auto] sm:items-end">
               <label className="flex flex-col gap-1 text-xs">
                 <span className="text-muted-foreground">Бүтээгдэхүүн / SKU</span>
                 <Input value={l.name} onChange={(e) => set(i, { name: e.target.value })} />
@@ -104,7 +104,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
                 <select
                   value={l.currency}
                   onChange={(e) => set(i, { currency: e.target.value as Line["currency"] })}
-                  className="h-11 rounded-xl border border-white/10 bg-white/[0.03] px-2 text-sm"
+                  className="h-11 rounded-xl border border-fg/10 bg-fg/[0.03] px-2 text-sm"
                 >
                   <option value="USD">USD</option>
                   <option value="MNT">MNT</option>
@@ -137,7 +137,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-card p-6">
+      <section className="rounded-2xl border border-fg/10 bg-card p-6">
         <h2 className="mb-1 text-lg font-semibold">2. Эсвэл эцсийн хэрэглэгчээс тодруулах</h2>
         <p className="mb-4 text-sm text-muted-foreground">Асуулт тань эцсийн хэрэглэгч рүү шууд очиж, хариулт нь танд имэйлээр ирнэ.</p>
         <Textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={4} placeholder="Жишээ: Одоо ашиглаж буй лицензийн серийн дугаар? Commercial эсвэл Education үү?" />
@@ -152,7 +152,7 @@ export function DistributorReply({ token, initial, questions = [] }: { token: st
         </Button>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-card p-6">
+      <section className="rounded-2xl border border-fg/10 bg-card p-6">
         <h2 className="mb-1 text-lg font-semibold">3. Нүүл Дижиталд бичих</h2>
         <p className="mb-4 text-sm text-muted-foreground">Бидний асуултад хариулах, эсвэл зөвхөн бидэнд хэлэх зүйл (эцсийн хэрэглэгчид харагдахгүй).</p>
         <Textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} placeholder="Жишээ: Үнэд НӨАТ орсон. Upgrade хувилбар нь …" />

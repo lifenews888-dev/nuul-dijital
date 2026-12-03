@@ -87,19 +87,19 @@ export function CatalogBook({
   return (
     <div className="catalog-book print-isolate">
       {/* ---------- Cover ---------- */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#070A12] px-6 py-14 sm:px-12 sm:py-20 print:min-h-[250mm] print:rounded-none print:border-0 print:px-0">
+      <section className="dark-island relative overflow-hidden rounded-[2rem] border border-fg/10 bg-[#070A12] px-6 py-14 sm:px-12 sm:py-20 print:min-h-[250mm] print:rounded-none print:border-0 print:px-0">
         <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-accent/20 blur-[120px] print:hidden" />
         <div className="pointer-events-none absolute inset-0 bg-grid-dark [background-size:40px_40px] opacity-50 [mask-image:linear-gradient(to_left,black,transparent_75%)] print:hidden" />
         <div className="relative max-w-3xl">
-          <div className="font-mono text-xs uppercase tracking-[0.25em] text-white/50">Nuul Digital · {edition.slice(0, 4)}</div>
-          <h1 className="mt-6 text-display-xl font-bold tracking-tight">
+          <div className="font-mono text-xs uppercase tracking-[0.25em] text-fg/50">Nuul Digital · {edition.slice(0, 4)}</div>
+          <h1 className="mt-6 text-display-xl font-light tracking-[-0.035em]">
             Програм хангамжийн <span className="text-gradient-accent">каталог</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fg/70">
             Байгууллагын хэрэгцээнд тохирох албан ёсны програм хангамжийг 8 бүлэгт ангилав. Бүлэг бүрт үйлдвэрлэгч,
             тэдний бүтээгдэхүүний шугам, тохирох салбарыг товч танилцуулна.
           </p>
-          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
+          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-fg/10 bg-fg/10">
             {[
               [String(chapters.length), "бүлэг"],
               [String(vendorCount), "үйлдвэрлэгч"],
@@ -107,7 +107,7 @@ export function CatalogBook({
             ].map(([v, l]) => (
               <div key={l} className="bg-[#070A12] p-4 text-center">
                 <dt className="font-mono text-3xl font-bold">{v}</dt>
-                <dd className="mt-1 text-xs text-white/55">{l}</dd>
+                <dd className="mt-1 text-xs text-fg/55">{l}</dd>
               </div>
             ))}
           </dl>
@@ -121,12 +121,12 @@ export function CatalogBook({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-full border border-fg/15 bg-fg/5 px-5 py-2.5 text-sm font-medium hover:bg-fg/10"
             >
               <Printer className="size-4" /> PDF болгох / хэвлэх
             </button>
           </div>
-          <p className="mt-8 flex items-center gap-2 text-xs text-white/45">
+          <p className="mt-8 flex items-center gap-2 text-xs text-fg/45">
             <ShieldCheck className="size-4 text-success" />
             Албан ёсны дистрибьютороор дамжуулан нийлүүлнэ. SKU, хувилбар, лицензийн нөхцөлийг үнийн санал гаргахдаа баталгаажуулна.
           </p>
@@ -142,7 +142,7 @@ export function CatalogBook({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Хайх: антивирус, CAD, нөөцлөлт…"
-              className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-10 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:border-accent/50"
+              className="h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] pl-10 pr-9 text-sm outline-none placeholder:text-muted-foreground focus:border-accent/50"
             />
             {q && (
               <button type="button" onClick={() => setQ("")} aria-label="Цэвэрлэх" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
@@ -158,12 +158,12 @@ export function CatalogBook({
                   href={`#ch-${c.id}`}
                   className={cn(
                     "flex items-baseline gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                    active === c.id ? "bg-accent/10 text-white" : "text-muted-foreground hover:bg-white/[0.03] hover:text-foreground"
+                    active === c.id ? "bg-accent/10 text-white" : "text-muted-foreground hover:bg-fg/[0.03] hover:text-foreground"
                   )}
                 >
-                  <span className={cn("font-mono text-xs", active === c.id ? "text-accent-cyan" : "text-white/35")}>{pad(c.id)}</span>
+                  <span className={cn("font-mono text-xs", active === c.id ? "text-accent-cyan" : "text-fg/35")}>{pad(c.id)}</span>
                   <span className="flex-1 leading-snug">{c.title}</span>
-                  <span className="text-[11px] text-white/35">{c.entries.length}</span>
+                  <span className="text-[11px] text-fg/35">{c.entries.length}</span>
                 </a>
               </li>
             ))}
@@ -178,7 +178,7 @@ export function CatalogBook({
         {/* ---------- Chapters ---------- */}
         <div className="flex flex-col gap-20">
           {filtered.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/10 p-12 text-center text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-fg/10 p-12 text-center text-muted-foreground">
               Илэрц олдсонгүй. Өөр үгээр хайх эсвэл{" "}
               <Link href="/software/request" className="text-accent-cyan hover:underline">
                 үнийн санал хүсэх
@@ -189,10 +189,10 @@ export function CatalogBook({
 
           {filtered.map((c) => (
             <section key={c.id} id={`ch-${c.id}`} data-ch={c.id} className="catalog-chapter scroll-mt-28">
-              <header className="border-b border-white/10 pb-6">
+              <header className="border-b border-fg/10 pb-6">
                 <div className="font-mono text-xs uppercase tracking-[0.25em] text-accent-cyan">Бүлэг {pad(c.id)}</div>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{c.title}</h2>
-                <div className="mt-1 font-mono text-xs text-white/40">{c.subtitle}</div>
+                <div className="mt-1 font-mono text-xs text-fg/40">{c.subtitle}</div>
                 {c.need && <p className="mt-4 max-w-2xl text-muted-foreground">{c.need}</p>}
               </header>
 
@@ -200,16 +200,16 @@ export function CatalogBook({
                 {c.entries.map((e) => (
                   <article
                     key={e.key}
-                    className="catalog-entry rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-7"
+                    className="catalog-entry rounded-2xl border border-fg/10 bg-fg/[0.02] p-6 sm:p-7"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">{e.vendorName}</div>
+                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-fg/45">{e.vendorName}</div>
                         <h3 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">{e.title}</h3>
                       </div>
                       <div className="flex items-center gap-2">
                         {e.fromMnt != null && (
-                          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm font-semibold">
+                          <span className="rounded-full border border-fg/10 bg-fg/5 px-3 py-1 text-sm font-semibold">
                             ₮{fmt(e.fromMnt)}-өөс
                           </span>
                         )}
@@ -220,12 +220,12 @@ export function CatalogBook({
                     </div>
                     <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{e.intro}</p>
 
-                    <div className="mt-5 divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.07]">
+                    <div className="mt-5 divide-y divide-fg/[0.06] overflow-hidden rounded-xl border border-fg/[0.07]">
                       {e.lines.map((l) => (
                         <div key={l.name} className="grid gap-1 p-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)_minmax(0,1fr)] sm:gap-5">
                           <div className="font-semibold">{l.name}</div>
                           <div className="text-sm leading-relaxed text-muted-foreground">{l.desc}</div>
-                          <div className="text-xs leading-relaxed text-white/50 sm:text-right">{l.sectors}</div>
+                          <div className="text-xs leading-relaxed text-fg/50 sm:text-right">{l.sectors}</div>
                         </div>
                       ))}
                     </div>
@@ -240,7 +240,7 @@ export function CatalogBook({
                       {e.hasPage && (
                         <Link
                           href={`/software/${e.vendorSlug}`}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80 hover:bg-white/5"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-fg/15 px-4 py-2 text-sm text-fg/80 hover:bg-fg/5"
                         >
                           {e.vendorName} <ArrowUpRight className="size-3.5" />
                         </Link>
@@ -253,7 +253,7 @@ export function CatalogBook({
           ))}
 
           {/* Colophon — the back page of the book */}
-          <footer className="catalog-chapter rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-sm text-muted-foreground sm:p-8">
+          <footer className="catalog-chapter rounded-2xl border border-fg/10 bg-fg/[0.02] p-6 text-sm text-muted-foreground sm:p-8">
             <div className="font-semibold text-foreground">Нүүл Дижитал ХХК · nuul.digital</div>
             <p className="mt-2">
               Логос төв, 7 давхар, 701 тоот, Чингэлтэй дүүрэг, Улаанбаатар · +976 8080 1677 · info@nuul.digital

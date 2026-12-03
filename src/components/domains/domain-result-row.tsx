@@ -24,7 +24,7 @@ export function DomainResultRow({ result, onBuy, onRetry, buying }: Props) {
     <li
       role="listitem"
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-white/10 bg-card/60 p-4 transition-colors sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-4 rounded-2xl border border-fg/10 bg-card/60 p-4 transition-colors sm:flex-row sm:items-center sm:justify-between",
         muted && "opacity-75"
       )}
     >

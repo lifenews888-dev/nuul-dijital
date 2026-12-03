@@ -21,7 +21,7 @@ export function Pillars({ services }: { services: Service[] }) {
   const others = services.filter((s) => s.slug !== "web-development");
 
   const card =
-    "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#080B13] p-7 sm:p-9 transition-colors hover:border-white/20";
+    "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-fg/10 bg-card p-7 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-20px_rgba(15,23,42,0.2)] dark:shadow-none sm:p-9 transition-colors hover:border-fg/20";
 
   return (
     <section id="services" className="relative overflow-x-clip py-24 lg:py-32">
@@ -46,13 +46,13 @@ export function Pillars({ services }: { services: Service[] }) {
                 <span className="flex size-14 items-center justify-center rounded-2xl bg-accent/15 text-accent">
                   <Code2 className="size-7" />
                 </span>
-                <span className="font-mono text-xs text-white/40">web.build()</span>
+                <span className="font-mono text-xs text-fg/40">web.build()</span>
               </div>
               <h3 className="mt-8 text-2xl font-bold tracking-tight sm:text-3xl">{t("webTitle")}</h3>
               <p className="mt-3 leading-relaxed text-muted-foreground">{t("webDesc")}</p>
               <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                 {webPoints.map((p) => (
-                  <li key={p} className="flex items-center gap-2 text-sm text-white/80">
+                  <li key={p} className="flex items-center gap-2 text-sm text-fg/80">
                     <Check className="size-4 shrink-0 text-accent-cyan" /> {p}
                   </li>
                 ))}
@@ -66,7 +66,7 @@ export function Pillars({ services }: { services: Service[] }) {
                 </a>
                 <Link
                   href="/services/web-development"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white/80 hover:bg-white/5"
+                  className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-5 py-2.5 text-sm font-medium text-fg/80 hover:bg-fg/5"
                 >
                   {tc("learnMore")}
                 </Link>
@@ -95,7 +95,7 @@ export function Pillars({ services }: { services: Service[] }) {
               <p className="mt-3 leading-relaxed text-muted-foreground">{t("licDesc")}</p>
               <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                 {licPoints.map((p) => (
-                  <li key={p} className="flex items-center gap-2 text-sm text-white/80">
+                  <li key={p} className="flex items-center gap-2 text-sm text-fg/80">
                     <Check className="size-4 shrink-0 text-accent-cyan" /> {p}
                   </li>
                 ))}
@@ -103,13 +103,13 @@ export function Pillars({ services }: { services: Service[] }) {
               <div className="mt-auto flex flex-wrap gap-3 pt-8">
                 <Link
                   href="/software/pricing"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fg/90"
                 >
                   {t("licCta")} <ArrowRight className="size-4" />
                 </Link>
                 <Link
                   href="/software"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white/80 hover:bg-white/5"
+                  className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-5 py-2.5 text-sm font-medium text-fg/80 hover:bg-fg/5"
                 >
                   {t("allVendors")}
                 </Link>
@@ -124,7 +124,7 @@ export function Pillars({ services }: { services: Service[] }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.6 }}
-          className="mt-5 grid items-center gap-6 rounded-3xl border border-white/10 bg-gradient-to-r from-accent/10 via-transparent to-accent-cyan/10 p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]"
+          className="mt-5 grid items-center gap-6 rounded-3xl border border-fg/10 bg-gradient-to-r from-accent/10 via-transparent to-accent-cyan/10 p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]"
         >
           <div>
             <h3 className="text-xl font-bold sm:text-2xl">{t("domainTitle")}</h3>
@@ -142,7 +142,7 @@ export function Pillars({ services }: { services: Service[] }) {
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-white/75 transition-colors hover:border-accent/40 hover:text-white"
+                className="rounded-full border border-fg/10 bg-fg/[0.03] px-3.5 py-1.5 text-sm text-fg/75 transition-colors hover:border-accent/40 hover:text-fg"
               >
                 {s.title}
               </Link>

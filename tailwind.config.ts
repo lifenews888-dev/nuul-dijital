@@ -24,6 +24,8 @@ const config: Config = {
           cyan: "#06B6D4",
           foreground: "#FFFFFF",
         },
+        // Foreground at any alpha: `fg/10` is a hairline in either theme
+        fg: "hsl(var(--foreground) / <alpha-value>)",
         // Semantic (CSS variables -> theme aware)
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",

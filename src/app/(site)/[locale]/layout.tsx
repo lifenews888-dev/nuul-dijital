@@ -5,6 +5,7 @@ import { inter } from "@/lib/fonts";
 import { buildMetadata } from "@/lib/seo";
 import { routing, type Locale } from "@/i18n/routing";
 import { SiteChrome } from "@/components/layout/site-chrome";
+import { ThemeScript } from "@/components/theme/theme-script";
 import "../../globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A0A",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0A0A0A" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F9FB" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -44,6 +48,9 @@ export default async function SiteLayout({
 
   return (
     <html lang={locale} className={`${inter.variable} dark`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-screen bg-background antialiased">
         <SiteChrome>{children}</SiteChrome>
       </body>

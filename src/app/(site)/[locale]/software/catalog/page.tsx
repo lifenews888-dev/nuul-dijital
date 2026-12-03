@@ -96,7 +96,7 @@ export default async function SoftwareCatalogPage({
 
       {/* The index at the back of the book: every category, by vendor */}
       <section className="no-print container-wide pb-24">
-        <div className="mb-8 border-t border-white/10 pt-12">
+        <div className="mb-8 border-t border-fg/10 pt-12">
           <div className="font-mono text-xs uppercase tracking-[0.25em] text-accent-cyan">Индекс</div>
           <h2 className="mt-3 text-3xl font-bold tracking-tight">
             {stats.categories} ангиллаар хайх

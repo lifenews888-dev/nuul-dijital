@@ -23,7 +23,7 @@ export function WhyNuul({ values }: { values: Value[] }) {
               <span className="size-1.5 rounded-full bg-accent" />
               {t("label")}
             </span>
-            <h2 className="mt-6 text-display-lg font-bold tracking-tight">
+            <h2 className="mt-6 text-display-lg font-light tracking-[-0.035em]">
               {t.rich("title", {
                 br: () => <br />,
                 accent: (c) => <span className="text-gradient-accent">{c}</span>,
@@ -38,9 +38,9 @@ export function WhyNuul({ values }: { values: Value[] }) {
           <Stagger className="flex flex-col gap-4">
             {values.map((v) => (
               <StaggerItem key={v.title}>
-                <div className="group rounded-3xl border border-white/10 bg-card p-7 transition-all duration-300 hover:border-accent/30 hover:bg-card/80">
+                <div className="group rounded-3xl border border-fg/10 bg-card p-7 transition-all duration-300 hover:border-accent/30 hover:bg-card/80">
                   <div className="flex items-start gap-4">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-fg">
                       <Check className="size-5" />
                     </div>
                     <div>

@@ -31,7 +31,7 @@ function initialItem(vendor?: string, product?: string, seats?: number): Request
 /** A numbered block of the request — the form reads like a short brief, not one long column. */
 function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <fieldset className="rounded-3xl border border-white/10 bg-white/[0.015] p-5 sm:p-7">
+    <fieldset className="rounded-3xl border border-fg/10 bg-fg/[0.015] p-5 sm:p-7">
       <legend className="sr-only">{title}</legend>
       <div className="mb-6 flex items-start gap-4">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-cyan font-mono text-sm font-bold text-white">
@@ -48,7 +48,7 @@ function Section({ n, title, hint, children }: { n: number; title: string; hint?
 }
 
 const SELECT_CLASS =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-foreground outline-none transition-colors focus:border-accent";
+  "h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] px-4 text-sm text-foreground outline-none transition-colors focus:border-accent";
 
 export function SoftwareQuoteForm({
   vendor,

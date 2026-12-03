@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/reveal";
+import { MaskRise } from "@/components/motion/mask-rise";
 
 type SectionHeadingProps = {
   label?: string;
@@ -35,11 +36,9 @@ export function SectionHeading({
           </span>
         </Reveal>
       )}
-      <Reveal delay={0.05}>
-        <Tag className="max-w-3xl text-display-lg font-bold tracking-tight text-foreground">
-          {title}
-        </Tag>
-      </Reveal>
+      <Tag className="max-w-3xl text-display-lg font-light tracking-[-0.035em] text-foreground">
+        <MaskRise inView delay={0.05}>{title}</MaskRise>
+      </Tag>
       {description && (
         <Reveal delay={0.1}>
           <p

@@ -13,10 +13,10 @@ const buttonVariants = cva(
         gradient:
           "bg-accent-gradient text-white shadow-lg shadow-accent/25 hover:shadow-xl hover:shadow-accent/40 hover:brightness-110",
         outline:
-          "border border-white/15 bg-white/5 text-foreground backdrop-blur hover:bg-white/10 hover:border-white/25",
-        ghost: "text-foreground hover:bg-white/5",
+          "border border-fg/15 bg-fg/5 text-foreground backdrop-blur hover:bg-fg/10 hover:border-fg/25",
+        ghost: "text-foreground hover:bg-fg/5",
         light:
-          "bg-white text-ink hover:bg-white/90 shadow-lg",
+          "bg-white text-ink hover:bg-fg/90 shadow-lg",
         link: "text-accent underline-offset-4 hover:underline rounded-none",
       },
       size: {

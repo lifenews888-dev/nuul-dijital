@@ -14,7 +14,7 @@ export function AppPageHeader({ icon: Icon, titleKey, subtitleKey }: Props) {
 
   return (
     <div className="mb-8 flex items-center gap-3">
-      <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+      <div className="flex size-10 items-center justify-center rounded-xl border border-fg/10 bg-fg/5">
         <Icon className="size-5 text-accent" />
       </div>
       <div>

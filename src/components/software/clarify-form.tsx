@@ -9,7 +9,7 @@ import { LicenseItemsEditor } from "@/components/software/license-items-editor";
 import { ORG_TYPES, itemGaps, type RequestedItem } from "@/data/license-guide";
 
 const SELECT =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-foreground outline-none focus:border-accent";
+  "h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] px-4 text-sm text-foreground outline-none focus:border-accent";
 
 /** The buyer fills in what the distributor needs, from the link in our email. */
 export function ClarifyForm({

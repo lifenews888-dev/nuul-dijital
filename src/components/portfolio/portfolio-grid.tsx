@@ -33,7 +33,7 @@ export function PortfolioGrid({ projects }: { projects: Project[] }) {
               "rounded-full border px-4 py-2 text-sm font-medium transition-all",
               filter === ind
                 ? "border-accent bg-accent text-white"
-                : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20 hover:text-foreground"
+                : "border-fg/10 bg-fg/[0.02] text-muted-foreground hover:border-fg/20 hover:text-foreground"
             )}
           >
             {ind === ALL ? t("all") : ind}
@@ -54,7 +54,7 @@ export function PortfolioGrid({ projects }: { projects: Project[] }) {
             >
               <ProjectCardLink
                 project={p}
-                className="group block overflow-hidden rounded-3xl border border-white/10 bg-card"
+                className="group block overflow-hidden rounded-3xl border border-fg/10 bg-card"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
@@ -65,7 +65,7 @@ export function PortfolioGrid({ projects }: { projects: Project[] }) {
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent opacity-60" />
-                  <div className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-md transition-colors group-hover:bg-accent">
+                  <div className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-fg/10 backdrop-blur-md transition-colors group-hover:bg-accent">
                     <ArrowUpRight className="size-5" />
                   </div>
                 </div>

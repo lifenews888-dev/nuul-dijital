@@ -29,7 +29,7 @@ export async function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | 
             />
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {details.map((d) => (
-                <div key={d.label} className="rounded-2xl border border-white/10 bg-card p-5">
+                <div key={d.label} className="rounded-2xl border border-fg/10 bg-card p-5">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
                     <d.icon className="size-5" />
                   </div>
@@ -48,7 +48,7 @@ export async function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | 
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-card p-6 sm:p-8">
+          <div className="rounded-3xl border border-fg/10 bg-card p-6 sm:p-8">
             <Tabs defaultValue="message">
               <TabsList>
                 <TabsTrigger value="message">

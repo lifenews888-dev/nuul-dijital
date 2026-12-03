@@ -9,9 +9,9 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl bg-white/[0.04]",
+        "relative overflow-hidden rounded-xl bg-fg/[0.04]",
         "before:absolute before:inset-0 before:-translate-x-full",
-        "before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/[0.06] before:to-transparent",
+        "before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-fg/[0.06] before:to-transparent",
         className
       )}
     />
@@ -21,7 +21,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** A card skeleton matching the portfolio/blog card shape. */
 export function CardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl border border-white/10 bg-card">
+    <div className="overflow-hidden rounded-3xl border border-fg/10 bg-card">
       <Skeleton className="aspect-[16/10] rounded-none" />
       <div className="flex flex-col gap-3 p-6">
         <Skeleton className="h-5 w-24" />

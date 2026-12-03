@@ -160,13 +160,13 @@ export function AiAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 right-6 z-50 flex h-[560px] max-h-[80svh] w-[calc(100vw-3rem)] max-w-[380px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-card shadow-2xl"
+            className="fixed bottom-6 right-6 z-50 flex h-[560px] max-h-[80svh] w-[calc(100vw-3rem)] max-w-[380px] flex-col overflow-hidden rounded-3xl border border-fg/10 bg-card shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-accent/10 to-accent-cyan/10 p-4">
+            <div className="flex items-center justify-between border-b border-fg/10 bg-gradient-to-r from-accent/10 to-accent-cyan/10 p-4">
               <div className="flex items-center gap-3">
                 <div className="flex size-10 items-center justify-center rounded-full bg-accent-gradient">
-                  <Bot className="size-5 text-white" />
+                  <Bot className="size-5 text-fg" />
                 </div>
                 <div>
                   <div className="text-sm font-bold">{t("title")}</div>
@@ -175,7 +175,7 @@ export function AiAssistant() {
                   </div>
                 </div>
               </div>
-              <button onClick={() => setOpen(false)} aria-label={t("close")} className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">
+              <button onClick={() => setOpen(false)} aria-label={t("close")} className="rounded-lg p-1.5 text-muted-foreground hover:bg-fg/5 hover:text-foreground">
                 <X className="size-5" />
               </button>
             </div>
@@ -187,7 +187,7 @@ export function AiAssistant() {
                   <div
                     className={cn(
                       "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                      m.role === "user" ? "bg-accent text-white" : "bg-white/5 text-foreground"
+                      m.role === "user" ? "bg-accent text-white" : "bg-fg/5 text-foreground"
                     )}
                   >
                     {m.role === "assistant" ? <RichText text={m.content} /> : m.content}
@@ -196,7 +196,7 @@ export function AiAssistant() {
               ))}
               {loading && (
                 <div className="flex justify-start">
-                  <div className="flex items-center gap-1.5 rounded-2xl bg-white/5 px-4 py-3">
+                  <div className="flex items-center gap-1.5 rounded-2xl bg-fg/5 px-4 py-3">
                     {[0, 1, 2].map((d) => (
                       <span
                         key={d}
@@ -213,7 +213,7 @@ export function AiAssistant() {
                     <button
                       key={q}
                       onClick={() => send(q)}
-                      className="rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                      className="rounded-full border border-fg/10 bg-fg/[0.02] px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
                     >
                       {q}
                     </button>
@@ -228,13 +228,13 @@ export function AiAssistant() {
                 e.preventDefault();
                 send(input);
               }}
-              className="flex items-center gap-2 border-t border-white/10 p-3"
+              className="flex items-center gap-2 border-t border-fg/10 p-3"
             >
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t("placeholder")}
-                className="flex-1 rounded-xl border border-input bg-white/[0.03] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent/50 focus:outline-none"
+                className="flex-1 rounded-xl border border-input bg-fg/[0.03] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-accent/50 focus:outline-none"
               />
               <button
                 type="submit"

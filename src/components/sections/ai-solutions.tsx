@@ -32,7 +32,7 @@ export function AISolutions() {
               <Bot className="size-3.5" />
               {t("badge")}
             </span>
-            <h2 className="mt-6 text-display-lg font-bold tracking-tight">
+            <h2 className="mt-6 text-display-lg font-light tracking-[-0.035em]">
               {t.rich("title", {
                 accent: (c) => (
                   <span className="bg-gradient-to-r from-accent to-accent-cyan bg-clip-text text-transparent">
@@ -48,7 +48,7 @@ export function AISolutions() {
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {capabilities.map((c, i) => (
                 <Reveal key={c.text} delay={i * 0.05}>
-                  <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                  <div className="flex items-center gap-3 rounded-2xl border border-fg/10 bg-fg/[0.02] p-4">
                     <c.icon className="size-5 shrink-0 text-accent-cyan" />
                     <span className="text-sm font-medium">{c.text}</span>
                   </div>
@@ -71,10 +71,10 @@ export function AISolutions() {
             transition={{ duration: 0.6 }}
             className="relative"
           >
-            <div className="rounded-3xl border border-white/10 bg-card p-6 shadow-2xl">
-              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+            <div className="rounded-3xl border border-fg/10 bg-card p-6 shadow-2xl">
+              <div className="flex items-center gap-3 border-b border-fg/10 pb-4">
                 <div className="flex size-10 items-center justify-center rounded-full bg-accent-gradient">
-                  <Bot className="size-5 text-white" />
+                  <Bot className="size-5 text-fg" />
                 </div>
                 <div>
                   <div className="text-sm font-semibold">{t("assistant")}</div>
@@ -98,7 +98,7 @@ export function AISolutions() {
                       className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                         m.role === "user"
                           ? "bg-accent text-white"
-                          : "bg-white/5 text-foreground"
+                          : "bg-fg/5 text-foreground"
                       }`}
                     >
                       {m.text}

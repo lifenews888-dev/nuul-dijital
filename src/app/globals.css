@@ -31,26 +31,45 @@
   }
 
   .light {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 4%;
+    --background: 220 20% 98%;
+    --foreground: 224 25% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 4%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
+    --card-foreground: 224 25% 8%;
+    --muted: 220 16% 94%;
+    --muted-foreground: 220 9% 38%;
+    --border: 220 13% 88%;
+    --input: 220 13% 86%;
     --ring: 221 83% 53%;
     --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --success: 142 71% 40%;
+    --success: 142 71% 34%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 45%;
+    --warning: 32 92% 40%;
     --warning-foreground: 0 0% 100%;
-    --error: 0 78% 53%;
+    --error: 0 78% 48%;
     --error-foreground: 0 0% 100%;
-    --info: 199 89% 44%;
+    --info: 199 89% 40%;
     --info-foreground: 0 0% 100%;
+  }
+
+  /*
+   * A piece of the dark brand inside a light page: terminals, code cards,
+   * anything drawn over the hero video. It re-declares the dark tokens so
+   * everything inside (fg/…, text-foreground, cards) keeps its dark look
+   * whatever the page theme is.
+   */
+  .dark-island {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 98%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 64%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    color: hsl(var(--foreground));
+    color-scheme: dark;
   }
 
   * {
@@ -64,6 +83,11 @@
   }
   html.light {
     color-scheme: light;
+  }
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
   }
   select option,
   select optgroup {
@@ -111,11 +135,11 @@
   }
 
   .text-gradient {
-    @apply bg-gradient-to-br from-white via-white to-white/40 bg-clip-text text-transparent;
+    @apply bg-gradient-to-br from-fg via-fg to-fg/40 bg-clip-text text-transparent;
   }
 
   .text-gradient-accent {
-    @apply bg-accent-gradient bg-clip-text text-transparent;
+    @apply bg-accent-gradient bg-clip-text font-normal text-transparent;
   }
 
   /*
@@ -127,7 +151,7 @@
    * keeps contrast independent of whatever happens to be underneath.
    */
   .surface-overlay {
-    @apply border border-white/10;
+    @apply border border-fg/10;
     /* Fully opaque: at 0.97 large page headings bled through the menu panel. */
     background: hsl(var(--card));
   }
@@ -272,7 +296,7 @@
 
   /* ---- Admin surfaces ---- */
   .admin-card {
-    @apply rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.035] to-white/[0.01] shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_20px_40px_-24px_rgba(0,0,0,0.6)];
+    @apply rounded-2xl border border-fg/[0.08] bg-gradient-to-b from-fg/[0.035] to-fg/[0.01] shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_20px_40px_-24px_rgba(0,0,0,0.6)];
   }
   .admin-backdrop {
     background:
@@ -282,7 +306,7 @@
   }
 
   .section-label {
-    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground;
+    @apply inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/5 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground;
   }
 }
 

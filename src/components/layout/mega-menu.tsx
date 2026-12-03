@@ -56,9 +56,9 @@ function PanelCard({
     <Link
       href={href}
       onClick={onNavigate}
-      className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-white/5"
+      className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-fg/5"
     >
-      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white">
+      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-fg">
         <Resolved className="size-4" />
       </span>
       <span className="min-w-0">
@@ -150,7 +150,7 @@ export function MegaMenu({
               {active && (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 -z-10 rounded-full bg-white/10"
+                  className="absolute inset-0 -z-10 rounded-full bg-fg/10"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
@@ -191,11 +191,11 @@ export function MegaMenu({
                           ))}
                         </div>
                         {g.href && (
-                          <div className="mt-1 border-t border-white/10 pt-3">
+                          <div className="mt-1 border-t border-fg/10 pt-3">
                             <Link
                               href={g.href}
                               onClick={close}
-                              className="group flex w-fit items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-white/5"
+                              className="group flex w-fit items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-fg/5"
                             >
                               {t("allServices")}
                               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />

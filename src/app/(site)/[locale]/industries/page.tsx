@@ -38,7 +38,7 @@ export default async function IndustriesPage({
             <Reveal key={ind.slug} delay={(i % 3) * 0.06}>
               <Link
                 href={`/industries/${ind.slug}`}
-                className="group flex h-full flex-col rounded-3xl border border-white/10 bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20"
+                className="group flex h-full flex-col rounded-3xl border border-fg/10 bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-fg/20"
               >
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">
                   <ind.icon className="size-6" />

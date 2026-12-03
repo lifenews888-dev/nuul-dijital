@@ -61,7 +61,7 @@ export function VideoEmbed({ url, title }: { url?: string | null; title: string 
   }
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black">
+    <div className="relative aspect-video overflow-hidden rounded-3xl border border-fg/10 bg-black">
       {video.kind === "file" ? (
         // eslint-disable-next-line jsx-a11y/media-has-caption
         <video src={video.src} controls preload="metadata" className="size-full object-contain">

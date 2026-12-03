@@ -94,7 +94,7 @@ export function AppDashboard({ verified, renewOrderId }: Props) {
       )}
 
       {orgName && (
-        <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+        <div className="rounded-2xl border border-fg/10 bg-fg/5 px-5 py-4">
           <p className="text-sm text-muted-foreground">{t("organization")}</p>
           <p className="mt-1 font-medium">{orgName}</p>
         </div>
@@ -103,21 +103,21 @@ export function AppDashboard({ verified, renewOrderId }: Props) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/domains"
-          className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:border-accent/30"
+          className="rounded-2xl border border-fg/10 bg-fg/5 p-5 transition-colors hover:border-accent/30"
         >
           <p className="font-medium">{t("quickDomains")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("quickDomainsHint")}</p>
         </Link>
         <Link
           href="/hosting"
-          className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:border-accent/30"
+          className="rounded-2xl border border-fg/10 bg-fg/5 p-5 transition-colors hover:border-accent/30"
         >
           <p className="font-medium">{t("quickHosting")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("quickHostingHint")}</p>
         </Link>
         <Link
           href="/business-email"
-          className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:border-accent/30"
+          className="rounded-2xl border border-fg/10 bg-fg/5 p-5 transition-colors hover:border-accent/30"
         >
           <p className="font-medium">{t("quickEmail")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("quickEmailHint")}</p>
@@ -147,7 +147,7 @@ export function AppDashboard({ verified, renewOrderId }: Props) {
       )}
 
       {state === "ready" && orders.length === 0 && (
-        <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center">
+        <div className="rounded-2xl border border-fg/10 bg-fg/5 px-6 py-12 text-center">
           <Package className="mx-auto size-10 text-muted-foreground" />
           <p className="mt-4 text-muted-foreground">{t("empty")}</p>
           <Button variant="gradient" className="mt-6" asChild>

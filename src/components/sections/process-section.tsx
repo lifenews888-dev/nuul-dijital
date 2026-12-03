@@ -22,7 +22,7 @@ export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
 
         <div className="relative mt-16">
           {/* connecting line */}
-          <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-white/15 to-transparent lg:block" />
+          <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-fg/15 to-transparent lg:block" />
           <div className="grid gap-8 lg:grid-cols-5">
             {steps.map((s, i) => {
               const Icon = getIcon(s.icon);
@@ -35,7 +35,7 @@ export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative flex flex-col items-center text-center lg:items-start lg:text-left"
               >
-                <div className="relative z-10 flex size-14 items-center justify-center rounded-2xl border border-white/10 bg-card text-accent shadow-lg">
+                <div className="relative z-10 flex size-14 items-center justify-center rounded-2xl border border-fg/10 bg-card text-accent shadow-lg">
                   <Icon className="size-6" />
                 </div>
                 <div className="mt-5 text-xs font-bold uppercase tracking-widest text-accent">

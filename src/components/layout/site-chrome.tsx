@@ -31,7 +31,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <JsonLd data={organizationJsonLd()} />
       <MotionProvider>
         <Navbar logoUrl={logoUrl} services={services} />
-        <main className="relative">
+        <main className="relative overflow-x-clip">
           <PageTransition>{children}</PageTransition>
         </main>
         <HideOnAdmin>

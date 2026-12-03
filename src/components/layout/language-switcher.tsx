@@ -18,7 +18,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       aria-label={other === "en" ? "Switch to English" : "Монгол хэл рүү шилжих"}
       className={
         className ??
-        "flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        "flex items-center gap-1.5 rounded-xl border border-fg/10 bg-fg/5 px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       }
     >
       <Languages className="size-4" />

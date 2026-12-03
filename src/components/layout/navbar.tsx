@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/shared/logo";
 import { MegaMenu } from "@/components/layout/mega-menu";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
 
 // Mongolian-only for now: the English UI is complete but marketing content is
@@ -121,7 +122,7 @@ export function Navbar({
           // A dropped panel needs the bar solid too, otherwise the two float
           // separately over the hero.
           scrolled || menuOpen
-            ? "surface-overlay shadow-2xl shadow-black/50"
+            ? "surface-overlay shadow-2xl shadow-black/10 dark:shadow-black/50"
             : "border border-transparent bg-transparent"
         )}
       >
@@ -135,6 +136,7 @@ export function Navbar({
           {SHOW_LANGUAGE_SWITCHER && (
             <LanguageSwitcher className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:flex" />
           )}
+          <ThemeToggle />
           <Button asChild variant="gradient" size="sm" className="hidden sm:inline-flex">
             <Link href="/quote">
               {tc("quote")} <ArrowUpRight className="size-4" />
@@ -144,7 +146,7 @@ export function Navbar({
             aria-label={tc("menu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 lg:hidden"
+            className="flex size-10 items-center justify-center rounded-xl border border-fg/10 bg-fg/5 lg:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -173,7 +175,7 @@ export function Navbar({
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute inset-x-4 top-20 z-40 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-2xl surface-overlay p-4 shadow-2xl shadow-black/50 lg:hidden"
+            className="absolute inset-x-4 top-20 z-40 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-2xl surface-overlay p-4 shadow-2xl shadow-black/10 dark:shadow-black/50 lg:hidden"
           >
             <div className="flex flex-col gap-1">
               <Link
@@ -181,8 +183,8 @@ export function Navbar({
                 className={cn(
                   "rounded-xl px-4 py-3 text-base font-medium transition-colors",
                   pathname === "/"
-                    ? "bg-white/10 text-foreground"
-                    : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                    ? "bg-fg/10 text-foreground"
+                    : "text-muted-foreground hover:bg-fg/5 hover:text-foreground"
                 )}
               >
                 {t("home")}
@@ -199,8 +201,8 @@ export function Navbar({
                       className={cn(
                         "flex w-full items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors",
                         groupActive(g)
-                          ? "bg-white/10 text-foreground"
-                          : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                          ? "bg-fg/10 text-foreground"
+                          : "text-muted-foreground hover:bg-fg/5 hover:text-foreground"
                       )}
                     >
                       {t(g.key)}
@@ -220,7 +222,7 @@ export function Navbar({
                           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                           className="overflow-hidden"
                         >
-                          <div className="ml-3 flex flex-col gap-0.5 border-l border-white/10 py-1 pl-3">
+                          <div className="ml-3 flex flex-col gap-0.5 border-l border-fg/10 py-1 pl-3">
                             {mobileItems(g).map((item) => (
                               <Link
                                 key={item.href}

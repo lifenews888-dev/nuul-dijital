@@ -107,7 +107,7 @@ export default async function SoftwarePage({
             ["₮", "монгол нэхэмжлэх"],
           ].map(([n, l], i) => (
             <Reveal key={l} delay={(i % 4) * 0.05}>
-              <div className="rounded-3xl border border-white/10 bg-card p-6">
+              <div className="rounded-3xl border border-fg/10 bg-card p-6">
                 <div className="text-2xl font-bold text-accent sm:text-3xl">{n}</div>
                 <div className="mt-1 text-sm text-muted-foreground">{l}</div>
               </div>
@@ -120,7 +120,7 @@ export default async function SoftwarePage({
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {BENEFITS.map((b, i) => (
             <Reveal key={b.title} delay={(i % 4) * 0.05}>
-              <div className="h-full rounded-3xl border border-white/10 bg-white/[0.02] p-6">
+              <div className="h-full rounded-3xl border border-fg/10 bg-fg/[0.02] p-6">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-accent/10 text-accent">
                   <b.icon className="size-5" />
                 </div>
@@ -135,7 +135,7 @@ export default async function SoftwarePage({
       <section className="container-wide pb-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-display-lg font-bold tracking-tight">Үйлдвэрлэгчид</h2>
+            <h2 className="text-display-lg font-light tracking-[-0.035em]">Үйлдвэрлэгчид</h2>
             <p className="mt-3 max-w-xl text-muted-foreground">
               Хэрэгцээт программаа сонгоод үнийн санал аваарай.
             </p>
@@ -159,7 +159,7 @@ export default async function SoftwarePage({
                 <Reveal key={v.slug} delay={(i % 3) * 0.06}>
                   <Link
                     href={`/software/${v.slug}`}
-                    className="card-glow group flex h-full flex-col rounded-3xl border border-white/10 bg-card p-7 transition-all duration-500 hover:-translate-y-1 hover:border-white/20"
+                    className="card-glow group flex h-full flex-col rounded-3xl border border-fg/10 bg-card p-7 transition-all duration-500 hover:-translate-y-1 hover:border-fg/20"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div
@@ -172,7 +172,7 @@ export default async function SoftwarePage({
                       >
                         <RegistryIcon name={v.icon} className="size-6" />
                       </div>
-                      <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted-foreground">
+                      <span className="shrink-0 rounded-full border border-fg/10 bg-fg/[0.03] px-2.5 py-1 text-[11px] text-muted-foreground">
                         {vendorCoverage(categories, v.slug)} ангилал
                       </span>
                     </div>
@@ -198,7 +198,7 @@ export default async function SoftwarePage({
 
       <section className="container-wide py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-display-lg font-bold tracking-tight">Хэрэгцээгээрээ сонгох</h2>
+          <h2 className="text-display-lg font-light tracking-[-0.035em]">Хэрэгцээгээрээ сонгох</h2>
           <Link
             href="/software/catalog"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent"
@@ -211,7 +211,7 @@ export default async function SoftwarePage({
             <Reveal key={c.slug} delay={(i % 4) * 0.05}>
               <Link
                 href={`/software/category/${c.slug}`}
-                className="group flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.02] p-6 transition-colors hover:border-white/25"
+                className="group flex h-full flex-col rounded-3xl border border-fg/10 bg-fg/[0.02] p-6 transition-colors hover:border-fg/25"
               >
                 <h3 className="font-semibold">{c.title}</h3>
                 <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{c.description}</p>
@@ -219,7 +219,7 @@ export default async function SoftwarePage({
                   {c.vendors.map((slug) => (
                     <span
                       key={slug}
-                      className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-muted-foreground"
+                      className="rounded-full border border-fg/10 bg-fg/[0.03] px-2.5 py-0.5 text-[11px] text-muted-foreground"
                     >
                       {findVendor(vendors, slug)?.name}
                     </span>
@@ -232,7 +232,7 @@ export default async function SoftwarePage({
       </section>
 
       <section className="container-wide pb-24">
-        <h2 className="text-display-lg font-bold tracking-tight">Хэрхэн ажилладаг вэ</h2>
+        <h2 className="text-display-lg font-light tracking-[-0.035em]">Хэрхэн ажилладаг вэ</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([n, title, desc], i) => (
             <Reveal key={n} delay={(i % 4) * 0.05}>

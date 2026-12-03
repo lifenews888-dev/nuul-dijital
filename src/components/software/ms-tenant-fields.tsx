@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { splitEmails, type MsTenant } from "@/data/license-guide";
 
 const SELECT =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground outline-none focus:border-accent";
+  "h-11 w-full rounded-xl border border-fg/10 bg-fg/[0.03] px-3 text-sm text-foreground outline-none focus:border-accent";
 
 /**
  * Microsoft licences are activated in the customer's own Microsoft 365

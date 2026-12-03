@@ -37,7 +37,7 @@ export default async function CaseStudiesPage({
 
       <section className="container-wide pb-24">
         {caseStudies.length === 0 && (
-          <p className="rounded-3xl border border-white/10 bg-card p-10 text-center text-muted-foreground">
+          <p className="rounded-3xl border border-fg/10 bg-card p-10 text-center text-muted-foreground">
             Кейс судалгаанууд удахгүй нэмэгдэнэ.
           </p>
         )}
@@ -46,7 +46,7 @@ export default async function CaseStudiesPage({
             <Reveal key={c.slug}>
               <Link
                 href={`/case-studies/${c.slug}`}
-                className="group grid overflow-hidden rounded-3xl border border-white/10 bg-card lg:grid-cols-2"
+                className="group grid overflow-hidden rounded-3xl border border-fg/10 bg-card lg:grid-cols-2"
               >
                 <div className={`relative aspect-[16/10] overflow-hidden lg:aspect-auto ${i % 2 ? "lg:order-2" : ""}`}>
                   <Image

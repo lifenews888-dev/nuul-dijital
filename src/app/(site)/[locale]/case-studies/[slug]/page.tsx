@@ -45,7 +45,7 @@ export default async function CaseStudyDetailPage({
 
       <section className="container-wide pb-12">
         <Reveal>
-          <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-fg/10 bg-fg/[0.03]">
             <Image src={c.cover} alt={c.title} fill priority sizes="100vw" className="object-contain" />
           </div>
         </Reveal>
@@ -101,7 +101,7 @@ export default async function CaseStudyDetailPage({
           </Reveal>
 
           <Reveal>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-fg/10 bg-fg/5 sm:grid-cols-4">
               {c.results.map((r) => (
                 <div key={r.label} className="bg-card p-6 text-center">
                   <div className="text-2xl font-bold text-accent-cyan sm:text-3xl">{r.value}</div>

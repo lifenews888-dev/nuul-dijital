@@ -73,7 +73,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
                 <Tilt max={4} className="h-full">
                   <ProjectCardLink
                     project={p}
-                    className="group relative block h-full overflow-hidden rounded-3xl border border-white/10 bg-card"
+                    className="group relative block h-full overflow-hidden rounded-3xl border border-fg/10 bg-card"
                   >
                     <Image
                       src={p.image}
@@ -83,7 +83,7 @@ export function PortfolioShowcase({ projects }: { projects: Project[] }) {
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-transparent" />
-                    <div className="absolute right-5 top-5 flex size-11 items-center justify-center rounded-full bg-white/10 backdrop-blur-md transition-all duration-300 group-hover:bg-accent">
+                    <div className="absolute right-5 top-5 flex size-11 items-center justify-center rounded-full bg-fg/10 backdrop-blur-md transition-all duration-300 group-hover:bg-accent">
                       <ArrowUpRight className="size-5" />
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">

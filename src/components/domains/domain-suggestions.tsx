@@ -16,7 +16,7 @@ export function DomainSuggestions({ suggestions, onSelect, className }: Props) {
   if (suggestions.length === 0) return null;
 
   return (
-    <div className={cn("rounded-2xl border border-white/10 bg-white/[0.02] p-5", className)}>
+    <div className={cn("rounded-2xl border border-fg/10 bg-fg/[0.02] p-5", className)}>
       <div className="mb-3 flex items-center gap-2">
         <Sparkles className="size-4 text-accent" aria-hidden />
         <h3 className="text-sm font-semibold">{t("suggestionsTitle")}</h3>
