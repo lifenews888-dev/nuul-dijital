@@ -1,6 +1,7 @@
 import { SectionReveal } from "@/components/motion/section-reveal";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
+import { BrandFilm } from "@/components/home/brand-film";
 import { SocialLinks } from "@/components/shared/social-links";
 import { CTASection } from "@/components/sections/cta-section";
 import { Counter } from "@/components/motion/counter";
@@ -40,6 +41,10 @@ export default async function AboutPage({
       />
 
       {/* Mission */}
+      <section className="container-wide pb-16">
+        <BrandFilm />
+      </section>
+
       <SectionReveal motion="rise">
         <section className="container-wide py-16">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
