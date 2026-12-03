@@ -412,6 +412,171 @@ export const VENDOR_FAQ: Record<string, ProductFaq[]> = {
       sources: ["https://www.atlassian.com/software/jira/pricing"],
     },
   ],
+
+  paessler: [
+    {
+      product: "PRTG Network Monitor",
+      q: "PRTG-ийн лиценз юугаар тоологддог вэ?",
+      a: "PRTG «сенсор»-оор тоологддог. Сенсор гэдэг нь нэг төхөөрөмжийн хянах нэг үзүүлэлт: CPU-ийн ачаалал, дискний зай, свичийн нэг порт гэх мэт. Лицензүүд зөвхөн сенсорын дээд тоогоороо ялгаатай, бүх боломж бүгдэд нь адил.",
+      sources: ["https://helpdesk.paessler.com/en/support/solutions/articles/76000063989"],
+    },
+    {
+      product: "PRTG Network Monitor",
+      q: "Манайд хэдэн сенсор хэрэгтэй вэ?",
+      a: "Дунджаар нэг серверт 5–10 сенсор, свичид порт бүрт нэг сенсор хэрэгтэй. Ойролцоогоор PRTG 500 нь 50 орчим, PRTG 1000 нь 100 орчим төхөөрөмж хянана. Сүлжээ өсөхөд сенсор хурдан нэмэгддэг тул нөөцтэй сонгохыг зөвлөдөг.",
+      sources: ["https://helpdesk.paessler.com/en/support/solutions/articles/76000063989", "https://autoupdate.paessler.com/pricing"],
+    },
+    {
+      product: "PRTG Network Monitor",
+      q: "Хоёр лиценз нийлүүлж ашиглаж болох уу?",
+      a: "Үгүй. Нэг PRTG суулгац зөвхөн нэг лицензийн түлхүүр хүлээн авдаг тул PRTG 500, PRTG 1000 хоёрыг худалдаж аваад 1,500 сенсортой болгож болохгүй. Илүү сенсор хэрэгтэй бол том лиценз рүү шилжүүлнэ.",
+      sources: ["https://www.paessler.com/prtg/how-to-buy"],
+    },
+    {
+      q: "Үнэгүй хувилбар, туршилт бий юу?",
+      a: "PRTG 30 хоногийн туршилттай. Туршилт дуусахад 100 сенсорын үнэгүй хувилбар руу шилжиж ажилласаар үлдэнэ — маш жижиг сүлжээнд хангалттай.",
+      sources: ["https://www.paessler.com/prtg/how-to-buy-hosted"],
+    },
+  ],
+
+  solarwinds: [
+    {
+      product: "SolarWinds Observability Self-Hosted",
+      q: "SolarWinds-ийн лиценз юугаар тоологддог вэ?",
+      a: "SolarWinds Observability Self-Hosted (хуучнаар Hybrid Cloud Observability) нь хянаж буй зангилаагаар (node) — сервер, свич, роутер гэх мэт төхөөрөмжөөр тоологдоно. Лиценз зөвхөн захиалгат бөгөөд жил бүр төлөгддөг.",
+      sources: ["https://www.solarwinds.com/hybrid-cloud-observability/pricing"],
+    },
+    {
+      product: "SolarWinds Observability Self-Hosted",
+      q: "Essentials, Advanced, Premier-ийн ялгаа юу вэ?",
+      a: "Essentials нь сүлжээ, сервер, апп-ын хяналт, лог шинжилгээ, IP хаягийн удирдлагыг агуулна. Advanced дээр машин сургалтад суурилсан сэрэмжлүүлэг, сүлжээний гүн шинжилгээ, хадгалах төхөөрөмж, вэбийн гүйцэтгэлийн хяналт нэмэгдэнэ. Premier нь бусад системтэй өргөн уялдаатай хамгийн бүрэн хувилбар.",
+      sources: ["https://documentation.solarwinds.com/en/Success_Center/orionplatform/Content/orion_platform_licensing_model.htm"],
+    },
+    {
+      q: "Хуучин NPM, SAM зэрэг модулийн лицензтэй бол яах вэ?",
+      a: "Тусдаа модулиудыг Observability Self-Hosted-ийн нэг лиценз рүү хөрвүүлж болно — хөрвүүлсний дараа хуучин модулийн лиценз нөөцөд хадгалагдаж, буцаж шилжих боломжтой. Сунгалтын үед хоёр хувилбарын үнийг харьцуулж өгнө.",
+      sources: ["https://documentation.solarwinds.com/en/success_center/orionplatform/content/swo/activate-hco-license.htm"],
+    },
+    {
+      q: "Өөрийн серверт суулгах уу, үүлэн дээр үү?",
+      a: "Self-Hosted хувилбарыг өөрийн дотоод серверт эсвэл өөрийн удирддаг Azure, AWS, GCP орчинд суулгадаг тул хяналтын өгөгдөл танай мэдэлд үлдэнэ. Бүрэн үүлэн хувилбар нь SolarWinds Observability SaaS бөгөөд хоёрыг холбож ашиглаж болно.",
+      sources: ["https://www.solarwinds.com/ja/hybrid-cloud-observability/pricing"],
+    },
+  ],
+
+  tenable: [
+    {
+      product: "Tenable Nessus",
+      q: "Nessus Professional, Nessus Expert хоёрын ялгаа юу вэ?",
+      a: "Хоёулаа эмзэг байдлын болон тохиргооны стандартын шалгалт хийнэ. Expert дээр вэб аппликейшн шалгах (DAST), интернэтэд ил гарсан хөрөнгөө илрүүлэх (EASM), үүлэн тохиргоо шалгах боломж нэмэгддэг. Nessus нь нэг шалгагчийн захиалга бөгөөд дотоод сүлжээгээ тогтмол шалгадаг IT ажилтан, аудиторт тохирно.",
+      sources: ["https://docs.tenable.com/quick-reference/licensing-guide/Content/tenable-nessus-licensing.htm"],
+    },
+    {
+      q: "Tenable Vulnerability Management юугаар тоологддог вэ?",
+      a: "Nessus-ээс бусад Tenable бүтээгдэхүүн хөрөнгөөр (asset) — шалгагдсан компьютер, сервер, төхөөрөмжөөр тоологдоно. Хэдий чинээ олон хөрөнгө авна, нэгжийн үнэ төдий чинээ буурдаг. Нэг төхөөрөмжийг олон удаа тоолохгүйн тулд систем давхардлыг автоматаар ялгадаг.",
+      sources: ["https://docs.tenable.com/quick-reference/licensing-guide/Content/Welcome.htm", "https://docs.tenable.com/vulnerability-management/Content/GettingStarted/Licenses.htm"],
+    },
+    {
+      q: "Nessus хангалттай юу, эсвэл Vulnerability Management хэрэгтэй юу?",
+      a: "Цөөн сервертэй, нэг хүн шалгалт хийдэг бол Nessus Professional хангалттай. Олон салбар, олон зуун төхөөрөмж, агентаар тасралтгүй хянах, эрсдэлийг төвлөрсөн тайлагнах хэрэгтэй бол Tenable Vulnerability Management (үүлэн) эсвэл Security Center (дотоод) тохирно.",
+    },
+    {
+      q: "Захиалга дуусвал юу болох вэ?",
+      a: "Захиалга дуусахад Nessus шинэ эмзэг байдлын мэдээлэл (plugin), програмын шинэчлэлтийг авахаа больдог. Шинэ эмзэг байдал өдөр бүр гардаг тул шинэчлэлтгүй шалгагч хурдан хуучирна.",
+      sources: ["https://docs.tenable.com/generalrequirements/Content/NessusLicensingRequirements.htm"],
+    },
+  ],
+
+  qualys: [
+    {
+      product: "Qualys VMDR",
+      q: "Qualys VMDR юугаар тоологддог вэ?",
+      a: "VMDR нь хөрөнгөөр (asset) тоологддог бөгөөд бүхэлдээ үүлэн дээр ажилладаг тул шалгах програм суулгаж, шинэчлэх шаардлагагүй. Нэг төхөөрөмжийг сканнер, агент хоёулаа шалгасан ч нэг хөрөнгө гэж тооцно.",
+      sources: ["https://www.qualys.com/forms/vmdr/qradar", "https://docs.qualys.com/en/qlu/latest/introduction_to_qlu/product_based_qlu_calculation.htm"],
+    },
+    {
+      q: "Үнэгүй хувилбар бий юу?",
+      a: "Qualys Community Edition үнэгүй: 16 дотоод, 3 гадаад хөрөнгө болон нэг вэб аппликейшныг шалгана. Жижиг байгууллага, туршилтад тохиромжтой.",
+      sources: ["https://blog.qualys.com/news/2018/08/01/qualys-helps-smaller-organizations-secure-hybrid-it-with-free-offering"],
+    },
+    {
+      q: "Сканнер, Cloud Agent хоёрын аль нь хэрэгтэй вэ?",
+      a: "Cloud Agent-ыг компьютер, серверт суулгавал сүлжээнээс гадуур, алсаас ажиллаж буй төхөөрөмжийг ч тасралтгүй хянана. Агент суулгах боломжгүй свич, принтер зэргийг виртуал сканнераар шалгадаг. Ихэнх байгууллага хоёуланг хамт ашигладаг.",
+      sources: ["https://qualys.eu/docs/vmdr-ebook.pdf"],
+    },
+    {
+      q: "Засвар (patch) суулгалтыг Qualys-аар хийж болох уу?",
+      a: "Болно. Patch Management модуль нь илрүүлсэн эмзэг байдлыг Cloud Agent ашиглан засвараар хаадаг — алсын болон үүлэн дээрх төхөөрөмжид ч хүрнэ. VMDR дээр нэмэлтээр авна.",
+      sources: ["https://qualys.com/enterprises/qualysguard/web-application-firewall/pricing"],
+    },
+  ],
+
+  commvault: [
+    {
+      q: "Commvault Cloud SaaS, өөрөө удирддаг (self-managed) хувилбарын ялгаа юу вэ?",
+      a: "SaaS хувилбарт нөөцлөлтийн дэд бүтэц, хадгалах санг Commvault өөрөө удирдана — сервер суулгах шаардлагагүй. Self-managed хувилбарт програмыг өөрийн серверт суулгаж, өгөгдөл танай хадгалах төхөөрөмжид үлдэнэ. Дотоод журам, өгөгдлийн байршлын шаардлагаас хамаарч сонгоно.",
+      sources: ["https://www.eon.io/blog/commvault-pricing"],
+    },
+    {
+      q: "Лиценз юугаар тоологддог вэ?",
+      a: "Ажлын ачааллаас хамаарна: сервер, файлын өгөгдлийг нөөцлөхөд хамгаалж буй анхдагч өгөгдлийн хэмжээгээр (front-end терабайт) эсвэл виртуал машинаар, имэйл, Microsoft 365 зэрэг үйлчилгээг хэрэглэгчийн тоогоор тооцно.",
+      sources: ["https://www.bechtle.com/gb/finder/product-family/commvault-cloud--0501M6001--f"],
+    },
+    {
+      product: "Microsoft 365 Backup",
+      q: "Microsoft 365-ийн нөөцлөлт юуг хамардаг вэ?",
+      a: "Exchange Online, OneDrive, SharePoint, Teams-ийг, мөн хуваалцсан болон бүлгийн шуудангийн хайрцгийг нөөцөлнө. Standard, Enterprise багцууд нь хэрэглэгч тутамд багтсан хадгалах сангаараа ялгаатай.",
+      sources: ["https://www.commvault.com/saas-pricing"],
+    },
+    {
+      q: "Ransomware-ийн дараа сэргээхэд хэрхэн тусалдаг вэ?",
+      a: "Нөөцлөлтийг өөрчлөх боломжгүй (immutable) хадгалж, нөөцөнд нуугдсан хортой програмыг сэргээхээс өмнө шалгаж, цэвэр цэгээс сэргээх боломж олгодог. Ийм боломжууд тусдаа кибер тэсвэржилтийн лицензээр нэмэгддэг.",
+      sources: ["https://www.bechtle.com/be/finder/product-family/commvault-cloud--0501M6001--f"],
+    },
+  ],
+
+  netwrix: [
+    {
+      product: "Netwrix Auditor",
+      q: "Netwrix Auditor-ийн лиценз юугаар тоологддог вэ?",
+      a: "Ихэнх модуль нь Active Directory болон Entra ID-ийн идэвхтэй хэрэглэгчийн тоогоор тоологдоно. Идэвхгүй болгосон, устгасан хэрэглэгч, компьютер, бүлгийн бүртгэл тоонд орохгүй. Сүлжээний төхөөрөмжийн модуль төхөөрөмжөөр, Oracle-ийн модуль процессороор тоологддог.",
+      sources: ["https://docs.netwrix.com/docs/kb/auditor/features-and-operations/glossaries-and-faqs/netwrix-auditor-licensing-faqs", "https://docs.netwrix.com/docs/kb/auditor/configuration-and-setup/active-directory-auditing/determining-the-number-of-enabled-active-directory-user-accounts"],
+    },
+    {
+      product: "Netwrix Auditor",
+      q: "Netwrix Auditor юуг хянадаг вэ?",
+      a: "Active Directory, файл сервер, SQL Server, VMware, Microsoft 365 зэрэгт хэн, юуг, хэзээ өөрчилснийг бүртгэж, сэжигтэй үйлдлийг мэдээлж, аудитын шаардлагад тохирсон бэлэн тайлан гаргана. Санхүү, төрийн байгууллагын хяналт шалгалтад ихэвчлэн шаардагддаг.",
+    },
+    {
+      q: "Лицензийн тоог бууруулж болох уу?",
+      a: "Болно. Хянах шаардлагагүй хэлтэс (OU), үйлчилгээний бүртгэлийг хяналтын хүрээнээс хасвал тоолох хэрэглэгчийн тоо буурна. Худалдан авахаасаа өмнө идэвхтэй хэрэглэгчийн бодит тоогоо тоолоход бид тусална.",
+      sources: ["https://docs.netwrix.com/docs/kb/auditor/configuration-and-setup/active-directory-auditing/reducing-the-used-active-directory-and-entra-id-license-counts"],
+    },
+    {
+      q: "Netwrix-ийн бусад бүтээгдэхүүн юугаар тоологддог вэ?",
+      a: "Бүтээгдэхүүн бүр өөрийн хэмжүүртэй: Privilege Secure нь админ хэрэглэгчээр, Endpoint Protector нь ажлын компьютераар, PolicyPak нь төхөөрөмжөөр, Identity Manager нь хэрэглэгчээр тоологдоно.",
+      sources: ["https://netwrix.com/en/legal/netwrix-product-licensing-and-unit-of-measurement-definitions/"],
+    },
+  ],
+
+  forcepoint: [
+    {
+      product: "Forcepoint DLP",
+      q: "Forcepoint DLP-ийн IP Protection, Compliance лицензийн ялгаа юу вэ?",
+      a: "Compliance нь хувийн мэдээлэл, картын дугаар зэрэг зохицуулалтад хамаарах өгөгдлийг хамгаалахад төвлөрдөг. IP Protection нь үүн дээр оюуны өмч, нууц баримтыг илрүүлэх машин сургалтын ангилагч, эрсдэлээр зэрэглэх шинжилгээг нэмдэг. Нэг суулгацад хоёр төрлийг хольж болохгүй.",
+      sources: ["https://help.forcepoint.com/dlp/10/dlphelp/D87ECAF0-7ABE-4B56-A884-E7AA07EEF3D5.html"],
+    },
+    {
+      product: "Forcepoint DLP",
+      q: "DLP ямар сувгийг хамгаалдаг вэ?",
+      a: "Ажлын компьютер (USB, хэвлэх, хуулах), сүлжээ, имэйл, вэб, үүлэн апп болон файл сервер дэх нууц өгөгдлийг илрүүлэх (Discover) модулиуд байдаг. Аль сувгаар мэдээлэл алдагдах эрсдэл өндөр байгаагаас хамаарч модулиа сонгоно.",
+      sources: ["https://help.forcepoint.com/dlp/891/dlphelp/D87ECAF0-7ABE-4B56-A884-E7AA07EEF3D5.html"],
+    },
+    {
+      q: "DLP нэвтрүүлэхэд хэр хугацаа шаардах вэ?",
+      a: "Технологи суулгах нь хурдан ч ямар өгөгдөл нууц болохыг тодорхойлох, бодлого тааруулах, ажилтнуудын ажлыг саатуулахгүй байх тохиргоо хийхэд хэдэн долоо хоног зарцуулдаг. Эхлээд зөвхөн хянах горимоор ажиллуулж, дараа нь хориглох горимд шилжүүлэхийг зөвлөдөг.",
+    },
+  ],
 };
 
 /** Vendor questions first, then how buying from us works. */
@@ -457,6 +622,10 @@ export function faqKnowledgeFor(text: string, vendorNames: Record<string, string
       atlassian: /(jira|confluence)/,
       crowdstrike: /falcon/,
       trendai: /(trend micro|vision one|apex one)/,
+      paessler: /(prtg|сүлжээний хяналт)/,
+      tenable: /nessus/,
+      netwrix: /(аудит|auditor)/,
+      forcepoint: /(dlp|мэдээлэл алдагд)/,
     };
     return aliases[slug]?.test(t) ?? false;
   });
