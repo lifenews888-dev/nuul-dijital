@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 import { generateRenewalInvoices } from "@/lib/billing/renewal";
 
@@ -6,8 +7,7 @@ export const maxDuration = 60;
 
 /** Daily cron — generate upcoming renewal invoices. */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({ title: "Үйлчилгээний нөхцөл", path: "/legal/terms" });
+export const metadata = buildMetadata({ title: "Үйлчилгээний нөхцөл", path: "/legal/terms", description: "Nuul Digital-ийн үйлчилгээний нөхцөл: үйлчилгээний хүрээ, төлбөр тооцоо, оюуны өмч, талуудын хариуцлага, холбоо барих." });
 
 export default async function TermsPage({
   params,

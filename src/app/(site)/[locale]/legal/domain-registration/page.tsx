@@ -5,6 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Домэйн бүртгэлийн нөхцөл",
   path: "/legal/domain-registration",
+  description: "Домэйн бүртгэлийн нөхцөл: бүртгэгчийн үүрэг, .mn домэйны бодлого, сунгалт ба хугацаа, буцаалт, Nuul Digital-ийн хариуцлага.",
 });
 
 export default async function DomainRegistrationPage({

@@ -18,7 +18,7 @@ export const licenseOrderSchema = z.object({
   /** Microsoft Customer Agreement — required when a Microsoft licence is bought. */
   acceptMca: z.boolean().optional(),
   acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }),
+    message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү",
   }),
 }).refine((d) => Boolean(d.quoteToken) || (Boolean(d.sku) && d.seats != null), {
   message: "sku+seats эсвэл quoteToken шаардлагатай",

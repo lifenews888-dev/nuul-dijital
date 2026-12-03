@@ -68,9 +68,9 @@ export const domainOrderSchema = z
     paymentMethod: z.enum(["QPAY", "BANK_TRANSFER"]).default("QPAY"),
     journeyId: z.string().cuid().optional(),
     locale: z.enum(["mn", "en"]).optional(),
-    acceptTerms: z.literal(true, { errorMap: () => ({ message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }) }),
+    acceptTerms: z.literal(true, { message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }),
     acceptRegistryPolicy: z.literal(true, {
-      errorMap: () => ({ message: "Домэйн бүртгэлийн нөхцөлийг зөвшөөрнө үү" }),
+      message: "Домэйн бүртгэлийн нөхцөлийг зөвшөөрнө үү",
     }),
   })
   .superRefine((data, ctx) => {
@@ -105,7 +105,7 @@ export const domainRenewalSchema = z.object({
   paymentMethod: z.enum(["QPAY", "BANK_TRANSFER"]).default("QPAY"),
   locale: z.enum(["mn", "en"]).optional(),
   acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }),
+    message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү",
   }),
 });
 

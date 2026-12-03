@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 import { runLicensingFollowUps } from "@/lib/licensing/quotes";
 
@@ -6,8 +7,7 @@ export const maxDuration = 60;
 
 /** Hourly in the working day — unanswered enquiries, quote nudges, 30-day licence reminders. */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {

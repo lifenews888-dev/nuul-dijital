@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { getAutomationSettings, syncUsdRate } from "@/lib/licensing/automation";
@@ -9,8 +10,7 @@ export const maxDuration = 30;
 
 /** Daily — official Bank of Mongolia USD rate; every USD-costed price follows. */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const auto = await getAutomationSettings();

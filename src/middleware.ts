@@ -60,7 +60,9 @@ export default function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Run on app routes; skip API, Next internals, and files with an extension
-  // (sitemap.xml, robots.txt, manifest.webmanifest, static assets).
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // Run on app routes; skip API, Next internals, files with an extension
+  // (sitemap.xml, robots.txt, manifest.webmanifest, static assets) and the
+  // generated metadata images, which have no extension — without this the
+  // locale middleware rewrote /icon and /opengraph-image to /mn/… and they 404'd.
+  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|opengraph-image|twitter-image|.*\\..*).*)"],
 };

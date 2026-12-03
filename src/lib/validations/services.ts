@@ -21,7 +21,7 @@ export const serviceOrderSchema = z.object({
   journeyId: z.string().cuid().optional(),
   locale: z.enum(["mn", "en"]).optional(),
   acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү" }),
+    message: "Үйлчилгээний нөхцөлийг зөвшөөрнө үү",
   }),
 }).superRefine((data, ctx) => {
   if (data.domainName && !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(data.domainName)) {

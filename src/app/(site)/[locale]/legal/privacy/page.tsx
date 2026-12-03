@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({ title: "Нууцлалын бодлого", path: "/legal/privacy" });
+export const metadata = buildMetadata({ title: "Нууцлалын бодлого", path: "/legal/privacy", description: "Nuul Digital ямар мэдээлэл цуглуулж, хэрхэн ашиглаж, хамгаалдаг, гуравдагч этгээдтэй хэзээ хуваалцдаг тухай нууцлалын бодлого." });
 
 export default async function PrivacyPage({
   params,

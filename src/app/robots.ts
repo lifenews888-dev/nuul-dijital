@@ -6,7 +6,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/admin/"],
+      // Private, token-signed pages (quotes, clarifications, distributor
+      // replies) and the client portal carry noindex too; keep crawlers out.
+      disallow: [
+        "/api/",
+        "/admin/",
+        "/app/",
+        "/*distributor/rfq/",
+        "/*software/quote/",
+        "/*software/clarify/",
+        "/*software/ms-setup/",
+        "/*brief/clarify/",
+      ],
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
     host: siteConfig.url,
