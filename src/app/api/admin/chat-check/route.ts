@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/admin";
 import { can } from "@/lib/rbac";
 import { ANTHROPIC_MODELS } from "@/lib/chat-models";
+import { licenseKnowledge } from "@/lib/licensing/assistant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,41 @@ export async function GET() {
       (out.models as unknown[]).push({ model, status: res.status, ok: res.ok, error: text || undefined });
       if (res.ok) break;
     }
+    // The real chat sends the licence catalogue + knowledge as the system prompt:
+    // test that call too, streamed exactly like /api/chat.
+    const system = await licenseKnowledge().catch((e: unknown) => `ERR ${String(e)}`);
+    const model = [...new Set(ANTHROPIC_MODELS)][0];
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model,
+        max_tokens: 60,
+        system,
+        stream: true,
+        messages: [{ role: "user", content: "Windows Pro-г жилээр авч болох уу?" }],
+      }),
+    }).catch((e: unknown) => ({ ok: false, status: 0, text: async () => String(e), body: null }) as unknown as Response);
+    const raw = res.ok ? "" : await res.text().catch(() => "");
+    let firstEvents = "";
+    if (res.ok && res.body) {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      for (let i = 0; i < 6; i++) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        firstEvents += dec.decode(value);
+      }
+      reader.cancel().catch(() => undefined);
+    }
+    out.fullPrompt = {
+      model,
+      systemChars: system.length,
+      status: res.status,
+      ok: res.ok,
+      error: raw.slice(0, 400) || undefined,
+      firstEvents: firstEvents.slice(0, 600) || undefined,
+    };
   }
   return NextResponse.json(out, { headers: { "cache-control": "no-store" } });
 }
