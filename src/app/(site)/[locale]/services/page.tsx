@@ -10,6 +10,7 @@ import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionReveal } from "@/components/motion/section-reveal";
 import { serviceImage } from "@/lib/service-media";
+import { groupByLine, PLATFORMS, serviceMeta } from "@/data/service-lines";
 import { getProcessSteps, getServices } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ export default async function ServicesPage({
     getProcessSteps(),
     getServices(),
   ]);
+  const groups = groupByLine(services);
   return (
     <>
       <PageHeader
@@ -44,79 +46,123 @@ export default async function ServicesPage({
       />
 
       <section className="container-wide pb-24">
-        <div className="grid gap-6 md:grid-cols-2">
-          {services.map((s, i) => {
-            const img = serviceImage(s, i === 0 ? "lg" : "sm");
-            const lead = i === 0;
-            return (
-              <Reveal key={s.slug} delay={lead ? 0 : (i % 2) * 0.08} className={lead ? "md:col-span-2" : ""}>
-                <Link
-                  href={`/services/${s.slug}`}
-                  className={cn(
-                    "group relative flex h-full overflow-hidden rounded-[2rem] border border-fg/10 bg-card shadow-sm shadow-black/5 transition-all duration-700 hover:-translate-y-1 hover:border-fg/20 hover:shadow-xl hover:shadow-accent/10 dark:shadow-black/40",
-                    lead ? "flex-col lg:flex-row" : "flex-col"
-                  )}
-                >
-                  {img && (
-                    <div
-                      className={cn(
-                        "dark-island relative overflow-hidden bg-[#0a1430]",
-                        lead ? "aspect-[4/3] lg:aspect-auto lg:w-[55%]" : "aspect-[16/10]"
-                      )}
-                    >
-                      <Image
-                        src={img}
-                        alt=""
-                        fill
-                        sizes={lead ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 768px) 100vw, 50vw"}
-                        priority={lead}
-                        className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                      <span className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/30 px-3 py-1 font-mono text-[11px] tracking-widest text-white/80 backdrop-blur-md">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                  )}
-                  <div className={cn("flex flex-1 flex-col p-8", lead && "lg:justify-center lg:p-12")}>
-                    <div
-                      className={cn(
-                        "flex size-11 items-center justify-center rounded-xl",
-                        s.accent === "cyan" ? "bg-accent-cyan/10 text-accent-cyan" : "bg-accent/10 text-accent"
-                      )}
-                    >
-                      <RegistryIcon name={s.icon} className="size-5" />
-                    </div>
-                    <h2
-                      className={cn(
-                        "mt-5 font-light tracking-[-0.035em]",
-                        lead ? "text-3xl md:text-5xl" : "text-2xl md:text-3xl"
-                      )}
-                    >
-                      {s.title}
-                    </h2>
-                    <p className="mt-3 leading-relaxed text-muted-foreground">{s.description}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {s.features.slice(0, lead ? 5 : 3).map((f) => (
-                        <li
-                          key={f}
-                          className="rounded-full border border-fg/10 bg-fg/[0.03] px-3 py-1 text-xs text-muted-foreground"
-                        >
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-medium text-foreground">
-                      <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-500 group-hover:translate-x-1">
-                        <ArrowRight className="size-4" />
-                      </span>
-                      {t("common.learnMore")}
-                    </span>
+        {/* Line index — jump to a direction */}
+        <nav className="mb-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {groups.map(({ line, items }, gi) => (
+            <a
+              key={line.id}
+              href={`#${line.id}`}
+              className="group rounded-2xl border border-fg/10 bg-card p-5 transition-colors hover:border-accent/40"
+            >
+              <div className="font-mono text-[11px] tracking-widest text-muted-foreground">
+                {String(gi + 1).padStart(2, "0")} · {items.length} үйлчилгээ
+              </div>
+              <div className="mt-2 text-lg font-light tracking-tight group-hover:text-accent">{line.title}</div>
+              <div className="mt-1 text-xs text-muted-foreground">{line.tagline}</div>
+            </a>
+          ))}
+        </nav>
+
+        <div className="space-y-24">
+          {groups.map(({ line, items }, gi) => (
+            <div key={line.id} id={line.id} className="scroll-mt-28">
+              <Reveal>
+                <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-fg/10 pb-6">
+                  <div>
+                    <div className="font-mono text-xs tracking-widest text-accent">{String(gi + 1).padStart(2, "0")}</div>
+                    <h2 className="mt-2 text-3xl font-light tracking-[-0.035em] md:text-5xl">{line.title}</h2>
                   </div>
-                </Link>
+                  <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{line.promise}</p>
+                </div>
               </Reveal>
-            );
-          })}
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {items.map((s, i) => {
+                  const img = serviceImage(s, "sm");
+                  const meta = serviceMeta(s.slug);
+                  const price = s.priceMnt ?? meta.fromMnt ?? null;
+                  return (
+                    <Reveal key={s.slug} delay={(i % 3) * 0.07}>
+                      <Link
+                        href={`/services/${s.slug}`}
+                        className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-fg/10 bg-card shadow-sm shadow-black/5 transition-all duration-700 hover:-translate-y-1 hover:border-fg/20 hover:shadow-xl hover:shadow-accent/10 dark:shadow-black/40"
+                      >
+                        {img && (
+                          <div className="dark-island relative aspect-[16/10] overflow-hidden bg-[#0a1430]">
+                            <Image
+                              src={img}
+                              alt=""
+                              fill
+                              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                              className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                            />
+                          </div>
+                        )}
+                        <div className="flex flex-1 flex-col p-6">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={cn(
+                                "flex size-9 items-center justify-center rounded-lg",
+                                s.accent === "cyan" ? "bg-accent-cyan/10 text-accent-cyan" : "bg-accent/10 text-accent"
+                              )}
+                            >
+                              <RegistryIcon name={s.icon} className="size-4" />
+                            </span>
+                            <h3 className="text-xl font-light tracking-[-0.03em]">{s.title}</h3>
+                          </div>
+                          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.short || s.description}</p>
+                          {meta.platforms.length > 0 && (
+                            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Ашигладаг платформ">
+                              {meta.platforms.map((p) => (
+                                <li
+                                  key={p}
+                                  className="rounded-md border border-fg/10 bg-fg/[0.03] px-2 py-0.5 text-[11px] text-muted-foreground"
+                                >
+                                  {PLATFORMS[p].name}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          <div className="mt-auto flex items-center justify-between gap-3 pt-6">
+                            <span className="text-sm">
+                              {price ? (
+                                <>
+                                  <span className="font-medium">{price.toLocaleString("mn-MN")}₮</span>
+                                  <span className="text-muted-foreground">{s.priceMnt ? "" : "-аас"}</span>
+                                </>
+                              ) : (
+                                <span className="text-muted-foreground">Үнийн санал</span>
+                              )}
+                            </span>
+                            <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-500 group-hover:translate-x-1">
+                              <ArrowRight className="size-4" />
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  );
+                })}
+                {line.id === "infra" && (
+                  <Reveal delay={0.1}>
+                    <Link
+                      href="/software"
+                      className="group flex h-full flex-col justify-between rounded-[1.75rem] border border-dashed border-fg/15 p-6 transition-colors hover:border-accent/50"
+                    >
+                      <div>
+                        <h3 className="text-xl font-light tracking-[-0.03em]">Албан ёсны лиценз</h3>
+                        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                          Microsoft, Adobe, Autodesk, Kaspersky болон бусад — албан ёсны дистрибьютороор, нэхэмжлэх, И-баримттай.
+                        </p>
+                      </div>
+                      <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium group-hover:text-accent">
+                        Лиценз үзэх <ArrowRight className="size-4" />
+                      </span>
+                    </Link>
+                  </Reveal>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
