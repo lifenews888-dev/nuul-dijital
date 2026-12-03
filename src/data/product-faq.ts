@@ -689,7 +689,7 @@ export const VENDOR_FAQ: Record<string, ProductFaq[]> = {
     {
       q: "ZStack юунд зориулагдсан бэ?",
       a: "ZStack нь серверүүд дээрээ виртуал машин ажиллуулах (ZSphere), хувийн үүл байгуулах (ZStack Cloud), хадгалах сан, тооцооллыг нэгтгэсэн гиперконвергент (HCI) дэд бүтэц үүсгэх платформ. VMware-ийн өөр хувилбар хайж буй байгууллагууд ихэвчлэн сонирхдог.",
-      sources: ["https://monttech.mn/en-mn/vendors/zstack-cloud"],
+      sources: ["https://static.zstack.io/product/"],
     },
     {
       q: "VMware-ээс шилжиж болох уу?",
