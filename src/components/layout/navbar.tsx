@@ -118,7 +118,7 @@ export function Navbar({
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
           // `relative` anchors the mega-menu panels to the full bar width.
-          "relative z-50 flex w-full max-w-[1280px] items-center justify-between rounded-2xl px-4 py-3 transition-all duration-500 sm:px-6",
+          "relative z-50 flex w-full max-w-[80rem] items-center justify-between rounded-2xl px-4 py-3 transition-all duration-500 sm:px-6",
           // A dropped panel needs the bar solid too, otherwise the two float
           // separately over the hero.
           scrolled || menuOpen

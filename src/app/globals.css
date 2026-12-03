@@ -81,6 +81,17 @@
   html.dark {
     color-scheme: dark;
   }
+  /* Wide and ultrawide monitors: grow the whole rem scale (type, spacing,
+     containers) instead of leaving a narrow column in a sea of empty space. */
+  @media (min-width: 1800px) {
+    html { font-size: 17px; }
+  }
+  @media (min-width: 2200px) {
+    html { font-size: 19px; }
+  }
+  @media (min-width: 2800px) {
+    html { font-size: 21px; }
+  }
   html.light {
     color-scheme: light;
   }
@@ -131,7 +142,7 @@
 
 @layer components {
   .container-wide {
-    @apply mx-auto w-full max-w-[1280px] px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[80rem] px-6 lg:px-8;
   }
 
   .text-gradient {

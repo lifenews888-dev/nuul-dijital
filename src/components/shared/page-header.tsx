@@ -24,7 +24,7 @@ export function PageHeader({
         <img src="/media/hero-light-sm.webp" alt="" className="size-full object-cover dark:hidden" />
       </div>
       <div className="container-wide relative">
-        <div className="max-w-3xl">
+        <div className="max-w-5xl">
           {label && (
             <Reveal>
               <span className="section-label">
