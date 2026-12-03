@@ -1,3 +1,4 @@
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { PortfolioGrid } from "@/components/portfolio/portfolio-grid";
@@ -26,10 +27,14 @@ export default async function PortfolioPage({
         title={t.rich("title", { accent: (c) => <span className="text-gradient-accent">{c}</span> })}
         description={t("description")}
       />
-      <section className="container-wide pb-24">
-        <PortfolioGrid projects={projects} />
-      </section>
-      <CTASection />
+      <SectionReveal motion="rise">
+        <section className="container-wide pb-24">
+          <PortfolioGrid projects={projects} />
+        </section>
+      </SectionReveal>
+      <SectionReveal motion="clip">
+        <CTASection />
+      </SectionReveal>
     </>
   );
 }

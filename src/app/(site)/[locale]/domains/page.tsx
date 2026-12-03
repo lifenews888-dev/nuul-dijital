@@ -1,3 +1,4 @@
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { getTranslations } from "next-intl/server";
 import { DomainSearchHero, DomainSearchPanel, InfrastructureProducts } from "@/components/domains";
 import { DomainsMaintenance } from "@/components/domains/domains-maintenance";
@@ -51,14 +52,22 @@ export default async function DomainsPage({
   return (
     <>
       <DomainSearchHero />
-      <section className="container-wide pb-16">
-        <DomainSearchPanel initialQuery={initialQuery} aiSuggestEnabled={aiSuggestEnabled} />
-      </section>
-      <section className="container-wide pb-8">
-        <InfrastructureProducts showDomains={false} />
-      </section>
-      <FaqSection />
-      <CTASection />
+      <SectionReveal motion="rise">
+        <section className="container-wide pb-16">
+          <DomainSearchPanel initialQuery={initialQuery} aiSuggestEnabled={aiSuggestEnabled} />
+        </section>
+      </SectionReveal>
+      <SectionReveal motion="clip">
+        <section className="container-wide pb-8">
+          <InfrastructureProducts showDomains={false} />
+        </section>
+      </SectionReveal>
+      <SectionReveal motion="left">
+        <FaqSection />
+      </SectionReveal>
+      <SectionReveal motion="blur">
+        <CTASection />
+      </SectionReveal>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { SocialLinks } from "@/components/shared/social-links";
@@ -39,84 +40,94 @@ export default async function AboutPage({
       />
 
       {/* Mission */}
-      <section className="container-wide py-16">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal>
-            <h2 className="text-display-lg font-light tracking-[-0.035em]">
-              {t.rich("missionTitle", { accent: Accent })}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="flex flex-col gap-4 text-lg leading-relaxed text-muted-foreground">
-              <p>{t("missionP1")}</p>
-              <p>{t("missionP2")}</p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <SectionReveal motion="rise">
+        <section className="container-wide py-16">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
+            <Reveal>
+              <h2 className="text-display-lg font-light tracking-[-0.035em]">
+                {t.rich("missionTitle", { accent: Accent })}
+              </h2>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div className="flex flex-col gap-4 text-lg leading-relaxed text-muted-foreground">
+                <p>{t("missionP1")}</p>
+                <p>{t("missionP2")}</p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      </SectionReveal>
 
       {/* Stats */}
       {stats.length > 0 && (
-      <section className="container-wide py-12">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-fg/10 bg-fg/5 lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-card p-8 text-center">
-              <Counter to={s.value} suffix={s.suffix} className="text-4xl font-bold" />
-              <div className="mt-2 text-sm text-muted-foreground">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <SectionReveal motion="clip">
+        <section className="container-wide py-12">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-fg/10 bg-fg/5 lg:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-card p-8 text-center">
+                <Counter to={s.value} suffix={s.suffix} className="text-4xl font-light" />
+                <div className="mt-2 text-sm text-muted-foreground">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </SectionReveal>
       )}
 
       {/* Values */}
-      <section className="container-wide py-16">
-        <Reveal>
-          <h2 className="text-display-lg font-light tracking-[-0.035em]">{t("valuesTitle")}</h2>
-        </Reveal>
-        <Stagger className="mt-10 grid gap-5 md:grid-cols-2">
-          {values.map((v) => (
-            <StaggerItem key={v.title}>
-              <div className="h-full rounded-3xl border border-fg/10 bg-card p-8">
-                <h3 className="text-xl font-semibold">{v.title}</h3>
-                <p className="mt-3 leading-relaxed text-muted-foreground">{v.description}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
+      <SectionReveal motion="left">
+        <section className="container-wide py-16">
+          <Reveal>
+            <h2 className="text-display-lg font-light tracking-[-0.035em]">{t("valuesTitle")}</h2>
+          </Reveal>
+          <Stagger className="mt-10 grid gap-5 md:grid-cols-2">
+            {values.map((v) => (
+              <StaggerItem key={v.title}>
+                <div className="h-full rounded-3xl border border-fg/10 bg-card p-8">
+                  <h3 className="text-xl font-semibold">{v.title}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{v.description}</p>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </section>
+      </SectionReveal>
 
       {/* Team — only when the admin has added members and switched them on */}
       {team.length > 0 && (
-      <section className="container-wide py-16">
-        <Reveal>
-          <h2 className="text-display-lg font-light tracking-[-0.035em]">
-            {t.rich("teamTitle", { accent: Accent })}
-          </h2>
-          <p className="mt-4 max-w-xl text-lg text-muted-foreground">{t("teamDesc")}</p>
-        </Reveal>
-        <Stagger className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-          {team.map((m) => (
-            <StaggerItem key={m.name}>
-              <div className="group text-center">
-                <Avatar
-                  src={m.avatar}
-                  name={m.name}
-                  sizes="200px"
-                  className="mx-auto aspect-square rounded-3xl border border-fg/10 text-3xl"
-                  imageClassName="grayscale transition-all duration-500 group-hover:grayscale-0"
-                />
-                <div className="mt-4 font-semibold">{m.name}</div>
-                <div className="text-xs text-muted-foreground">{m.role}</div>
-                <SocialLinks links={m.socials} name={m.name} />
-              </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
+      <SectionReveal motion="blur">
+        <section className="container-wide py-16">
+          <Reveal>
+            <h2 className="text-display-lg font-light tracking-[-0.035em]">
+              {t.rich("teamTitle", { accent: Accent })}
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-muted-foreground">{t("teamDesc")}</p>
+          </Reveal>
+          <Stagger className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+            {team.map((m) => (
+              <StaggerItem key={m.name}>
+                <div className="group text-center">
+                  <Avatar
+                    src={m.avatar}
+                    name={m.name}
+                    sizes="200px"
+                    className="mx-auto aspect-square rounded-3xl border border-fg/10 text-3xl"
+                    imageClassName="grayscale transition-all duration-500 group-hover:grayscale-0"
+                  />
+                  <div className="mt-4 font-semibold">{m.name}</div>
+                  <div className="text-xs text-muted-foreground">{m.role}</div>
+                  <SocialLinks links={m.socials} name={m.name} />
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </section>
+      </SectionReveal>
       )}
 
-      <CTASection />
+      <SectionReveal motion="right">
+        <CTASection />
+      </SectionReveal>
     </>
   );
 }

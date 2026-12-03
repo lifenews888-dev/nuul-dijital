@@ -1,3 +1,4 @@
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { BlogList } from "@/components/blog/blog-list";
@@ -25,9 +26,11 @@ export default async function BlogPage({
         title={t.rich("title", { accent: (c) => <span className="text-gradient-accent">{c}</span> })}
         description={t("description")}
       />
-      <section className="container-wide pb-24">
-        <BlogList posts={posts} />
-      </section>
+      <SectionReveal motion="rise">
+        <section className="container-wide pb-24">
+          <BlogList posts={posts} />
+        </section>
+      </SectionReveal>
     </>
   );
 }

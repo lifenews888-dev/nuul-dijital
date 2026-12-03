@@ -1,3 +1,4 @@
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { getTranslations } from "next-intl/server";
 import { getServices } from "@/lib/content";
 import { PageHeader } from "@/components/shared/page-header";
@@ -41,11 +42,13 @@ export default async function QuotePage({
         title={t.rich("title", { accent: (c) => <span className="text-gradient-accent">{c}</span> })}
         description={t("description")}
       />
-      <section className="container-wide pb-24">
-        <div className="mx-auto max-w-4xl">
-          <QuoteWizard initial={initial} journeyId={journey} services={services} />
-        </div>
-      </section>
+      <SectionReveal motion="rise">
+        <section className="container-wide pb-24">
+          <div className="mx-auto max-w-4xl">
+            <QuoteWizard initial={initial} journeyId={journey} services={services} />
+          </div>
+        </section>
+      </SectionReveal>
     </>
   );
 }

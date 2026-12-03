@@ -1,3 +1,4 @@
+import { SectionReveal } from "@/components/motion/section-reveal";
 import { setRequestLocale } from "next-intl/server";
 import { ContactSection } from "@/components/sections/contact-section";
 import { FaqSection } from "@/components/sections/faq-section";
@@ -18,8 +19,12 @@ export default async function ContactPage({
   setRequestLocale(locale);
   return (
     <div className="pt-24 lg:pt-28">
-      <ContactSection headingAs="h1" />
-      <FaqSection />
+      <SectionReveal motion="rise">
+        <ContactSection headingAs="h1" />
+      </SectionReveal>
+      <SectionReveal motion="clip">
+        <FaqSection />
+      </SectionReveal>
     </div>
   );
 }

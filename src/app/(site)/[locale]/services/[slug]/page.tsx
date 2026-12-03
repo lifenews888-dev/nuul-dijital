@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { serviceImage } from "@/lib/service-media";
+import { SectionReveal } from "@/components/motion/section-reveal";
 
 export async function generateStaticParams() {
   const services = await getServices();
@@ -48,7 +51,7 @@ export default async function ServiceDetailPage({
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="flex flex-col gap-10">
             <MediaShowcase
-              image={service.image}
+              image={serviceImage(service)}
               gallery={service.gallery}
               videoUrl={service.videoUrl}
               title={service.title}
@@ -56,7 +59,7 @@ export default async function ServiceDetailPage({
 
             <Reveal>
               <div>
-                <h2 className="text-2xl font-bold">Бид юу хийдэг вэ</h2>
+                <h2 className="text-3xl font-light tracking-[-0.035em]">Бид юу хийдэг вэ</h2>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                   {service.features.map((f) => (
                     <li
@@ -73,7 +76,7 @@ export default async function ServiceDetailPage({
 
             <Reveal>
               <div>
-                <h2 className="text-2xl font-bold">Хүлээлгэн өгөх үр дүн</h2>
+                <h2 className="text-3xl font-light tracking-[-0.035em]">Хүлээлгэн өгөх үр дүн</h2>
                 <div className="mt-6 flex flex-wrap gap-3">
                   {service.deliverables.map((d) => (
                     <span
@@ -117,7 +120,7 @@ export default async function ServiceDetailPage({
                 >
                   <RegistryIcon name={service.icon} className="size-7" />
                 </div>
-                <h3 className="mt-6 text-xl font-bold">Энэ үйлчилгээг сонирхож байна уу?</h3>
+                <h3 className="mt-6 text-2xl font-light tracking-[-0.03em]">Энэ үйлчилгээг сонирхож байна уу?</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Үнэ төлбөргүй зөвлөгөө аваад, төслийнхөө хүрээг тодорхойлоорой.
                 </p>
@@ -135,19 +138,32 @@ export default async function ServiceDetailPage({
         </div>
 
         <div className="mt-20">
-          <h2 className="text-xl font-bold">Бусад үйлчилгээ</h2>
+          <h2 className="text-3xl font-light tracking-[-0.035em]">Бусад үйлчилгээ</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {others.map((o) => (
               <Link
                 key={o.slug}
                 href={`/services/${o.slug}`}
-                className="group rounded-2xl border border-fg/10 bg-card p-5 transition-colors hover:border-fg/20"
+                className="group overflow-hidden rounded-3xl border border-fg/10 bg-card transition-all duration-500 hover:-translate-y-1 hover:border-fg/20"
               >
-                <RegistryIcon name={o.icon} className="size-6 text-accent" />
-                <div className="mt-3 font-semibold">{o.title}</div>
-                <span className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground group-hover:text-accent">
-                  Үзэх <ArrowRight className="size-3" />
-                </span>
+                {serviceImage(o, "sm") ? (
+                  <div className="dark-island relative aspect-[16/10] overflow-hidden bg-[#0a1430]">
+                    <Image
+                      src={serviceImage(o, "sm")!}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-1000 group-hover:scale-105"
+                    />
+                  </div>
+                ) : null}
+                <div className="p-5">
+                  <RegistryIcon name={o.icon} className="size-5 text-accent" />
+                  <div className="mt-3 text-lg font-light tracking-tight">{o.title}</div>
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground group-hover:text-accent">
+                    Үзэх <ArrowRight className="size-3" />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -162,7 +178,9 @@ export default async function ServiceDetailPage({
         </div>
       </section>
 
-      <CTASection />
+      <SectionReveal motion="blur">
+        <CTASection />
+      </SectionReveal>
     </>
   );
 }
