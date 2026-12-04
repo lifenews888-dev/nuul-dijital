@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { catalogueStats } from "@/data/software";
-import { MONT_CATALOG_EDITION, MONT_CATEGORIES, MONT_PAGES } from "@/data/mont-catalog";
+import { MONT_CATALOG_EDITION, MONT_CATEGORIES, MONT_PAGES, montPageImage } from "@/data/mont-catalog";
 import { getSoftwareCatalogue } from "@/lib/content";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
 import { CatalogBook, type BookChapter } from "@/components/software/catalog-book";
@@ -68,8 +68,9 @@ export default async function SoftwareCatalogPage({
     title: CHAPTER_TITLES[c.id] ?? c.mn,
     subtitle: c.title,
     need: CHAPTER_NEEDS[c.id] ?? c.mn,
-    entries: MONT_PAGES.filter((p) => p.category === c.id).map((p, i) => ({
-      key: `${p.vendorSlug}-${i}`,
+    entries: MONT_PAGES.filter((p) => p.category === c.id).map((p) => ({
+      key: p.key,
+      image: montPageImage(p.key),
       vendorSlug: p.vendorSlug,
       vendorName: p.vendorName,
       title: p.title,

@@ -36,6 +36,15 @@ const nextConfig = {
       { protocol: "https", hostname: "api.microlink.io" },
     ],
   },
+  // The admin PowerPoint route reads its pictures and icons from /public on
+  // disk, so ship them with that function.
+  outputFileTracingIncludes: {
+    "/api/admin/presentations/[key]": [
+      "./public/logo.png",
+      "./public/media/catalog/*.jpg",
+      "./public/media/ppt-icons/*.png",
+    ],
+  },
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },

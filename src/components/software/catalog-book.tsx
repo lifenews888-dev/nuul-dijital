@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { ArrowUpRight, BookOpen, Printer, Search, ShieldCheck, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,8 @@ import { cn } from "@/lib/utils";
 export type BookLine = { name: string; desc: string; sectors: string };
 export type BookEntry = {
   key: string;
+  /** Illustration for the entry (public path). */
+  image?: string;
   vendorSlug: string;
   vendorName: string;
   title: string;
@@ -200,8 +203,19 @@ export function CatalogBook({
                 {c.entries.map((e) => (
                   <article
                     key={e.key}
-                    className="catalog-entry rounded-2xl border border-fg/10 bg-fg/[0.02] p-6 sm:p-7"
+                    className="catalog-entry overflow-hidden rounded-2xl border border-fg/10 bg-fg/[0.02] p-6 sm:p-7"
                   >
+                    {e.image && (
+                      <div className="dark-island relative -mx-6 -mt-6 mb-6 aspect-[2/1] sm:aspect-[3/1] overflow-hidden rounded-t-2xl border-b border-fg/10 bg-[#070A12] sm:-mx-7 sm:-mt-7 print:mx-0 print:mt-0 print:aspect-[3/1] print:rounded-xl">
+                        <Image
+                          src={e.image}
+                          alt={`${e.vendorName} — ${e.title}`}
+                          fill
+                          sizes="(min-width: 1280px) 860px, (min-width: 1024px) 70vw, 100vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <div className="text-xs font-semibold uppercase tracking-[0.18em] text-fg/45">{e.vendorName}</div>

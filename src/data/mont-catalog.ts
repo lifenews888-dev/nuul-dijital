@@ -21,6 +21,12 @@ export type MontProductLine = {
 };
 
 export type MontPage = {
+  /**
+   * Stable id: vendor slug + its 1-based position among that vendor's pages
+   * (microsoft-1, microsoft-2…). Names the catalogue picture
+   * (/media/catalog/<key>.webp|.jpg) and the admin presentation.
+   */
+  key: string;
   /** Our vendor slug in src/data/software.ts. */
   vendorSlug: string;
   vendorName: string;
@@ -74,7 +80,10 @@ export const MONT_CATALOG_EDITION = raw.updated;
 
 export const MONT_CATEGORIES: MontCategory[] = raw.categories;
 
+const seen = new Map<string, number>();
+
 export const MONT_PAGES: MontPage[] = raw.pages.map((p) => ({
+  key: `${p.slug}-${seen.set(p.slug, (seen.get(p.slug) ?? 0) + 1).get(p.slug)}`,
   vendorSlug: p.slug,
   vendorName: p.vendor,
   category: p.cat,
@@ -94,3 +103,8 @@ export const montPagesForVendor = (slug: string): MontPage[] =>
 
 export const montCategory = (id: number): MontCategory | undefined =>
   MONT_CATEGORIES.find((c) => c.id === id);
+
+/** Catalogue picture for a page — webp for the site, jpg for PowerPoint. */
+export const montPageImage = (key: string, format: "webp" | "jpg" = "webp") => `/media/catalog/${key}.${format}`;
+
+export const montPageByKey = (key: string): MontPage | undefined => MONT_PAGES.find((p) => p.key === key);
