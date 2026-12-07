@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/site";
 import { getCompanyProfile } from "@/lib/company-profile";
 import { getBankSettings, isBankConfigured } from "@/lib/domains/bank-settings";
 import { readQuotedItems } from "@/lib/licensing/quotes";
-import { formatMnt, termLabel } from "@/lib/licensing/price";
+import { formatMnt, splitLineName, termLabel } from "@/lib/licensing/price";
 import { mntInWords } from "@/lib/amount-words";
 import { readPricingSettings } from "@/lib/licensing/pricing";
 import { LogoMark } from "@/components/shared/logo";
@@ -116,7 +116,10 @@ export default async function LicenseQuotePage({
               <th className="py-2 pr-2">Бүтээгдэхүүн</th>
               <th className="py-2 pr-2">Хугацаа</th>
               <th className="py-2 pr-2 text-right">Тоо</th>
-              <th className="py-2 pr-2 text-right">Нэгж үнэ</th>
+              <th className="py-2 pr-2 text-right">
+                Нэгж үнэ
+                <div className="text-[10px] font-normal normal-case tracking-normal text-zinc-400">1 хэрэглэгч, 1 хугацаа</div>
+              </th>
               <th className="py-2 text-right">Дүн</th>
             </tr>
           </thead>
@@ -124,7 +127,12 @@ export default async function LicenseQuotePage({
             {items.map((i, n) => (
               <tr key={i.sku} className="border-b border-zinc-200">
                 <td className="py-2.5 pr-2 text-zinc-500">{n + 1}</td>
-                <td className="py-2.5 pr-2 font-medium">{i.name}</td>
+                <td className="py-2.5 pr-2">
+                  <div className="font-medium">{splitLineName(i.name).title}</div>
+                  {splitLineName(i.name).detail && (
+                    <div className="mt-0.5 text-xs text-zinc-500">{splitLineName(i.name).detail}</div>
+                  )}
+                </td>
                 <td className="py-2.5 pr-2">{termLabel(i.termMonths)}</td>
                 <td className="py-2.5 pr-2 text-right">{i.seats}</td>
                 <td className="py-2.5 pr-2 text-right">{formatMnt(i.unitMnt)}</td>

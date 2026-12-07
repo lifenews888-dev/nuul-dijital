@@ -7,7 +7,7 @@ import { escapeHtml, row, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
 import { getCompanyProfile } from "@/lib/company-profile";
 import { clampSeats, resolveOfferFresh } from "@/lib/licensing/catalog";
-import { formatMnt, termLabel } from "@/lib/licensing/price";
+import { formatMnt, splitLineName, termLabel } from "@/lib/licensing/price";
 import { getAutomationSettings } from "@/lib/licensing/automation";
 import { microsoftTerms } from "@/lib/licensing/microsoft-terms";
 
@@ -170,7 +170,10 @@ export async function sendQuotationEmails(
   const lines = items
     .map(
       (i) =>
-        `<tr><td style="padding:6px 12px">${e(i.name)}</td><td style="padding:6px 12px;text-align:right">${i.seats}</td><td style="padding:6px 12px">${e(termLabel(i.termMonths))}</td><td style="padding:6px 12px;text-align:right">${formatMnt(i.amountMnt)}</td></tr>`
+      {
+        const { title, detail } = splitLineName(i.name);
+        return `<tr style="border-top:1px solid #eee"><td style="padding:6px 12px"><strong>${e(title)}</strong>${detail ? `<br/><span style="font-size:12px;color:#666">${e(detail)}</span>` : ""}</td><td style="padding:6px 12px">${e(termLabel(i.termMonths))}</td><td style="padding:6px 12px;text-align:right">${i.seats}</td><td style="padding:6px 12px;text-align:right;white-space:nowrap">${formatMnt(i.unitMnt)}</td><td style="padding:6px 12px;text-align:right;white-space:nowrap">${formatMnt(i.amountMnt)}</td></tr>`;
+      }
     )
     .join("");
 
@@ -185,10 +188,10 @@ export async function sendQuotationEmails(
         <p>Сайн байна уу, ${e(quote.contactName)}.</p>
         <p>${e(quote.company)}-д зориулсан <strong>${e(quote.quoteNumber!)}</strong> дугаартай үнийн санал:</p>
         <table style="border-collapse:collapse;font-size:14px;margin:12px 0">
-          <tr style="color:#666"><th style="padding:6px 12px;text-align:left">Бүтээгдэхүүн</th><th style="padding:6px 12px">Тоо</th><th style="padding:6px 12px;text-align:left">Хугацаа</th><th style="padding:6px 12px;text-align:right">Дүн</th></tr>
+          <tr style="color:#666"><th style="padding:6px 12px;text-align:left">Бүтээгдэхүүн</th><th style="padding:6px 12px;text-align:left">Хугацаа</th><th style="padding:6px 12px;text-align:right">Тоо</th><th style="padding:6px 12px;text-align:right">Нэгж үнэ<br/><span style="font-size:11px;font-weight:400">1 хэрэглэгч, 1 хугацаа</span></th><th style="padding:6px 12px;text-align:right">Дүн</th></tr>
           ${lines}
-          <tr><td colspan="3" style="padding:8px 12px;font-weight:700">Нийт</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
-          <tr><td colspan="4" style="padding:0 12px 8px;text-align:right;font-size:12px;font-style:italic;color:#555">(${mntInWords(totalMnt)})</td></tr>
+          <tr><td colspan="4" style="padding:8px 12px;font-weight:700">Нийт</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
+          <tr><td colspan="5" style="padding:0 12px 8px;text-align:right;font-size:12px;font-style:italic;color:#555">(${mntInWords(totalMnt)})</td></tr>
         </table>
         <p>Хүчинтэй хугацаа: <strong>${validUntil.toISOString().slice(0, 10)}</strong> хүртэл.</p>
         ${msTermsHtml(items)}

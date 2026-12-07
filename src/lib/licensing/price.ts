@@ -153,3 +153,14 @@ export function termLabel(months: number): string {
 export function formatMnt(amount: number): string {
   return `${Math.round(amount).toLocaleString("mn-MN")}₮`;
 }
+
+/**
+ * Split a line name like "Adobe Creative Cloud Pro for teams (бүх апп: Photoshop, …)"
+ * into the product name and the bracketed detail, so quotation tables show a
+ * short bold name with the detail on a smaller line underneath.
+ */
+export function splitLineName(name: string): { title: string; detail: string | null } {
+  const m = name.trim().match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+  if (!m) return { title: name.trim(), detail: null };
+  return { title: m[1].trim(), detail: m[2].trim() };
+}
