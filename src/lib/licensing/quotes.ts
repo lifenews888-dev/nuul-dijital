@@ -188,7 +188,7 @@ export async function sendQuotationEmails(
         <p>Сайн байна уу, ${e(quote.contactName)}.</p>
         <p>${e(quote.company)}-д зориулсан <strong>${e(quote.quoteNumber!)}</strong> дугаартай үнийн санал:</p>
         <table style="border-collapse:collapse;font-size:14px;margin:12px 0">
-          <tr style="color:#666"><th style="padding:6px 12px;text-align:left">Бүтээгдэхүүн</th><th style="padding:6px 12px;text-align:left">Хугацаа</th><th style="padding:6px 12px;text-align:right">Тоо</th><th style="padding:6px 12px;text-align:right">Нэгж үнэ<br/><span style="font-size:11px;font-weight:400">1 хэрэглэгч, 1 хугацаа</span></th><th style="padding:6px 12px;text-align:right">Дүн</th></tr>
+          <tr style="color:#666"><th style="padding:6px 12px;text-align:left">Бүтээгдэхүүн</th><th style="padding:6px 12px;text-align:left">Хугацаа</th><th style="padding:6px 12px;text-align:right">Тоо</th><th style="padding:6px 12px;text-align:right">Нэгж үнэ<br/><span style="font-size:11px;font-weight:400">1 хэрэглэгчийн</span></th><th style="padding:6px 12px;text-align:right">Дүн</th></tr>
           ${lines}
           <tr><td colspan="4" style="padding:8px 12px;font-weight:700">Нийт</td><td style="padding:8px 12px;text-align:right;font-weight:700">${formatMnt(totalMnt)}</td></tr>
           <tr><td colspan="5" style="padding:0 12px 8px;text-align:right;font-size:12px;font-style:italic;color:#555">(${mntInWords(totalMnt)})</td></tr>

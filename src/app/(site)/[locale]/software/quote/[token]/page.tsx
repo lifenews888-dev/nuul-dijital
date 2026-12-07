@@ -118,7 +118,7 @@ export default async function LicenseQuotePage({
               <th className="py-2 pr-2 text-right">Тоо</th>
               <th className="py-2 pr-2 text-right">
                 Нэгж үнэ
-                <div className="text-[10px] font-normal normal-case tracking-normal text-zinc-400">1 хэрэглэгч, 1 хугацаа</div>
+                <div className="whitespace-nowrap text-[10px] font-normal normal-case tracking-normal text-zinc-400">1 хэрэглэгчийн</div>
               </th>
               <th className="py-2 text-right">Дүн</th>
             </tr>
@@ -135,8 +135,8 @@ export default async function LicenseQuotePage({
                 </td>
                 <td className="py-2.5 pr-2">{termLabel(i.termMonths)}</td>
                 <td className="py-2.5 pr-2 text-right">{i.seats}</td>
-                <td className="py-2.5 pr-2 text-right">{formatMnt(i.unitMnt)}</td>
-                <td className="py-2.5 text-right font-medium">{formatMnt(i.amountMnt)}</td>
+                <td className="whitespace-nowrap py-2.5 pr-2 text-right">{formatMnt(i.unitMnt)}</td>
+                <td className="whitespace-nowrap py-2.5 text-right font-medium">{formatMnt(i.amountMnt)}</td>
               </tr>
             ))}
           </tbody>
@@ -144,17 +144,17 @@ export default async function LicenseQuotePage({
             {vatRate > 0 && company.vatNumber && (
               <>
                 <tr>
-                  <td colSpan={5} className="pt-4 text-right text-zinc-600">НӨАТ-гүй дүн</td>
+                  <td colSpan={5} className="pt-4 pr-4 text-right text-zinc-600">НӨАТ-гүй дүн</td>
                   <td className="pt-4 text-right">{formatMnt(net)}</td>
                 </tr>
                 <tr>
-                  <td colSpan={5} className="py-1 text-right text-zinc-600">НӨАТ ({pricing.vatPct}%)</td>
+                  <td colSpan={5} className="py-1 pr-4 text-right text-zinc-600">НӨАТ ({pricing.vatPct}%)</td>
                   <td className="py-1 text-right">{formatMnt(total - net)}</td>
                 </tr>
               </>
             )}
             <tr>
-              <td colSpan={5} className="pt-2 text-right text-base font-bold">Нийт дүн</td>
+              <td colSpan={5} className="pt-2 pr-4 text-right text-base font-bold">Нийт дүн</td>
               <td className="pt-2 text-right text-base font-bold">{formatMnt(total)}</td>
             </tr>
             <tr>
