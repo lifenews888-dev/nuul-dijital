@@ -55,6 +55,7 @@ import { buildAdvice } from "@/lib/licensing/advisor";
 import { getLicenseOffers } from "@/lib/licensing/catalog";
 import { profileLines } from "@/data/license-advisory";
 import { loadRequestProfile } from "@/lib/licensing/request-profile";
+import { loadQuoteView, quoteViewLabel } from "@/lib/licensing/quote-views";
 import { LicenseAdvisor } from "@/components/admin/license-advisor";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +120,7 @@ export default async function SoftwareQuoteDetailPage({
   const assessment = assessRequest(q);
   // Older rows (and databases before the requestProfile migration) have none.
   const requestProfile = await loadRequestProfile(q.id);
+  const quoteView = q.accessToken ? await loadQuoteView(q.id) : null;
   const advice = buildAdvice({
     items: requested,
     profile: requestProfile,
@@ -209,6 +211,11 @@ export default async function SoftwareQuoteDetailPage({
           >
             Автомат үнийн санал {q.quoteNumber} →
           </a>
+        )}
+        {q.accessToken && (
+          <span className={quoteView ? "text-xs font-medium text-success" : "text-xs text-muted-foreground"}>
+            {quoteViewLabel(quoteView)}
+          </span>
         )}
         {q.source && (
           <span className="text-xs text-muted-foreground">

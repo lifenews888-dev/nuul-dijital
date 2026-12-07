@@ -13,6 +13,7 @@ import { readPricingSettings } from "@/lib/licensing/pricing";
 import { LogoMark } from "@/components/shared/logo";
 import { PrintBar } from "@/components/admin/print-bar";
 import { QuotePayButton } from "@/components/software/quote-pay-button";
+import { QuoteViewBeacon } from "@/components/software/quote-view-beacon";
 import { microsoftTerms } from "@/lib/licensing/microsoft-terms";
 
 export const dynamic = "force-dynamic";
@@ -236,6 +237,7 @@ export default async function LicenseQuotePage({
         </div>
       )}
       <PrintBar />
+      <QuoteViewBeacon token={token} />
     </section>
   );
 }

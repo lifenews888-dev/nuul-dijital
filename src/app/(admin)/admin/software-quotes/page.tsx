@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { loadQuoteViews, quoteViewLabel } from "@/lib/licensing/quote-views";
 import { db } from "@/lib/db";
 import { requireUser, safe } from "@/lib/admin";
 import {
@@ -43,6 +44,7 @@ export default async function AdminSoftwareQuotesPage({
     [] as Awaited<ReturnType<typeof db.softwareQuote.findMany>>
   );
   const quotes = stageFilter ? all.filter((q) => effectiveStage(q) === stageFilter) : all;
+  const views = await loadQuoteViews(quotes.filter((q) => q.accessToken).map((q) => q.id));
 
   return (
     <div>
@@ -96,6 +98,11 @@ export default async function AdminSoftwareQuotesPage({
                   <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
                     {q.source === "chat" ? "AI чат" : "Автомат санал"} · {q.quoteNumber}
                     {q.totalMnt ? ` · ${q.totalMnt.toLocaleString("mn-MN")}₮` : ""}
+                  </div>
+                )}
+                {q.accessToken && (
+                  <div className={views.has(q.id) ? "mt-1 text-xs text-success" : "mt-1 text-xs text-muted-foreground"}>
+                    {quoteViewLabel(views.get(q.id))}
                   </div>
                 )}
               </td>

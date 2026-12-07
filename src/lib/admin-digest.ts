@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { escapeHtml, sendEmail } from "@/lib/mail";
 import { siteConfig } from "@/lib/site";
 import { getInboxItems } from "@/lib/admin-inbox";
+import { loadQuoteViews, quoteViewLabel } from "@/lib/licensing/quote-views";
 
 /** SiteSetting key: "off" stops the 09:00 summary; anything else (or unset) = on. */
 export const DIGEST_KEY = "adminDigest";
@@ -87,6 +88,16 @@ export async function buildDigest(): Promise<{ sections: Section[]; arrived: num
     ),
     getInboxItems({ limit: 50, days: 1 }).catch(() => []),
   ]);
+  // Quotations out with the buyer: did they open them?
+  const quotedOut = await safe(() =>
+    db.softwareQuote.findMany({
+      where: { stage: "QUOTED", accessToken: { not: null }, validUntil: { gt: new Date() }, status: { notIn: ["WON", "LOST"] } },
+      orderBy: { validUntil: "asc" },
+      take: 20,
+      select: { id: true, company: true, quoteNumber: true },
+    })
+  );
+  const quoteViews = await loadQuoteViews(quotedOut.map((q) => q.id));
   type B = { id: string; name: string; company: string | null; clarifySentAt: Date | null; clarifyAnsweredAt: Date | null; quoteSentAt: Date | null; status: string };
   const briefClarify = (await safe(() =>
     db.projectBrief.findMany({
@@ -115,6 +126,20 @@ export async function buildDigest(): Promise<{ sections: Section[]; arrived: num
         ...silent.map((q) => ({ label: "MONT хариугүй", title: q.company, href: `/admin/software-quotes/${q.id}`, since: q.rfqSentAt ?? undefined })),
         ...clarify.map((q) => ({ label: "Харилцагчаас тодруулж буй", title: q.company, href: `/admin/software-quotes/${q.id}`, since: q.clarifySentAt ?? undefined })),
       ],
+    },
+    {
+      title: "Үнийн санал илгээсэн — хариу хүлээж буй",
+      hint: "Нээсэн ч хариугүй бол утсаар залгах цаг; нээгээгүй бол имэйл нь хүрсэн эсэхийг шалгах.",
+      rows: quotedOut.map((q) => {
+        const v = quoteViews.get(q.id);
+        return {
+          label: v ? "Нээсэн, хариугүй" : "Нээгээгүй",
+          title: q.company,
+          detail: `${q.quoteNumber ?? ""} · ${quoteViewLabel(v)}`,
+          href: `/admin/software-quotes/${q.id}`,
+          since: v?.last ?? undefined,
+        };
+      }),
     },
     {
       title: "Төслийн хүсэлт — тодруулга",
