@@ -42,6 +42,15 @@ export const LIST_PRICES: ListPrice[] = [
   { vendor: "adobe", match: ["illustrator"], usdPerYear: 455.88, label: "Illustrator for teams $37.99/сар", source: "adobe.com" },
   { vendor: "adobe", match: ["premiere"], usdPerYear: 455.88, label: "Premiere for teams $37.99/сар", source: "adobe.com" },
   { vendor: "adobe", match: ["after effects"], usdPerYear: 455.88, label: "After Effects for teams $37.99/сар", source: "adobe.com" },
+  // Kaspersky — partner price list for Mongolia (STAN, USD, before VAT), effective 17 Feb 2025; 1-year base licence, 5–9 band
+  { vendor: "kaspersky", match: ["endpoint security cloud pro"], usdPerYear: 62.15, label: "KES Cloud Pro $62.15/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["endpoint security cloud plus"], usdPerYear: 39.6, label: "KES Cloud Plus $39.60/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["endpoint security cloud"], usdPerYear: 32.34, label: "KES Cloud $32.34/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["select"], usdPerYear: 40.92, label: "KESB Select $40.92/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["advanced"], usdPerYear: 49.39, label: "KESB Advanced $49.39/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["total security for business"], usdPerYear: 93.61, label: "Total Security for Business $93.61/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["edr", "optimum"], usdPerYear: 58.41, label: "EDR for Business Optimum $58.41/жил", source: "Kaspersky United прайс-лист (STAN)" },
+  { vendor: "kaspersky", match: ["small office security"], usdPerYear: 20.9, label: "KSOS $20.90/хэрэглэгч/жил", source: "Kaspersky United прайс-лист (STAN)" },
   // Autodesk — autodesk.com annual single-user subscription
   { vendor: "autodesk", match: ["autocad lt"], usdPerYear: 540, label: "AutoCAD LT $540/жил", source: "autodesk.com (MSRP)" },
   { vendor: "autodesk", match: ["autocad"], usdPerYear: 2095, label: "AutoCAD $2,095/жил", source: "autodesk.com" },

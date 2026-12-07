@@ -227,9 +227,14 @@ export async function deleteLicenseProduct(formData: FormData) {
  * Paste a distributor price list and update the whole catalogue in one go.
  *
  * One SKU per line, comma or tab separated:
- *   sku, vendorSlug, name, termMonths, cost, currency[, edition]
+ *   sku, vendorSlug, name, termMonths, cost, currency[, edition[, minSeats, maxSeats[, fixedPriceMnt[, quote]]]]
  * Existing SKUs get the new cost (name and term too); new ones are created
  * active. Lines that do not parse are reported back, not guessed at.
+ *
+ * The optional tail is for vendor list prices published before we know our
+ * distributor cost: minSeats/maxSeats set the seat range, fixedPriceMnt pins
+ * the per-seat price (VAT included; an empty cell clears a pinned price), and
+ * "quote" sends buyers to a quotation instead of checkout.
  */
 export async function importLicensePriceList(
   _prev: { ok: number; errors: string[] } | null,
@@ -245,7 +250,7 @@ export async function importLicensePriceList(
   const errors: string[] = [];
   for (const [i, line] of rows.entries()) {
     const cells = line.split(/\t|,/).map((c) => c.trim());
-    const [sku, vendorSlug, name, termRaw, costRaw, currencyRaw, edition] = cells;
+    const [sku, vendorSlug, name, termRaw, costRaw, currencyRaw, edition, minRaw, maxRaw, fixedRaw, flag] = cells;
     const termMonths = Number(termRaw);
     const costPrice = Number(String(costRaw ?? "").replace(/[\s₮$]/g, ""));
     const costCurrency = (currencyRaw || "USD").toUpperCase();
@@ -253,11 +258,21 @@ export async function importLicensePriceList(
       errors.push(`${i + 1}-р мөр: "${line.slice(0, 80)}"`);
       continue;
     }
+    const int = (v?: string) => (v && /^\d+$/.test(v.replace(/\s/g, "")) ? Number(v.replace(/\s/g, "")) : null);
+    const extra: { minSeats?: number; maxSeats?: number; priceMntOverride?: number | null; instantBuy?: boolean } = {};
+    if (cells.length > 7) {
+      const minSeats = int(minRaw);
+      const maxSeats = int(maxRaw);
+      if (minSeats != null) extra.minSeats = Math.max(1, minSeats);
+      if (maxSeats != null) extra.maxSeats = Math.max(extra.minSeats ?? 1, maxSeats);
+    }
+    if (cells.length > 9) extra.priceMntOverride = int(fixedRaw);
+    if (cells.length > 10) extra.instantBuy = !/^quote$/i.test(flag ?? "");
     const key = sku.replace(/\s+/g, "-").toLowerCase();
     await db.softwareProduct.upsert({
       where: { sku: key },
-      update: { vendorSlug, name, termMonths, costPrice, costCurrency, ...(edition ? { edition } : {}) },
-      create: { sku: key, vendorSlug, name, termMonths, costPrice, costCurrency, edition: edition || null },
+      update: { vendorSlug, name, termMonths, costPrice, costCurrency, ...(edition ? { edition } : {}), ...extra },
+      create: { sku: key, vendorSlug, name, termMonths, costPrice, costCurrency, edition: edition || null, ...extra },
     });
     ok++;
   }

@@ -14,8 +14,8 @@ export function LicenseImportForm() {
       <div>
         <h2 className="font-semibold">Үнийн жагсаалт оруулах</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Мөр бүрт: <code>sku, vendorSlug, нэр, хугацаа(сар), өртөг, валют[, хувилбар]</code> — Excel-ээс хуулж буулгаж болно (Tab ч болно).
-          Байгаа SKU-ийн өртөг шинэчлэгдэнэ.
+          Мөр бүрт: <code>sku, vendorSlug, нэр, хугацаа(сар), өртөг, валют[, хувилбар[, min, max[, тогтмол үнэ ₮[, quote]]]]</code> — Excel-ээс хуулж буулгаж болно (Tab ч болно).
+          Байгаа SKU-ийн өртөг шинэчлэгдэнэ. Тогтмол үнэ (НӨАТ орсон) өгвөл томьёог үл тооно, хоосон бол арилгана; <code>quote</code> бол худалдан авалт биш үнийн санал руу чиглүүлнэ.
         </p>
       </div>
       <Textarea
