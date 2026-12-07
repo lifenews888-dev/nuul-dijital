@@ -73,8 +73,15 @@ export async function loadQuoteView(id: string): Promise<QuoteViews | null> {
   return (await loadQuoteViews([id])).get(id) ?? null;
 }
 
-const ubTime = (d: Date) =>
-  new Intl.DateTimeFormat("mn-MN", { timeZone: "Asia/Ulaanbaatar", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+/** "12/07 14:05" in Ulaanbaatar time — built by hand: the mn-MN locale prints months as Roman numerals. */
+const ubTime = (d: Date) => {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ulaanbaatar", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value])
+  );
+  return `${p.month}/${p.day} ${p.hour}:${p.minute}`;
+};
 
 /** "Харилцагч нээсэн · 3 удаа · сүүлд 12/07 14:05" or "Харилцагч нээгээгүй". */
 export function quoteViewLabel(v: QuoteViews | null | undefined): string {
