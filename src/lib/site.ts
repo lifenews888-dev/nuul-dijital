@@ -1,6 +1,9 @@
 export const siteConfig = {
   name: "Nuul Digital",
   shortName: "Nuul",
+  // Registered legal entity, shown in the footer so partners (Adobe, Microsoft) can verify the business.
+  legalName: "Нүүл Дижитал ХХК (Nuul Digital LLC)",
+  registrationNumber: "7282729",
   // Tagline (MN): "We build Mongolia's digital future"
   tagline: "Монгол бизнесийн технологийн түнш",
   description:
