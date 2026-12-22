@@ -41,7 +41,7 @@ export async function licenseKnowledge(conversation = ""): Promise<string> {
     .join("\n");
 
   return `
-ПРОГРАММ ХАНГАМЖИЙН ЛИЦЕНЗ (албан ёсны дистрибьютороор, төгрөгөөр, нэхэмжлэх ба И-баримттай; Нүүл Дижитал НӨАТ төлөгч биш тул "НӨАТ" гэж бүү хэл; Nuul Digital нь Microsoft AI Cloud Partner Program-ийн гишүүн):
+ПРОГРАММ ХАНГАМЖИЙН ЛИЦЕНЗ (албан ёсны дистрибьютороор, төгрөгөөр, нэхэмжлэх ба И-баримттай; Нүүл Дижитал НӨАТ төлөгч биш тул "НӨАТ" гэж бүү хэл; Nuul Digital нь Adobe Certified Reseller, мөн Microsoft AI Cloud Partner Program-ийн гишүүн; түншлэлийг «Adobe Certified Reseller» гэж бүтэн нэрээр нь хэл, «онцгой/албан ганц/хамгийн том түнш» гэж бүү хэл):
 Үйлдвэрлэгчид: ${vendorLine || "Microsoft, Adobe, Autodesk, Kaspersky гэх мэт"}.
 ${priceLines ? `ШУУД ҮНЭ (эцсийн үнэ):\n${priceLines}\nБүх үнэ: /software/pricing` : "Одоогоор шууд үнэ тавигдаагүй — бүх лицензийг үнийн саналаар."}
 

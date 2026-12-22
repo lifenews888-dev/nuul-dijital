@@ -5,7 +5,9 @@
  * Keep every line true: no distributor name to buyers, no VAT wording (Nuul is
  * not a VAT payer yet — invoice + И-баримт instead), no named competitors, no
  * vendor-partner tier we do not hold. Microsoft AI Cloud Partner Program
- * verification was approved in Dec 2026.
+ * verification was approved in Dec 2026; Adobe Certified Reseller (Adobe Partner
+ * Connection) was approved on Dec 21, 2026 — always the full designation, never
+ * "Adobe Partner" alone or words like exclusive/strategic/#1.
  */
 
 export const OFFICIAL_PATH = "/software/official";
@@ -17,7 +19,7 @@ export const OFFICIAL_POINTS = [
   },
   {
     title: "Албан ёсны сувгаар",
-    text: "Үйлдвэрлэгчийн Монгол дахь албан ёсны дистрибьютороор, түншийн гэрээний дагуу нийлүүлнэ. Nuul Digital нь Microsoft AI Cloud Partner Program-ын баталгаажсан түнш.",
+    text: "Үйлдвэрлэгчийн Монгол дахь албан ёсны дистрибьютороор, түншийн гэрээний дагуу нийлүүлнэ. Nuul Digital нь Adobe Certified Reseller бөгөөд Microsoft AI Cloud Partner Program-ын баталгаажсан түнш.",
   },
   {
     title: "Нэхэмжлэх, И-баримт, гэрээ",

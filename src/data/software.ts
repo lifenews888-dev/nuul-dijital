@@ -11,7 +11,8 @@ import type { IconKey } from "@/lib/icon-registry";
  * Axidian the entries describe the capability areas rather than exact SKUs —
  * reconcile those against the distributor portal once the agreement is signed.
  * Partner claims stay exactly as true as they are: Microsoft AI Cloud Partner
- * Program membership (approved Dec 2026) and a signed distributor agreement —
+ * Program membership (approved Dec 2026), Adobe Certified Reseller (approved
+ * Dec 21, 2026) and a signed distributor agreement —
  * see components/software/trust-strip.tsx. Still no vendor logos.
  */
 
