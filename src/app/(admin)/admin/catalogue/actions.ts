@@ -16,6 +16,12 @@ import { logActivity } from "@/lib/activity";
  * to the database rows.
  */
 
+/**
+ * Clearable optional text fields (image, videoUrl, priceNote) save as null when
+ * emptied — `undefined` would make Prisma skip the column and keep the old value,
+ * so a removed picture used to stay on the site.
+ */
+
 /** An empty numeric field means "no price", not zero. */
 const optNum = (fd: FormData, k: string): number | null => {
   const raw = str(fd, k);
@@ -38,11 +44,11 @@ export async function saveService(formData: FormData) {
     deliverables: lines(formData, "deliverables"),
     icon: str(formData, "icon"),
     accent: optStr(formData, "accent"),
-    image: optStr(formData, "image"),
+    image: optStr(formData, "image") ?? null,
     gallery: lines(formData, "gallery"),
-    videoUrl: optStr(formData, "videoUrl"),
+    videoUrl: optStr(formData, "videoUrl") ?? null,
     priceMnt: optNum(formData, "priceMnt"),
-    priceNote: optStr(formData, "priceNote"),
+    priceNote: optStr(formData, "priceNote") ?? null,
     featured: bool(formData, "featured"),
     order: num(formData, "order", 0),
     active: bool(formData, "active"),
@@ -87,11 +93,11 @@ export async function saveSoftwareVendor(formData: FormData) {
     focus: str(formData, "focus"),
     icon: str(formData, "icon"),
     accent: optStr(formData, "accent"),
-    image: optStr(formData, "image"),
+    image: optStr(formData, "image") ?? null,
     gallery: lines(formData, "gallery"),
-    videoUrl: optStr(formData, "videoUrl"),
+    videoUrl: optStr(formData, "videoUrl") ?? null,
     priceMnt: optNum(formData, "priceMnt"),
-    priceNote: optStr(formData, "priceNote"),
+    priceNote: optStr(formData, "priceNote") ?? null,
     featured: bool(formData, "featured"),
     priority: num(formData, "priority", 0),
     active: bool(formData, "active"),
