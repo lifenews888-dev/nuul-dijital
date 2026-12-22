@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -17,7 +18,7 @@ import { TrustStrip } from "@/components/software/trust-strip";
 import { OfficialLicenceSection } from "@/components/software/official-licence";
 import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/lib/site";
-import { montPagesForVendor } from "@/data/mont-catalog";
+import { montPageImage, montPagesForVendor } from "@/data/mont-catalog";
 import { faqForVendor, faqJsonLd, hasVendorFaq } from "@/data/product-faq";
 import { FaqAccordion } from "@/components/sections/faq-accordion";
 
@@ -132,8 +133,20 @@ export default async function SoftwareVendorPage({
               <>
                 <h2 className="text-2xl font-bold tracking-tight">Бүтээгдэхүүний шугам</h2>
                 <div className="mt-6 flex flex-col gap-10">
-                  {lines.map((group) => (
+                  {lines.map((group, gi) => (
                     <div key={group.title}>
+                      {/* One picture per product-line group (public/media/catalog/<key>.webp,
+                          the same art the catalogue page and decks use). */}
+                      <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-3xl border border-fg/10 bg-fg/[0.03]">
+                        <Image
+                          src={montPageImage(group.key)}
+                          alt={group.title}
+                          fill
+                          sizes="(min-width: 1024px) 760px, 100vw"
+                          className="object-cover"
+                          priority={gi === 0 && !v.image && !(v.gallery && v.gallery.length)}
+                        />
+                      </div>
                       <h3 className="text-lg font-semibold">{group.title}</h3>
                       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                         {group.intro}
